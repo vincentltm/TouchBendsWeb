@@ -1030,8 +1030,9 @@ boardEl.querySelectorAll('[data-pad]').forEach((el) => {
       }
 
       // Desktop mouse / trackpad: hold & drag across pads to bridge multiple pads live!
+      // Holding Ctrl/Cmd while dragging passes over intermediate pads without picking them up.
       const underPad = findPadAtPoint(ev.clientX, ev.clientY);
-      if (underPad >= 0 && !sweepSet.has(underPad)) {
+      if (underPad >= 0 && !sweepSet.has(underPad) && !ev.ctrlKey && !ev.metaKey) {
         sweptMulti = true;
         sweepSet.add(underPad);
         t.padPressures.set(underPad, 0.85);
@@ -1076,13 +1077,14 @@ boardEl.querySelectorAll('[data-pad]').forEach((el) => {
           else placedPads.set(padId, Math.max(0.55, t?.pressure || 0.85));
         }
       } else {
+        const elapsed = performance.now() - (t?.startTime || 0);
         if (sweptMulti) {
           // Hold-drag across multiple pads: momentary in Live/Freeze; keeps all swept pads in Latch (or with Shift)
           if (playMode === 'latch' || ev.shiftKey) {
             for (const id of sweepSet) placedPads.set(id, 0.85);
           }
-        } else if (!ev.altKey) {
-          // Single click toggles this pad active/inactive
+        } else if (!ev.altKey && (playMode === 'latch' || elapsed < 240)) {
+          // Quick click (< 240ms) toggles this pad; long-press (>= 240ms) in Live/Freeze stays momentary hold!
           if (wasPlaced) placedPads.delete(padId);
           else placedPads.set(padId, 0.85);
         }
