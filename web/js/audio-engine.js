@@ -22,9 +22,11 @@ export class TouchBendsAudioEngine {
     this.started = false;
     this.sourceMode = 'off';
 
-    // Loop buffers cache
+    // Loop buffers cache & multi-source layering
     this.loopBuffers = new Map();
-    this.activeLoopNode = null;
+    this.activeLoops = new Map(); // key -> { node, gain }
+    this.activeSources = new Set();
+    this.loopClockStart = null;
 
     // Mic & local file
     this.micStream = null;
@@ -209,26 +211,53 @@ export class TouchBendsAudioEngine {
     }
   }
 
-  // ---------- Audio Sources (CC0 Loops, Mic, File) ----------
+  // ---------- Audio Sources (CC0 Loops, Mic, File — single or phase-locked multi-layer) ----------
 
-  stopCurrentSource() {
-    if (this.activeLoopNode) {
-      const node = this.activeLoopNode;
-      const g = this.activeLoopGain;
-      this.activeLoopNode = null;
-      this.activeLoopGain = null;
-      if (g && this.ctx) {
-        const now = this.ctx.currentTime;
-        g.gain.cancelScheduledValues(now);
-        g.gain.setValueAtTime(g.gain.value, now);
-        g.gain.linearRampToValueAtTime(0.0, now + 0.02);
-        setTimeout(() => {
-          try { node.stop(); node.disconnect(); g.disconnect(); } catch {}
-        }, 30);
-      } else {
-        try { node.stop(); node.disconnect(); } catch {}
-      }
+  getActiveSources() {
+    return Array.from(this.activeSources);
+  }
+
+  syncSourceMode() {
+    if (this.activeSources.size === 0) {
+      this.sourceMode = 'off';
+    } else if (this.activeSources.size === 1) {
+      this.sourceMode = this.activeSources.values().next().value;
+    } else {
+      this.sourceMode = 'multi';
     }
+  }
+
+  rebalanceLoopGains() {
+    if (!this.ctx || this.activeLoops.size === 0) return;
+    const now = this.ctx.currentTime;
+    const target = 0.80 / Math.sqrt(Math.max(1, this.activeLoops.size));
+    for (const { gain } of this.activeLoops.values()) {
+      gain.gain.setTargetAtTime(target, now, 0.025);
+    }
+  }
+
+  stopLoopKey(key) {
+    const entry = this.activeLoops.get(key);
+    if (!entry) return;
+    this.activeLoops.delete(key);
+    const { node, gain } = entry;
+    if (gain && this.ctx) {
+      const now = this.ctx.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(gain.gain.value, now);
+      gain.gain.linearRampToValueAtTime(0.0, now + 0.02);
+      setTimeout(() => {
+        try { node.stop(); node.disconnect(); gain.disconnect(); } catch {}
+      }, 30);
+    } else {
+      try { node.stop(); node.disconnect(); } catch {}
+    }
+    if (this.activeLoops.size === 0) {
+      this.loopClockStart = null;
+    }
+  }
+
+  stopMic() {
     if (this.micNode) {
       try { this.micNode.disconnect(); } catch {}
       this.micNode = null;
@@ -237,6 +266,27 @@ export class TouchBendsAudioEngine {
       for (const t of this.micStream.getTracks()) t.stop();
       this.micStream = null;
     }
+  }
+
+  stopSingleSource(mode) {
+    if (mode === 'mic') {
+      this.stopMic();
+    } else {
+      this.stopLoopKey(mode);
+    }
+    this.activeSources.delete(mode);
+    this.syncSourceMode();
+    this.rebalanceLoopGains();
+  }
+
+  stopCurrentSource() {
+    for (const key of Array.from(this.activeLoops.keys())) {
+      this.stopLoopKey(key);
+    }
+    this.stopMic();
+    this.activeSources.clear();
+    this.loopClockStart = null;
+    this.sourceMode = 'off';
   }
 
   async loadLoopBuffer(key) {
@@ -251,20 +301,44 @@ export class TouchBendsAudioEngine {
     return decoded;
   }
 
-  startBufferLoop(buffer, gain = 0.8) {
+  startBufferLoop(key, buffer) {
     if (!buffer || !this.ctx) return;
+    this.stopLoopKey(key);
     const src = this.ctx.createBufferSource();
     src.buffer = buffer;
     src.loop = true;
     const g = this.ctx.createGain();
     const now = this.ctx.currentTime;
+    if (this.loopClockStart === null) {
+      this.loopClockStart = now;
+    }
+    const offset = ((now - this.loopClockStart) % buffer.duration + buffer.duration) % buffer.duration;
+    const count = this.activeLoops.size + 1;
+    const target = 0.80 / Math.sqrt(Math.max(1, count));
     g.gain.setValueAtTime(0.0, now);
-    g.gain.linearRampToValueAtTime(gain, now + 0.02);
+    g.gain.linearRampToValueAtTime(target, now + 0.02);
     src.connect(g);
     g.connect(this.inputBus);
-    src.start(now);
-    this.activeLoopNode = src;
-    this.activeLoopGain = g;
+    src.start(now, offset);
+    this.activeLoops.set(key, { node: src, gain: g });
+    this.rebalanceLoopGains();
+  }
+
+  async addSource(mode) {
+    if (mode === 'off') return;
+    this.activeSources.add(mode);
+    this.syncSourceMode();
+
+    if (LOOP_URLS[mode]) {
+      const buf = await this.loadLoopBuffer(mode);
+      if (this.activeSources.has(mode) && buf) {
+        this.startBufferLoop(mode, buf);
+      }
+    } else if (mode === 'mic') {
+      await this.startMic();
+    } else if (mode === 'file' && this.fileBuffer) {
+      this.startBufferLoop('file', this.fileBuffer);
+    }
   }
 
   async setSource(mode) {
@@ -272,19 +346,22 @@ export class TouchBendsAudioEngine {
       await this.start();
     }
     this.stopCurrentSource();
-    this.sourceMode = mode;
-
     if (mode === 'off') return;
+    await this.addSource(mode);
+  }
 
-    if (LOOP_URLS[mode]) {
-      const buf = await this.loadLoopBuffer(mode);
-      if (this.sourceMode === mode && buf) {
-        this.startBufferLoop(buf, 0.8);
-      }
-    } else if (mode === 'mic') {
-      await this.startMic();
-    } else if (mode === 'file' && this.fileBuffer) {
-      this.startBufferLoop(this.fileBuffer, 0.75);
+  async toggleSource(mode) {
+    if (!this.started) {
+      await this.start();
+    }
+    if (mode === 'off') {
+      this.stopCurrentSource();
+      return;
+    }
+    if (this.activeSources.has(mode)) {
+      this.stopSingleSource(mode);
+    } else {
+      await this.addSource(mode);
     }
   }
 
@@ -304,6 +381,7 @@ export class TouchBendsAudioEngine {
       if (!navigator.mediaDevices?.getUserMedia) {
         throw new Error('Mic requires HTTPS or localhost');
       }
+      this.stopMic();
       this.micStream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: false,
@@ -311,10 +389,15 @@ export class TouchBendsAudioEngine {
           autoGainControl: false,
         },
       });
+      if (!this.activeSources.has('mic')) {
+        this.stopMic();
+        return;
+      }
       this.micNode = this.ctx.createMediaStreamSource(this.micStream);
       this.micNode.connect(this.inputBus);
     } catch (err) {
-      this.sourceMode = 'off';
+      this.activeSources.delete('mic');
+      this.syncSourceMode();
       if (this.onStatus) this.onStatus(err?.message || 'Mic unavailable');
       throw err;
     }

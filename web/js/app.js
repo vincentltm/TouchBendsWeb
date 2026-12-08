@@ -1,4 +1,4 @@
-import { TouchBendsAudioEngine } from './audio-engine.js?v=7';
+import { TouchBendsAudioEngine } from './audio-engine.js?v=8';
 import { PADS, RECIPES, describeBridge } from './bend-recipes.js?v=2';
 
 const engine = new TouchBendsAudioEngine();
@@ -93,9 +93,12 @@ async function ensureAudio() {
       powerLabel.textContent = 'ON';
       syncAllToEngine();
       if (pendingSourceFromHash && pendingSourceFromHash !== 'off') {
-        const src = pendingSourceFromHash;
+        const list = Array.isArray(pendingSourceFromHash) ? pendingSourceFromHash : [pendingSourceFromHash];
         pendingSourceFromHash = null;
-        await engine.setSource(src);
+        for (const s of list) {
+          if (s && s !== 'off') await engine.addSource(s);
+        }
+        setSourceSelectUI(engine.getActiveSources());
       }
     } catch (err) {
       powerLabel.textContent = 'ERR';
@@ -137,16 +140,25 @@ powerBtn.addEventListener('click', async () => {
 
 // ---------- Interactive IN Jack (Source Selector) & OUT Jack (Volume) ----------
 
-let prevSource = 'off';
+let prevSources = [];
 
-function setSourceSelectUI(src) {
-  prevSource = src;
+function setSourceSelectUI(sources) {
+  const list = Array.isArray(sources)
+    ? sources.filter((s) => s && s !== 'off')
+    : (sources && sources !== 'off' ? [sources] : []);
+  prevSources = list;
+  const activeSet = new Set(list);
   inMenu.querySelectorAll('.in-opt').forEach((b) => {
-    b.classList.toggle('active', b.dataset.src === src);
+    const isAct = list.length === 0 ? b.dataset.src === 'off' : activeSet.has(b.dataset.src);
+    b.classList.toggle('active', isAct);
   });
-  if (src && src !== 'off') {
+  if (list.length === 1) {
     jackInBtn.classList.add('has-source');
-    jackInBadge.textContent = src.toUpperCase();
+    jackInBadge.textContent = list[0].toUpperCase();
+    jackInBadge.hidden = false;
+  } else if (list.length > 1) {
+    jackInBtn.classList.add('has-source');
+    jackInBadge.textContent = `${list.length} MIX`;
     jackInBadge.hidden = false;
   } else {
     jackInBtn.classList.remove('has-source');
@@ -219,18 +231,31 @@ inMenu.querySelectorAll('.in-opt').forEach((btn) => {
   btn.addEventListener('click', async (e) => {
     e.stopPropagation();
     const src = btn.dataset.src;
-    inMenu.hidden = true;
     if (src === 'file') {
+      inMenu.hidden = true;
       fileInput.click();
       return;
     }
+    const multi = e.shiftKey && src !== 'off';
+    if (!multi) inMenu.hidden = true;
     await ensureAudio();
     try {
-      await engine.setSource(src);
-      setSourceSelectUI(src);
-      showToast(`IN: ${src.toUpperCase()}`);
+      if (multi) {
+        await engine.toggleSource(src);
+      } else {
+        await engine.setSource(src);
+      }
+      const active = engine.getActiveSources();
+      setSourceSelectUI(active);
+      if (active.length === 0) {
+        showToast('IN: OFF');
+      } else if (active.length === 1) {
+        showToast(`IN: ${active[0].toUpperCase()}`);
+      } else {
+        showToast(`IN: ${active.map((s) => s.toUpperCase()).join(' + ')}`);
+      }
     } catch {
-      setSourceSelectUI(prevSource);
+      setSourceSelectUI(prevSources);
     }
   });
 });
@@ -311,7 +336,7 @@ jackOutEl.addEventListener('wheel', (e) => {
 fileInput.addEventListener('change', async () => {
   const file = fileInput.files?.[0];
   if (!file) {
-    setSourceSelectUI(prevSource);
+    setSourceSelectUI(prevSources);
     return;
   }
   await ensureAudio();
@@ -320,7 +345,7 @@ fileInput.addEventListener('change', async () => {
     setSourceSelectUI('file');
     showToast(`FILE: ${name.slice(0, 22)}`);
   } catch (err) {
-    setSourceSelectUI(prevSource);
+    setSourceSelectUI(prevSources);
     showToast('DECODE FAILED');
     console.error(err);
   }
@@ -384,7 +409,8 @@ recBtn.addEventListener('click', async () => {
 function encodePatchHash() {
   const k = knobs.map((v) => Math.round(v * 100)).join(',');
   const pts = Array.from(placedPads.entries()).map(([id, s]) => `${id}-${Math.round(s * 100)}`).join('.');
-  const src = engine.sourceMode === 'mic' || engine.sourceMode === 'file' ? 'off' : engine.sourceMode;
+  const shareable = engine.getActiveSources().filter((s) => s !== 'mic' && s !== 'file');
+  const src = shareable.length ? shareable.join('+') : 'off';
   const payload = `k=${k}&o=${oscMode}&m=${playMode}&s=${src}` + (pts ? `&pts=${pts}` : '');
   return `#p=${encodeURIComponent(payload)}`;
 }
@@ -430,9 +456,13 @@ function loadPatchFromHash() {
     renderTraces();
     pushPadsToEngine();
     const s = params.get('s');
-    if (s && ['off', 'drums', 'synth', 'keys', 'guitar', 'voice'].includes(s)) {
-      pendingSourceFromHash = s;
-      setSourceSelectUI(s);
+    const validSrcs = ['drums', 'bass', 'synth', 'keys', 'guitar', 'kalimba', 'voice'];
+    if (s && s !== 'off') {
+      const list = s.split('+').filter((x) => validSrcs.includes(x));
+      if (list.length) {
+        pendingSourceFromHash = list;
+        setSourceSelectUI(list);
+      }
     }
     showToast('BEND LOADED FROM URL');
   } catch (err) {
