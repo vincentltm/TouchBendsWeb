@@ -89,7 +89,18 @@ struct WebInstrument {
             led_flicker_rng = led_flicker_rng * 1664525u + 1013904223u;
             if ((led_flicker_rng >> 28) < 5) target_b *= 0.25f;
         }
-        led_brightness += 0.15f * (target_b - led_brightness);
+        // Ghost bend flicker: mirrors hardware LED feedback when autonomous crosstalk takes over
+        float ghost_act = circuit.GetContacts().GhostActivity();
+        if (ghost_act > 0.02f) {
+            led_flicker_rng = led_flicker_rng * 1664525u + 1013904223u;
+            uint32_t r = (led_flicker_rng >> 24) & 0xFFu;
+            if (block_state.overvolt > 0.35f) {
+                target_b = (r < 95u) ? 0.18f : 1.0f;
+            } else {
+                target_b = (r < 115u) ? (target_b * 0.15f) : std::min(1.0f, target_b * (1.25f + ghost_act * 0.9f));
+            }
+        }
+        led_brightness += 0.22f * (target_b - led_brightness);
     }
 
     void Process64() {
