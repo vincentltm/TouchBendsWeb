@@ -247,7 +247,7 @@
           <div class="m-acc-body">
             <ul class="m-tips">
               <li><b>Pressure = resistance.</b> Graze a pad for subtle wobble, press flat (or scroll) for full shorting.</li>
-              <li><b>Starve or overvolt the rail.</b> <b>VCC</b> is clean 9V at center — pull down to brownout, push up for 18V glitches &amp; ghost bridges.</li>
+              <li><b>Push the voltage.</b> <b>VCC</b> is clean 9V at center — pull down to starve the battery, push up for 18V glitches &amp; random bends.</li>
               <li><b>Silent until patched.</b> <b>OSC</b> only enters the sound when you bridge it to <b>AMP</b>, <b>FLT</b>, <b>CLK</b>, or <b>DLY</b>.</li>
               <li><b>Contact mic + feedback.</b> Tap or rub the top <b>IN</b> pad, or bridge <b>IN + OUT</b> for no-input squeals.</li>
             </ul>
@@ -323,7 +323,7 @@
               <button class="m-bend" data-try-pads="5-6" type="button"><span class="m-bend-pair">DLY + GND</span><span class="m-bend-desc">bitcrush &amp; skips</span></button>
               <button class="m-bend" data-try-pads="1-2" type="button"><span class="m-bend-pair">CLK + RST</span><span class="m-bend-desc">reverse playback</span></button>
               <button class="m-bend" data-try-pads="1-5" type="button"><span class="m-bend-pair">RST + GND</span><span class="m-bend-desc">flush delay memory</span></button>
-              <button class="m-bend" data-try-pads="5-7" type="button"><span class="m-bend-pair">VCC + GND</span><span class="m-bend-desc">rail short brownout &amp; microsounds</span></button>
+              <button class="m-bend" data-try-pads="5-7" type="button"><span class="m-bend-pair">VCC + GND</span><span class="m-bend-desc">power sag &amp; crackle</span></button>
               <button class="m-bend" data-try-pads="10-11" type="button"><span class="m-bend-pair">IN + OUT</span><span class="m-bend-desc">no-input feedback loop</span></button>
             </div>
           </div>
@@ -340,6 +340,6 @@
     <div id="hover-tooltip" class="hover-tooltip" hidden aria-hidden="true"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=10"></script>
+  <script type="module" src="./js/app.js?v=11"></script>
 </body>
 </html>

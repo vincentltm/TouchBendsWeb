@@ -34,7 +34,7 @@ export const PAIR_HINTS = {
   '10-11':'no-input feedback',
   '1-2':  'reverse delay',
   '1-5':  'flush memory',
-  '5-7':  'rail short / microsounds',
+  '5-7':  'power sag / crackle',
   '4-8':  'filter -> preamp loop',
 };
 
@@ -128,17 +128,17 @@ export const RECIPES = [
     oscMode: 1,
   },
   {
-    name: 'DYING BATTERY GHOSTS',
+    name: 'DYING BATTERY',
     pads: [[4, 6, 0.72]],
-    note: 'starved 2V rail sag + autonomous ghost bridges on shortwave voice.',
+    note: 'low-voltage sag + random self-bends on shortwave voice.',
     source: 'voice',
     knobs: { 0: 0.60, 1: 0.42, 2: 0.76, 3: 0.44, 4: 0.54, 5: 0.82, 6: 0.28, 7: 0.14 },
     oscMode: 2,
   },
   {
-    name: '18V OVERVOLT GLITCH',
+    name: '18V OVERVOLT',
     pads: [[2, 6, 0.76]],
-    note: 'overvolted rail foldback, heterodyne birdies & ghost bridges.',
+    note: 'high-voltage distortion, static pops & random self-bends.',
     source: 'drums+synth',
     knobs: { 0: 0.60, 1: 0.50, 2: 0.70, 3: 0.50, 4: 0.44, 5: 0.80, 6: 0.42, 7: 0.93 },
     oscMode: 1,

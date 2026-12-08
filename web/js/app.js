@@ -1,5 +1,5 @@
 import { TouchBendsAudioEngine } from './audio-engine.js?v=8';
-import { PADS, RECIPES, describeBridge } from './bend-recipes.js?v=4';
+import { PADS, RECIPES, describeBridge } from './bend-recipes.js?v=5';
 
 const engine = new TouchBendsAudioEngine();
 
