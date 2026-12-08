@@ -1,12 +1,12 @@
 /* TouchBends Web Lab — Pure Hardware Surface (Zero Toolbars) */
 
 :root {
-  --bench-bg: #151412;
-  --bench-line: #282622;
+  --bench-bg: #211f1c;
+  --bench-line: #322f2a;
   --bench-text: #d6d0c2;
   --bench-muted: #847e72;
   --pcb-black: #111110;
-  --pcb-edge: #282622;
+  --pcb-edge: #3a362e;
   --gold: #f0c75e;
   --gold-dim: #9c813c;
   --led-amber: #ff7a18;
@@ -23,7 +23,7 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background: var(--bench-bg);
+  background: radial-gradient(circle at 50% 42%, #292723 0%, #1c1a17 70%, #151412 100%);
   color: var(--bench-text);
   font-family: var(--font-mono);
   font-size: 12px;
@@ -59,7 +59,7 @@ html, body {
   background: var(--pcb-black);
   border: 1px solid var(--pcb-edge);
   border-radius: 14px;
-  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(240, 199, 94, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   display: flex;
   flex-direction: column;
   overflow: hidden;
