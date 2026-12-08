@@ -1101,7 +1101,7 @@ boardEl.querySelectorAll('[data-pad]').forEach((el) => {
   let rubReleaseTimer = null;
   el.addEventListener('wheel', (e) => {
     e.preventDefault();
-    if (padId === 10) {
+    if (padId === 10 && !placedPads.has(10)) {
       ensureAudio();
       const speed = Math.min(1.0, Math.hypot(e.deltaX, e.deltaY) / 14);
       if (speed > 0.03) {
@@ -1121,17 +1121,19 @@ boardEl.querySelectorAll('[data-pad]').forEach((el) => {
       }
       return;
     }
-    if (!placedPads.has(padId)) return;
+    const delta = wheelDelta(e, 0.0025);
+    const cur = placedPads.get(padId) || 0;
+    if (cur === 0 && delta <= 0) return;
     ensureAudio();
-    const cur = placedPads.get(padId);
-    const next = cur + wheelDelta(e, 0.0025);
-    if (next <= 0.08) {
+    const next = cur + delta;
+    if (next <= 0.06) {
       placedPads.delete(padId);
     } else {
-      const clamped = Math.max(0.15, Math.min(1.0, next));
+      const clamped = Math.max(0.10, Math.min(1.0, next));
       placedPads.set(padId, clamped);
     }
     pushPadsToEngine();
+    renderTraces();
   }, { passive: false });
 
   // Safari MacBook Force Touch pressure support on pads
