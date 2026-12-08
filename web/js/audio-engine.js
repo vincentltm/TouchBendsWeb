@@ -6,7 +6,7 @@ const LOOP_URLS = {
   synth: './assets/loops/synth.wav',
   keys: './assets/loops/keys.wav',
   guitar: './assets/loops/guitar.wav',
-  voice: './assets/loops/voice.wav',
+  voice: './assets/loops/voice.wav?v=2',
 };
 
 export class TouchBendsAudioEngine {
