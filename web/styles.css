@@ -133,6 +133,8 @@ html, body {
   flex-shrink: 0;
   background: #0d0d0c;
   overflow: visible;
+  z-index: 4;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .faceplate-svg {
@@ -146,18 +148,47 @@ html, body {
 
 /* ---------- Top-Right Cutout Bay (Hand-Drawn Gold Icons) ---------- */
 
-/* Subtle recessed PCB rectangle tucked underneath the faceplate curve (where Daisy Seed sits) */
+/* Subtle recessed Daisy Seed bay tucked underneath the faceplate curve */
 .seed-recess {
   position: absolute;
   top: 15%;
   right: 4.6%;
   width: 50%;
   height: 22%;
-  background: #141412;
-  border: 1px solid #322f29;
+  background: linear-gradient(180deg, #161512 0%, #12110f 100%);
+  border: 1px solid #353128;
   border-radius: 3px;
+  box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.75);
   z-index: 1;
   pointer-events: none;
+  overflow: hidden;
+}
+
+/* Row of tiny Daisy Seed gold pin-header pads along the top edge */
+.seed-recess::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 10%;
+  right: 16%;
+  height: 5px;
+  background: radial-gradient(circle, rgba(240, 199, 94, 0.55) 1.5px, transparent 2px) 0 0 / 12px 5px repeat-x;
+}
+
+/* Subtle brushed-metal USB port tab on the right edge of the Daisy Seed */
+.seed-recess::after {
+  content: '';
+  position: absolute;
+  right: -1px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 11%;
+  height: 44%;
+  background: linear-gradient(180deg, #52504b 0%, #2d2c29 55%, #1c1b19 100%);
+  border: 1px solid #6b675f;
+  border-right: none;
+  border-radius: 2px 0 0 2px;
+  opacity: 0.78;
 }
 
 .cutout-bay {
@@ -1302,6 +1333,7 @@ html, body {
     border-bottom: none;
     background: #0e0d0c;
   }
+  .screw { display: none; }
   .top-pads-svg {
     width: min(210px, 40vw);
     height: auto;
