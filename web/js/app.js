@@ -126,6 +126,7 @@ powerBtn.addEventListener('click', async () => {
   await ensureAudio();
   await engine.setSource('off');
   setSourceSelectUI('off');
+  patchDrawer.querySelectorAll('.patch-item.active').forEach((el) => el.classList.remove('active'));
   placedPads.clear();
   heldKeyPads.clear();
   activeTouches.clear();
@@ -236,14 +237,15 @@ inMenu.querySelectorAll('.in-opt').forEach((btn) => {
       fileInput.click();
       return;
     }
-    const multi = e.shiftKey && src !== 'off';
-    if (!multi) inMenu.hidden = true;
+    if (src === 'off') {
+      inMenu.hidden = true;
+    }
     await ensureAudio();
     try {
-      if (multi) {
-        await engine.toggleSource(src);
+      if (src === 'off') {
+        await engine.setSource('off');
       } else {
-        await engine.setSource(src);
+        await engine.toggleSource(src);
       }
       const active = engine.getActiveSources();
       setSourceSelectUI(active);

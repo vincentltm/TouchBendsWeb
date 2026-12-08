@@ -247,7 +247,7 @@
           <div class="m-acc-body">
             <ul class="m-tips">
               <li><b>Pressure = resistance.</b> Graze a pad for subtle wobble, press flat (or scroll) for full shorting.</li>
-              <li><b>Starve the rail.</b> Pull <b>VCC</b> down to brownout; every active pad sags the voltage further.</li>
+              <li><b>Starve or overvolt the rail.</b> <b>VCC</b> is clean 9V at center — pull down to brownout, push up for 18V glitches &amp; ghost bridges.</li>
               <li><b>Silent until patched.</b> <b>OSC</b> only enters the sound when you bridge it to <b>AMP</b>, <b>FLT</b>, <b>CLK</b>, or <b>DLY</b>.</li>
               <li><b>Contact mic + feedback.</b> Tap or rub the top <b>IN</b> pad, or bridge <b>IN + OUT</b> for no-input squeals.</li>
             </ul>
@@ -265,7 +265,7 @@
               <div><dt>DLY</dt><dd>string comb (left) to 20s echo (right)</dd></div>
               <div><dt>FBK</dt><dd>off noon · mono left · ping-pong right</dd></div>
               <div><dt>OSC</dt><dd>probe pitch (slow LFO to audio)</dd></div>
-              <div><dt>VCC</dt><dd>virtual battery rail / brownout</dd></div>
+              <div><dt>VCC</dt><dd>brownout down · clean 9V center · 18V glitches up</dd></div>
               <div>
                 <dt>SW A</dt>
                 <dd class="m-sw-inline">
@@ -290,7 +290,7 @@
           <summary class="m-acc-sum">TOUCH, KEYS &amp; MIDI</summary>
           <div class="m-acc-body">
             <dl class="m-dl">
-              <div><dt>IN / OUT</dt><dd>tap for source / mute · drag or scroll level</dd></div>
+              <div><dt>IN / OUT</dt><dd>tap sources to toggle &amp; layer stems · drag or scroll level</dd></div>
               <div><dt>MOUSE</dt><dd>click toggles · hold &amp; drag sweeps · scroll pressure</dd></div>
               <div><dt>MOBILE</dt><dd>tap toggles · hold or slide bridges · thumb across seams</dd></div>
               <div><dt>PADS</dt><dd>34 / WER / ASDF / YXC · Shift toggles · Esc clears</dd></div>
@@ -313,6 +313,7 @@
               <button class="m-bend" data-try-pads="3-8,3-4" data-try-osc="2" type="button"><span class="m-bend-pair">OSC + AMP + FLT</span><span class="m-bend-desc">stepped random filter pings</span></button>
               <button class="m-bend" data-try-pads="7-8" type="button"><span class="m-bend-pair">VCC + AMP</span><span class="m-bend-desc">wavefolder overdrive</span></button>
               <button class="m-bend" data-try-pads="3-2" type="button"><span class="m-bend-pair">OSC + CLK</span><span class="m-bend-desc">delay clock vibrato / FM</span></button>
+              <button class="m-bend" data-try-pads="0-3" type="button"><span class="m-bend-pair">OSC + MIX</span><span class="m-bend-desc">stereo tremolo / 48 kHz ring mod</span></button>
               <button class="m-bend" data-try-pads="3-6" data-try-osc="1" type="button"><span class="m-bend-pair">OSC + DLY</span><span class="m-bend-desc">buffer scrub / grains</span></button>
               <button class="m-bend" data-try-pads="2-5" type="button"><span class="m-bend-pair">CLK + GND</span><span class="m-bend-desc">downclocked crunch</span></button>
               <button class="m-bend" data-try-pads="2-6" type="button"><span class="m-bend-pair">CLK + DLY</span><span class="m-bend-desc">rhythmic stutter</span></button>
@@ -321,6 +322,7 @@
               <button class="m-bend" data-try-pads="5-6" type="button"><span class="m-bend-pair">DLY + GND</span><span class="m-bend-desc">bitcrush &amp; skips</span></button>
               <button class="m-bend" data-try-pads="1-2" type="button"><span class="m-bend-pair">CLK + RST</span><span class="m-bend-desc">reverse playback</span></button>
               <button class="m-bend" data-try-pads="1-5" type="button"><span class="m-bend-pair">RST + GND</span><span class="m-bend-desc">flush delay memory</span></button>
+              <button class="m-bend" data-try-pads="5-7" type="button"><span class="m-bend-pair">VCC + GND</span><span class="m-bend-desc">rail short brownout &amp; microsounds</span></button>
               <button class="m-bend" data-try-pads="10-11" type="button"><span class="m-bend-pair">IN + OUT</span><span class="m-bend-desc">no-input feedback loop</span></button>
             </div>
           </div>
@@ -337,6 +339,6 @@
     <div id="hover-tooltip" class="hover-tooltip" hidden aria-hidden="true"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=6"></script>
+  <script type="module" src="./js/app.js?v=7"></script>
 </body>
 </html>
