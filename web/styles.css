@@ -1329,21 +1329,27 @@ html, body {
     min-width: 0;
   }
   .cutout-bay {
-    width: 58%;
+    width: 54%;
     right: 2%;
     top: 1.8%;
   }
+  .cutout-row {
+    gap: 1px;
+  }
+  .icon-btn {
+    padding: 2px;
+  }
   .hd-ico {
-    width: 22px;
-    height: 22px;
+    width: 19px;
+    height: 19px;
   }
   .led-slot {
-    width: 22px;
-    height: 22px;
+    width: 18px;
+    height: 19px;
   }
   .vcc-led {
-    width: 11px;
-    height: 11px;
+    width: 10px;
+    height: 10px;
   }
   .sw-ico {
     width: 24px;
