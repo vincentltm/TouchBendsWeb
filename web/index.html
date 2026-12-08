@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#111110">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TouchBends">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <title>TOUCH BENDS</title>
+  <link rel="stylesheet" href="./styles.css?v=8">
+</head>
+<body>
+  <div class="desk">
+    <main class="stage">
+      <div id="hardware" class="touch2-board">
+        <!-- Top mounting strip & P10 IN / P11 OUT logo pads -->
+        <div class="top-strip">
+          <div class="top-pads">
+            <button class="top-pad" data-pad="10" data-tip="IN (P10) — contact mic / audio probe" type="button">
+              <svg class="glyph-ico" viewBox="0 0 24 24"><use href="#ico-in"/></svg>
+              <svg class="glyph-txt-sm" viewBox="0 0 32 22"><use href="#txt-in"/></svg>
+            </button>
+            <button class="top-pad" data-pad="11" data-tip="OUT (P11) — audio output probe" type="button">
+              <svg class="glyph-ico-out" viewBox="0 0 30 22"><use href="#ico-out"/></svg>
+              <svg class="glyph-txt-md" viewBox="0 0 46 22"><use href="#txt-out"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Upper Faceplate Section -->
+        <div class="faceplate-section">
+          <!-- Subtle recessed bay behind the faceplate curve where the Seed sits -->
+          <div class="seed-recess" aria-hidden="true"></div>
+          <img class="faceplate-svg" src="./assets/faceplate.svg?v=2" alt="TouchBends Faceplate" draggable="false">
+
+          <!-- Top-right cutout bay: hand-drawn gold icons (? on left ... Power + LED on far right) -->
+          <div class="cutout-bay">
+            <div class="cutout-row">
+              <button id="btn-clear-wires" class="icon-btn clear-icon-btn" type="button" data-tip="Clear pads (Esc)" aria-label="Clear Active Pads" hidden>
+                <svg class="hd-ico" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round">
+                  <path d="M8.5 8.5l11 11M19.5 8.5l-11 11"/>
+                </svg>
+              </button>
+
+              <button id="btn-manual" class="icon-btn" type="button" data-tip="Manual" aria-label="Manual">
+                <svg class="hd-ico" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10.2 10.2c.4-2.4 2.1-3.7 4.2-3.7 2.4 0 4 1.4 4 3.4 0 1.8-1.1 2.7-2.7 3.6-1.2.7-1.7 1.3-1.7 2.8"/>
+                  <circle cx="14" cy="21" r="1.4" fill="currentColor" stroke="none"/>
+                </svg>
+              </button>
+
+              <button id="btn-patches" class="icon-btn" type="button" data-tip="Bends" aria-label="Bends">
+                <svg class="hd-ico" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+                  <path d="M6.5 8.5h15M6.5 14h15M6.5 19.5h10"/>
+                </svg>
+              </button>
+
+              <button id="btn-rec" class="icon-btn rec-btn" type="button" data-tip="Record WAV" aria-label="Record WAV">
+                <svg class="hd-ico" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                  <circle cx="14" cy="14" r="9"/>
+                  <circle cx="14" cy="14" r="4" fill="currentColor" stroke="none"/>
+                </svg>
+              </button>
+
+              <button id="btn-share" class="icon-btn" type="button" data-tip="Share link" aria-label="Share Bend">
+                <svg class="hd-ico" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 17V5"/>
+                  <path d="M9.5 9.5 14 5l4.5 4.5"/>
+                  <path d="M6.5 16.5v4.5c0 1 .8 1.8 1.8 1.8h11.4c1 0 1.8-.8 1.8-1.8v-4.5"/>
+                </svg>
+              </button>
+
+              <button id="btn-power" class="icon-btn power-icon-btn" type="button" data-tip="Reset" aria-label="Reset">
+                <svg class="hd-ico" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21.5 14a7.5 7.5 0 1 1-2.2-5.3"/>
+                  <path d="M21.5 5.5v4.2h-4.2"/>
+                </svg>
+                <span id="power-label" class="sr-only">RESET</span>
+              </button>
+
+              <span class="led-slot" data-tip="VCC — power rail LED"><span id="vcc-led" class="vcc-led"></span></span>
+            </div>
+          </div>
+
+          <!-- Interactive 3.5mm IN Jack (tap for source + input volume, scroll for input gain) -->
+          <button id="jack-in" class="jack jack-in" type="button" data-tip="IN — audio source / gain">
+            <svg class="jack-ring-svg" viewBox="0 0 40 40" aria-hidden="true">
+              <circle id="in-vol-arc" cx="20" cy="20" r="15" fill="none" stroke="#f2f0ea" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="14"/>
+            </svg>
+            <span id="jack-in-badge" class="jack-badge" hidden></span>
+          </button>
+          <input id="file-input" type="file" accept="audio/*" hidden>
+
+          <!-- Compact popover menu anchored next to IN jack (source + input volume) -->
+          <div id="in-menu" class="in-menu" hidden>
+            <div class="in-menu-grid">
+              <button class="in-opt active" data-src="off" type="button">OFF</button>
+              <button class="in-opt" data-src="drums" type="button">DRUMS</button>
+              <button class="in-opt" data-src="synth" type="button">SYNTH</button>
+              <button class="in-opt" data-src="keys" type="button">KEYS</button>
+              <button class="in-opt" data-src="guitar" type="button">GUITAR</button>
+              <button class="in-opt" data-src="voice" type="button">VOICE</button>
+              <button class="in-opt" data-src="mic" type="button">MIC</button>
+              <button class="in-opt" data-src="file" type="button">FILE…</button>
+            </div>
+            <div class="in-vol-row">
+              <span class="in-vol-lbl">GAIN</span>
+              <input id="in-vol-slider" type="range" min="0" max="1.5" step="0.01" value="0.85" aria-label="Input gain">
+            </div>
+          </div>
+
+          <!-- Interactive 3.5mm OUT Jack (tap for volume popover, or scroll) -->
+          <button id="jack-out" class="jack jack-out" type="button" data-tip="OUT — volume / mute">
+            <svg class="jack-ring-svg" viewBox="0 0 40 40" aria-hidden="true">
+              <circle id="out-vol-arc" cx="20" cy="20" r="15" fill="none" stroke="#f2f0ea" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="14"/>
+            </svg>
+          </button>
+
+          <!-- Compact volume popover anchored next to OUT jack -->
+          <div id="out-menu" class="out-menu" hidden>
+            <input id="out-vol-slider" type="range" min="0" max="1" step="0.01" value="0.85" aria-label="Output volume">
+            <button id="btn-mute" class="in-opt" type="button">MUTE</button>
+          </div>
+
+          <!-- 6 Rotary Knobs aligned to exact CAD centers from faceplate.svg -->
+          <div class="knob-slot" style="left: 23.52%; top: 54.49%;" data-knob="1" data-name="FLT" data-default="0.50" data-tip="FLT — LP / flat / HP">
+            <div class="knob-body"><div class="knob-rotor"><div class="knob-pointer"></div></div></div>
+          </div>
+          <div class="knob-slot" style="left: 41.88%; top: 54.49%;" data-knob="2" data-name="MIX" data-default="0.50" data-tip="MIX — dry / wet">
+            <div class="knob-body"><div class="knob-rotor"><div class="knob-pointer"></div></div></div>
+          </div>
+          <div class="knob-slot" style="left: 60.25%; top: 54.49%;" data-knob="3" data-name="CLK" data-default="0.50" data-tip="CLK — delay clock speed">
+            <div class="knob-body"><div class="knob-rotor"><div class="knob-pointer"></div></div></div>
+          </div>
+          <div class="knob-slot" style="left: 78.61%; top: 54.49%;" data-knob="4" data-name="DLY" data-default="0.50" data-tip="DLY — delay time">
+            <div class="knob-body"><div class="knob-rotor"><div class="knob-pointer"></div></div></div>
+          </div>
+          <div class="knob-slot" style="left: 23.52%; top: 78.37%;" data-knob="0" data-name="AMP" data-default="0.50" data-tip="AMP — preamp drive">
+            <div class="knob-body"><div class="knob-rotor"><div class="knob-pointer"></div></div></div>
+          </div>
+          <div class="knob-slot" style="left: 78.61%; top: 78.37%;" data-knob="5" data-name="FBK" data-default="0.50" data-tip="FBK — mono / off / ping-pong">
+            <div class="knob-body"><div class="knob-rotor"><div class="knob-pointer"></div></div></div>
+          </div>
+
+          <!-- 2 Vertical Faders (S36 OSC left, S37 VCC right) -->
+          <div class="fader-slot fader-left" data-knob="6" data-name="OSC" data-default="0.50" data-tip="OSC — oscillator pitch">
+            <div class="fader-track"></div>
+            <div class="fader-thumb"></div>
+          </div>
+          <div class="fader-slot fader-right" data-knob="7" data-name="VCC" data-default="1.00" data-tip="VCC — voltage rail">
+            <div class="fader-track"></div>
+            <div class="fader-thumb"></div>
+          </div>
+
+          <!-- Physical 3-way toggle switches seated right on the faceplate switch legends -->
+          <div class="hw-switch switch-a" id="switch-a" data-tip="SW A — Rnd / Saw / Sin">
+            <div class="switch-housing">
+              <button class="sw-pos" data-val="2" type="button" title="Stepped Random"><svg class="sw-ico" viewBox="0 0 24 16"><use href="#ico-rnd"/></svg></button>
+              <button class="sw-pos active" data-val="1" type="button" title="Sawtooth"><svg class="sw-ico" viewBox="0 0 22 16"><use href="#ico-saw"/></svg></button>
+              <button class="sw-pos" data-val="0" type="button" title="Sine"><svg class="sw-ico" viewBox="0 0 22 16"><use href="#ico-sin"/></svg></button>
+            </div>
+          </div>
+
+          <div class="hw-switch switch-b" id="switch-b" data-tip="SW B — Latch / Live / Freeze">
+            <div class="switch-housing">
+              <button class="sw-pos" data-val="latch" type="button" title="Latch active bends"><svg class="sw-ico" viewBox="0 0 18 18"><use href="#ico-lock"/></svg></button>
+              <button class="sw-pos active" data-val="live" type="button" title="Live momentary touch"><svg class="sw-ico" viewBox="0 0 16 14"><use href="#ico-dash"/></svg></button>
+              <button class="sw-pos" data-val="freeze" type="button" title="Freeze delay buffer"><svg class="sw-ico" viewBox="0 0 24 16"><use href="#ico-inf"/></svg></button>
+            </div>
+          </div>
+
+          <!-- Floating numeric readout (shown ONLY while turning a knob/fader or saving) -->
+          <div id="param-toast" class="param-toast" aria-live="polite"></div>
+        </div>
+
+        <!-- Lower Capacitive Touch Pad Field -->
+        <div class="pad-field" id="pad-field">
+          <div id="pad-svg-mount" class="pad-svg-mount"></div>
+        </div>
+
+        <!-- Full-board SVG overlay for jumper wires -->
+        <svg id="wire-layer" class="wire-layer" aria-hidden="true"></svg>
+        <!-- Optional keyboard shortcut overlay -->
+        <div id="key-hints" class="key-hints" hidden aria-hidden="true"></div>
+      </div>
+    </main>
+
+    <!-- Collapsible Bend Notebook Drawer -->
+    <aside id="patch-drawer" class="drawer" hidden>
+      <div class="drawer-head">
+        <span>BEND NOTEBOOK</span>
+        <button id="btn-close-patches" class="drawer-btn" type="button">CLOSE</button>
+      </div>
+      <div class="save-bend-bar">
+        <input id="bend-name-input" class="bend-input" type="text" maxlength="36" placeholder="name current bend...">
+        <button id="btn-save-bend" class="drawer-btn save-btn" type="button">SAVE</button>
+        <button id="btn-export-png" class="drawer-btn" type="button" title="Save current bend as PNG sheet">PNG</button>
+      </div>
+      <div class="notebook-scroll">
+        <div id="saved-bends-section" hidden>
+          <div class="notebook-section-title">SAVED</div>
+          <div id="saved-bend-list" class="patch-list"></div>
+        </div>
+        <div class="notebook-section-title">EXAMPLES</div>
+        <div id="patch-list" class="patch-list"></div>
+      </div>
+    </aside>
+
+    <!-- Pocket Manual Sheet -->
+    <aside id="manual-drawer" class="drawer manual-drawer" hidden>
+      <div class="manual-head">
+        <div class="manual-brand">
+          <svg class="manual-logo-w" viewBox="0 0 210 68"><use href="#logo-touch"/></svg>
+          <svg class="manual-logo-w" viewBox="0 0 214 80"><use href="#logo-bends"/></svg>
+        </div>
+        <button id="btn-close-manual" class="manual-close" type="button" aria-label="Close">×</button>
+      </div>
+
+      <div class="manual-body">
+        <div class="manual-top-row">
+          <p class="manual-intro">
+            Exposed circuit nodes on a lo-fi delay. Bridge any two pads — there are no wrong shorts.
+          </p>
+          <button id="btn-random-bend" class="m-dice-btn" type="button">Random bend ↻</button>
+        </div>
+
+        <details class="m-acc" open>
+          <summary class="m-acc-sum">HOW TO EXPLORE</summary>
+          <div class="m-acc-body">
+            <ul class="m-tips">
+              <li><b>Pressure = resistance.</b> Graze a pad for subtle wobble, press flat (or scroll) for full shorting.</li>
+              <li><b>Starve the rail.</b> Pull <b>VCC</b> down to brownout; every active pad sags the voltage further.</li>
+              <li><b>Silent until patched.</b> <b>OSC</b> only enters the sound when you bridge it to <b>AMP</b>, <b>FLT</b>, <b>CLK</b>, or <b>DLY</b>.</li>
+              <li><b>Contact mic + feedback.</b> Tap or rub the top <b>IN</b> pad, or bridge <b>IN + OUT</b> for no-input squeals.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="m-acc">
+          <summary class="m-acc-sum">KNOBS, FADERS &amp; SWITCHES</summary>
+          <div class="m-acc-body">
+            <dl class="m-dl">
+              <div><dt>AMP</dt><dd>input gain / preamp drive</dd></div>
+              <div><dt>FLT</dt><dd>low-pass left · flat noon · high-pass right</dd></div>
+              <div><dt>MIX</dt><dd>dry / wet</dd></div>
+              <div><dt>CLK</dt><dd>delay sample rate (lo-fi crunch to 2x)</dd></div>
+              <div><dt>DLY</dt><dd>string comb (left) to 20s echo (right)</dd></div>
+              <div><dt>FBK</dt><dd>off noon · mono left · ping-pong right</dd></div>
+              <div><dt>OSC</dt><dd>probe pitch (slow LFO to audio)</dd></div>
+              <div><dt>VCC</dt><dd>virtual battery rail / brownout</dd></div>
+              <div>
+                <dt>SW A</dt>
+                <dd class="m-sw-inline">
+                  <svg class="m-ico" viewBox="0 0 24 16"><use href="#ico-rnd"/></svg> rnd ·
+                  <svg class="m-ico" viewBox="0 0 22 16"><use href="#ico-saw"/></svg> saw ·
+                  <svg class="m-ico" viewBox="0 0 22 16"><use href="#ico-sin"/></svg> sin
+                </dd>
+              </div>
+              <div>
+                <dt>SW B</dt>
+                <dd class="m-sw-inline">
+                  <svg class="m-ico" viewBox="0 0 18 18"><use href="#ico-lock"/></svg> latch ·
+                  <svg class="m-ico" viewBox="0 0 16 14"><use href="#ico-dash"/></svg> live ·
+                  <svg class="m-ico" viewBox="0 0 24 16"><use href="#ico-inf"/></svg> freeze
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </details>
+
+        <details class="m-acc">
+          <summary class="m-acc-sum">TOUCH, KEYS &amp; MIDI</summary>
+          <div class="m-acc-body">
+            <dl class="m-dl">
+              <div><dt>IN / OUT</dt><dd>tap for source / mute · drag or scroll level</dd></div>
+              <div><dt>MOUSE</dt><dd>click toggles · hold &amp; drag sweeps · scroll pressure</dd></div>
+              <div><dt>MOBILE</dt><dd>tap toggles · hold or slide bridges · thumb across seams</dd></div>
+              <div><dt>PADS</dt><dd>34 / WER / ASDF / YXC · Shift toggles · Esc clears</dd></div>
+              <div><dt>PIANO</dt><dd>G H J K L ; ' (Y U O P [ sharps) · N / M octave</dd></div>
+              <div><dt>USB MIDI</dt><dd>plug in Touch 2 MIDI firmware for hardware control</dd></div>
+            </dl>
+            <div class="m-actions">
+              <button id="btn-keys" class="m-link-btn" type="button">Key labels</button>
+              <button id="btn-flush" class="m-link-btn" type="button">Flush delay</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="m-acc">
+          <summary class="m-acc-sum">IDEAS TO TRY</summary>
+          <div class="m-acc-body">
+            <div class="m-list">
+              <button class="m-bend" data-try-pads="3-8" type="button"><span class="m-bend-pair">OSC + AMP</span><span class="m-bend-desc">oscillator into preamp</span></button>
+              <button class="m-bend" data-try-pads="3-4" type="button"><span class="m-bend-pair">OSC + FLT</span><span class="m-bend-desc">filter cutoff FM</span></button>
+              <button class="m-bend" data-try-pads="3-8,3-4" data-try-osc="2" type="button"><span class="m-bend-pair">OSC + AMP + FLT</span><span class="m-bend-desc">stepped random filter pings</span></button>
+              <button class="m-bend" data-try-pads="7-8" type="button"><span class="m-bend-pair">VCC + AMP</span><span class="m-bend-desc">wavefolder overdrive</span></button>
+              <button class="m-bend" data-try-pads="3-2" type="button"><span class="m-bend-pair">OSC + CLK</span><span class="m-bend-desc">delay clock vibrato / FM</span></button>
+              <button class="m-bend" data-try-pads="3-6" data-try-osc="1" type="button"><span class="m-bend-pair">OSC + DLY</span><span class="m-bend-desc">buffer scrub / grains</span></button>
+              <button class="m-bend" data-try-pads="2-5" type="button"><span class="m-bend-pair">CLK + GND</span><span class="m-bend-desc">downclocked crunch</span></button>
+              <button class="m-bend" data-try-pads="2-6" type="button"><span class="m-bend-pair">CLK + DLY</span><span class="m-bend-desc">rhythmic stutter</span></button>
+              <button class="m-bend" data-try-pads="6-7" type="button"><span class="m-bend-pair">DLY + VCC</span><span class="m-bend-desc">octave-up shimmer</span></button>
+              <button class="m-bend" data-try-pads="6-9" type="button"><span class="m-bend-pair">DLY + FBK</span><span class="m-bend-desc">feedback micro-loops</span></button>
+              <button class="m-bend" data-try-pads="5-6" type="button"><span class="m-bend-pair">DLY + GND</span><span class="m-bend-desc">bitcrush &amp; skips</span></button>
+              <button class="m-bend" data-try-pads="1-2" type="button"><span class="m-bend-pair">CLK + RST</span><span class="m-bend-desc">reverse playback</span></button>
+              <button class="m-bend" data-try-pads="1-5" type="button"><span class="m-bend-pair">RST + GND</span><span class="m-bend-desc">flush delay memory</span></button>
+              <button class="m-bend" data-try-pads="10-11" type="button"><span class="m-bend-pair">IN + OUT</span><span class="m-bend-desc">no-input feedback loop</span></button>
+            </div>
+          </div>
+        </details>
+
+        <div class="m-footer-links">
+          <a class="m-link-btn" href="https://youtu.be/HYf-jqImdlk" target="_blank" rel="noopener">Video manual ↗</a>
+          <a class="m-link-btn" href="https://github.com/vincentltm/TouchBends" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Delayed hover tooltip -->
+    <div id="hover-tooltip" class="hover-tooltip" hidden aria-hidden="true"></div>
+  </div>
+
+  <script type="module" src="./js/app.js?v=2"></script>
+</body>
+</html>

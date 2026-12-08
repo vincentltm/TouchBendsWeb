@@ -1,0 +1,105 @@
+// Pad metadata & dynamic bend patches derived directly from TouchBends/src/bends/table.h.
+
+export const PADS = [
+  { id: 0,  code: 'P00', name: 'MIX', desc: 'Dry / wet summing' },
+  { id: 1,  code: 'P01', name: 'RST', desc: 'Memory reset bus' },
+  { id: 2,  code: 'P02', name: 'CLK', desc: 'Delay clock & sample rate' },
+  { id: 3,  code: 'P03', name: 'OSC', desc: 'Probe oscillator' },
+  { id: 4,  code: 'P04', name: 'FLT', desc: 'Filter cutoff' },
+  { id: 5,  code: 'P05', name: 'GND', desc: 'Ground (0V)' },
+  { id: 6,  code: 'P06', name: 'DLY', desc: 'Delay read head' },
+  { id: 7,  code: 'P07', name: 'VCC', desc: 'Power rail' },
+  { id: 8,  code: 'P08', name: 'AMP', desc: 'Preamp drive' },
+  { id: 9,  code: 'P09', name: 'FBK', desc: 'Feedback loop' },
+  { id: 10, code: 'P10', name: 'IN',  desc: 'Input / contact mic' },
+  { id: 11, code: 'P11', name: 'OUT', desc: 'Output probe' },
+];
+
+export const PAIR_HINTS = {
+  '3-8':  'osc -> preamp',
+  '3-4':  'osc -> filter fm',
+  '3-2':  'osc -> clock fm / rungler',
+  '3-6':  'osc -> delay scrub',
+  '3-0':  'osc -> mix tremolo',
+  '2-5':  'clock brake',
+  '2-6':  'clock beat chop',
+  '6-7':  'octave shimmer / scatter',
+  '6-9':  'feedback micro-loop',
+  '5-6':  'buffer address skip',
+  '7-8':  'wavefold + drive',
+  '8-6':  'preamp -> delay phase mod',
+  '4-6':  'delay env -> filter',
+  '11-2': 'output env -> clock sag',
+  '10-11':'no-input feedback',
+  '1-2':  'reverse delay',
+  '1-5':  'flush memory',
+  '5-7':  'rail short / microsounds',
+  '4-8':  'filter -> preamp loop',
+};
+
+export function describeBridge(a, b) {
+  const lo = Math.min(a, b);
+  const hi = Math.max(a, b);
+  const key = `${lo}-${hi}`;
+  const label = `${PADS[a]?.name ?? a} — ${PADS[b]?.name ?? b}`;
+  return PAIR_HINTS[key] ? `${label}  ·  ${PAIR_HINTS[key]}` : label;
+}
+
+export const RECIPES = [
+  {
+    name: 'KARPLUS / PLUCK',
+    pads: [[2, 3, 0.90], [3, 8, 0.88]],
+    note: 'OSC + CLK + AMP — tap IN (or press 3) to pluck.',
+    source: 'off',
+    knobs: { 0: 0.58, 1: 0.44, 2: 0.82, 3: 0.29, 4: 0.13, 5: 0.08, 6: 0.00, 7: 1.00 },
+    oscMode: 2,
+  },
+  {
+    name: 'SELF MOD (RND)',
+    pads: [[3, 8, 0.90], [3, 4, 0.90], [2, 3, 0.90]],
+    note: 'OSC + AMP + FLT + CLK — starved self-modulating synth.',
+    source: 'off',
+    knobs: { 0: 0.74, 1: 0.28, 2: 0.72, 3: 0.08, 4: 0.19, 5: 0.58, 6: 0.32, 7: 0.62 },
+    oscMode: 2,
+  },
+  {
+    name: 'OSC + FLT + MIX',
+    pads: [[3, 4, 0.90], [0, 3, 0.90]],
+    note: 'slow sine filter FM + mix tremolo on synth.',
+    source: 'synth',
+    knobs: { 0: 0.54, 1: 0.25, 2: 0.65, 3: 0.44, 4: 0.50, 5: 0.84, 6: 0.07, 7: 0.92 },
+    oscMode: 0,
+  },
+  {
+    name: 'DLY + VCC (SHIMMER)',
+    pads: [[6, 7, 0.60]],
+    note: 'soft-touch DLY + VCC for octave-up shimmer on keys.',
+    source: 'keys',
+    knobs: { 0: 0.50, 1: 0.48, 2: 0.68, 3: 0.50, 4: 0.48, 5: 0.86, 6: 0.25, 7: 1.00 },
+    oscMode: 0,
+  },
+  {
+    name: 'CLK + DLY + GND',
+    pads: [[2, 6, 0.88], [6, 5, 0.88]],
+    note: 'beat chop + buffer address skip on drums.',
+    source: 'drums',
+    knobs: { 0: 0.58, 1: 0.50, 2: 0.68, 3: 0.42, 4: 0.44, 5: 0.84, 6: 0.30, 7: 0.85 },
+    oscMode: 1,
+  },
+  {
+    name: 'OUT + CLK',
+    pads: [[11, 2, 0.88], [8, 6, 0.88]],
+    note: 'output envelope pulls clock down on every drum hit.',
+    source: 'drums',
+    knobs: { 0: 0.60, 1: 0.48, 2: 0.72, 3: 0.50, 4: 0.42, 5: 0.82, 6: 0.30, 7: 0.90 },
+    oscMode: 0,
+  },
+  {
+    name: 'VCC + AMP / DLY + FBK',
+    pads: [[7, 8, 0.88], [6, 9, 0.88]],
+    note: 'wavefolder drive + feedback micro-loop glitches on drums.',
+    source: 'drums',
+    knobs: { 0: 0.68, 1: 0.44, 2: 0.65, 3: 0.38, 4: 0.36, 5: 0.14, 6: 0.30, 7: 0.72 },
+    oscMode: 1,
+  },
+];

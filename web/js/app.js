@@ -1,0 +1,1838 @@
+import { TouchBendsAudioEngine } from './audio-engine.js?v=4';
+import { PADS, RECIPES, describeBridge } from './bend-recipes.js?v=2';
+
+const engine = new TouchBendsAudioEngine();
+
+// Hardware state — clean centered 0.50 defaults on all 6 rotary knobs & OSC, 1.00 VCC
+const knobs = [0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 1.00];
+let oscMode = 1; // 0=Sin, 1=Saw, 2=Rnd
+let playMode = 'live'; // 'live' | 'latch' | 'freeze'
+let spaceFreezePrevMode = null;
+
+// Pad pressure sources:
+// 1) Active live finger/mouse touches (pointerId -> { pad, pressure, startX, startY, lastX, lastY, ... })
+const activeTouches = new Map();
+// 2) Placed / latched pad contacts (padId -> strength 0.15..1.0)
+//    On desktop: click a pad to toggle it on/off, scroll on it to adjust pressure.
+//    On mobile: tap pads in Latch mode to toggle on/off; in Live mode use direct multi-touch.
+const placedPads = new Map();
+// 3) Held keyboard keys -> padId (physical KeyCode mapping: 34 / wer / asdf / zxc(yxc))
+const KEY_TO_PAD = {
+  Digit3: 10, // IN
+  Digit4: 11, // OUT
+  KeyW:    0, // MIX
+  KeyE:    1, // RST
+  KeyR:    2, // CLK
+  KeyA:    3, // OSC
+  KeyS:    4, // FLT
+  KeyD:    6, // DLY
+  KeyF:    7, // VCC
+  KeyZ:    8, // AMP (Z on QWERTY, Y on QWERTZ)
+  KeyX:    5, // GND
+  KeyC:    9, // FBK
+};
+const PAD_KEY_LABELS = {
+  10: '3', 11: '4',
+  0: 'W',  1: 'E',  2: 'R',
+  3: 'A',  4: 'S',  6: 'D',  7: 'F',
+  8: 'Y/Z', 5: 'X', 9: 'C',
+};
+const heldKeyPads = new Set();
+// 4) Live Touch 2 USB MIDI controller pad pressures (03_usb_midi CC 30..41 & Poly Aftertouch)
+const midiPadPressures = new Float32Array(12);
+// Latest live bridges from WASM telemetry ([a, b, g]) for hairline trace rendering
+let liveBridges = [];
+
+// DOM refs
+const boardEl = document.getElementById('hardware');
+const wireSvg = document.getElementById('wire-layer');
+const paramToast = document.getElementById('param-toast');
+const vccReadout = document.getElementById('vcc-readout');
+const vccLed = document.getElementById('vcc-led');
+const powerBtn = document.getElementById('btn-power');
+const powerLabel = document.getElementById('power-label');
+const fileInput = document.getElementById('file-input');
+const patchDrawer = document.getElementById('patch-drawer');
+const patchList = document.getElementById('patch-list');
+const savedBendsSection = document.getElementById('saved-bends-section');
+const savedBendList = document.getElementById('saved-bend-list');
+const bendNameInput = document.getElementById('bend-name-input');
+const manualDrawer = document.getElementById('manual-drawer');
+const keyHintsEl = document.getElementById('key-hints');
+const keysBtn = document.getElementById('btn-keys');
+const recBtn = document.getElementById('btn-rec');
+const shareBtn = document.getElementById('btn-share');
+const clearWiresBtn = document.getElementById('btn-clear-wires');
+const jackInBtn = document.getElementById('jack-in');
+const jackInBadge = document.getElementById('jack-in-badge');
+const inVolArc = document.getElementById('in-vol-arc');
+const inVolSlider = document.getElementById('in-vol-slider');
+const inMenu = document.getElementById('in-menu');
+const jackOutEl = document.getElementById('jack-out');
+const outVolArc = document.getElementById('out-vol-arc');
+const outMenu = document.getElementById('out-menu');
+const outVolSlider = document.getElementById('out-vol-slider');
+const muteBtn = document.getElementById('btn-mute');
+const tooltipEl = document.getElementById('hover-tooltip');
+let hoveredTip = '';
+let tipTimer = null;
+let inputVol = 0.85;
+let masterVol = 0.85;
+let lastNonZeroVol = 0.85;
+
+let toastTimer = null;
+
+// ---------- Audio Startup ----------
+
+async function ensureAudio() {
+  if (!engine.started) {
+    powerLabel.textContent = 'LOADING...';
+    try {
+      await engine.start();
+      powerBtn.classList.add('running');
+      powerLabel.textContent = 'ON';
+      syncAllToEngine();
+      if (pendingSourceFromHash && pendingSourceFromHash !== 'off') {
+        const src = pendingSourceFromHash;
+        pendingSourceFromHash = null;
+        await engine.setSource(src);
+      }
+    } catch (err) {
+      powerLabel.textContent = 'ERR';
+      showToast(`AUDIO ERROR: ${String(err?.message || err).slice(0, 28)}`);
+      console.error(err);
+    }
+  } else if (engine.ctx && engine.ctx.state === 'suspended') {
+    await engine.ctx.resume();
+    powerBtn.classList.add('running');
+    powerLabel.textContent = 'AUDIO ON';
+  }
+}
+
+function syncAllToEngine() {
+  for (let i = 0; i < knobs.length; i++) {
+    engine.setKnob(i, knobs[i]);
+  }
+  engine.setOscMode(oscMode);
+  engine.setPlayMode(playMode === 'freeze', playMode === 'latch');
+  pushPadsToEngine();
+}
+
+// Reset button: stops input, clears pads, flushes delay buffer, resets knobs/switches, keeps audio live
+powerBtn.addEventListener('click', async () => {
+  await ensureAudio();
+  await engine.setSource('off');
+  setSourceSelectUI('off');
+  placedPads.clear();
+  heldKeyPads.clear();
+  activeTouches.clear();
+  const defaults = [0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 1.00];
+  defaults.forEach((v, i) => setKnobValue(i, v, false));
+  setOscModeUI(1);
+  setPlayModeUI('live');
+  engine.resetDelay();
+  pushPadsToEngine();
+  showToast('RESET');
+});
+
+// ---------- Interactive IN Jack (Source Selector) & OUT Jack (Volume) ----------
+
+let prevSource = 'off';
+
+function setSourceSelectUI(src) {
+  prevSource = src;
+  inMenu.querySelectorAll('.in-opt').forEach((b) => {
+    b.classList.toggle('active', b.dataset.src === src);
+  });
+  if (src && src !== 'off') {
+    jackInBtn.classList.add('has-source');
+    jackInBadge.textContent = src.toUpperCase();
+    jackInBadge.hidden = false;
+  } else {
+    jackInBtn.classList.remove('has-source');
+    jackInBadge.hidden = true;
+  }
+}
+
+function setInputVolUI(val) {
+  inputVol = Math.max(0, Math.min(1.5, val));
+  if (typeof engine.setInputGain === 'function') engine.setInputGain(inputVol);
+  if (inVolSlider) inVolSlider.value = inputVol.toFixed(2);
+  if (inVolArc) {
+    const circ = 94.2;
+    const norm = Math.min(1, inputVol / 1.5);
+    inVolArc.setAttribute('stroke-dashoffset', (circ * (1 - norm)).toFixed(1));
+    inVolArc.setAttribute('stroke-opacity', inputVol < 0.01 ? '0.2' : '0.85');
+  }
+}
+setInputVolUI(inputVol, false);
+
+inVolSlider.addEventListener('input', (e) => {
+  ensureAudio();
+  setInputVolUI(parseFloat(e.target.value), true);
+});
+
+function wheelDelta(e, scale = 0.0022) {
+  const s = e.shiftKey ? scale * 0.3 : scale;
+  return Math.max(-0.08, Math.min(0.08, e.deltaY * s));
+}
+
+jackInBtn.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  ensureAudio();
+  setInputVolUI(inputVol + wheelDelta(e, 0.003), true);
+}, { passive: false });
+
+// Tap -> open IN source popover; vertical drag -> adjust Input Gain directly!
+jackInBtn.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  ensureAudio();
+  jackInBtn.setPointerCapture(e.pointerId);
+  const startY = e.clientY;
+  const startVol = inputVol;
+  let dragged = false;
+
+  const onMove = (ev) => {
+    const dy = startY - ev.clientY;
+    if (Math.abs(dy) >= 6) {
+      dragged = true;
+      inMenu.hidden = true;
+      setInputVolUI(startVol + dy / 140, true);
+    }
+  };
+  const onUp = () => {
+    jackInBtn.removeEventListener('pointermove', onMove);
+    jackInBtn.removeEventListener('pointerup', onUp);
+    jackInBtn.removeEventListener('pointercancel', onUp);
+    if (!dragged) {
+      outMenu.hidden = true;
+      inMenu.hidden = !inMenu.hidden;
+    }
+  };
+  jackInBtn.addEventListener('pointermove', onMove);
+  jackInBtn.addEventListener('pointerup', onUp);
+  jackInBtn.addEventListener('pointercancel', onUp);
+});
+
+inMenu.querySelectorAll('.in-opt').forEach((btn) => {
+  btn.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const src = btn.dataset.src;
+    inMenu.hidden = true;
+    if (src === 'file') {
+      fileInput.click();
+      return;
+    }
+    await ensureAudio();
+    try {
+      await engine.setSource(src);
+      setSourceSelectUI(src);
+      showToast(`IN: ${src.toUpperCase()}`);
+    } catch {
+      setSourceSelectUI(prevSource);
+    }
+  });
+});
+
+window.addEventListener('pointerdown', (e) => {
+  if (!inMenu.hidden && !inMenu.contains(e.target) && e.target !== jackInBtn) {
+    inMenu.hidden = true;
+  }
+  if (!outMenu.hidden && !outMenu.contains(e.target) && !jackOutEl.contains(e.target)) {
+    outMenu.hidden = true;
+  }
+});
+
+// Interactive OUT Jack Volume (tap for volume/mute popover, or scroll)
+function setMasterVolUI(val) {
+  masterVol = Math.max(0, Math.min(1, val));
+  if (masterVol > 0.02) lastNonZeroVol = masterVol;
+  engine.setMasterGain(masterVol);
+  if (outVolSlider) outVolSlider.value = masterVol.toFixed(2);
+  if (muteBtn) muteBtn.textContent = masterVol < 0.01 ? 'UNMUTE' : 'MUTE';
+  if (outVolArc) {
+    const circ = 94.2;
+    outVolArc.setAttribute('stroke-dashoffset', (circ * (1 - masterVol)).toFixed(1));
+    outVolArc.setAttribute('stroke-opacity', masterVol < 0.01 ? '0.2' : '0.85');
+  }
+}
+setMasterVolUI(masterVol, false);
+
+// Tap -> open OUT volume/mute popover; vertical drag -> adjust Output Volume directly!
+jackOutEl.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  ensureAudio();
+  jackOutEl.setPointerCapture(e.pointerId);
+  const startY = e.clientY;
+  const startVol = masterVol;
+  let dragged = false;
+
+  const onMove = (ev) => {
+    const dy = startY - ev.clientY;
+    if (Math.abs(dy) >= 6) {
+      dragged = true;
+      outMenu.hidden = true;
+      setMasterVolUI(startVol + dy / 140, true);
+    }
+  };
+  const onUp = () => {
+    jackOutEl.removeEventListener('pointermove', onMove);
+    jackOutEl.removeEventListener('pointerup', onUp);
+    jackOutEl.removeEventListener('pointercancel', onUp);
+    if (!dragged) {
+      inMenu.hidden = true;
+      outMenu.hidden = !outMenu.hidden;
+    }
+  };
+  jackOutEl.addEventListener('pointermove', onMove);
+  jackOutEl.addEventListener('pointerup', onUp);
+  jackOutEl.addEventListener('pointercancel', onUp);
+});
+
+outVolSlider.addEventListener('input', (e) => {
+  ensureAudio();
+  setMasterVolUI(parseFloat(e.target.value), true);
+});
+
+muteBtn.addEventListener('click', (e) => {
+  e.stopPropagation();
+  ensureAudio();
+  setMasterVolUI(masterVol > 0.02 ? 0 : lastNonZeroVol, true);
+});
+
+jackOutEl.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  ensureAudio();
+  setMasterVolUI(masterVol + wheelDelta(e, 0.0022), true);
+}, { passive: false });
+
+fileInput.addEventListener('change', async () => {
+  const file = fileInput.files?.[0];
+  if (!file) {
+    setSourceSelectUI(prevSource);
+    return;
+  }
+  await ensureAudio();
+  try {
+    const name = await engine.loadAudioFile(file);
+    setSourceSelectUI('file');
+    showToast(`FILE: ${name.slice(0, 22)}`);
+  } catch (err) {
+    setSourceSelectUI(prevSource);
+    showToast('DECODE FAILED');
+    console.error(err);
+  }
+});
+
+// Drag & drop audio file anywhere on bench
+window.addEventListener('dragover', (e) => e.preventDefault());
+window.addEventListener('drop', async (e) => {
+  e.preventDefault();
+  const file = e.dataTransfer?.files?.[0];
+  if (!file || !file.type.startsWith('audio/')) return;
+  await ensureAudio();
+  try {
+    const name = await engine.loadAudioFile(file);
+    setSourceSelectUI('file');
+    showToast(`FILE: ${name.slice(0, 22)}`);
+  } catch (err) {
+    console.error(err);
+  }
+});
+
+document.getElementById('btn-clear-wires').addEventListener('click', () => {
+  placedPads.clear();
+  heldKeyPads.clear();
+  pushPadsToEngine();
+  renderTraces();
+});
+
+document.getElementById('btn-flush').addEventListener('click', async () => {
+  await ensureAudio();
+  engine.resetDelay();
+  showToast('DELAY MEMORY FLUSHED');
+});
+
+// Stereo WAV recorder button
+recBtn.addEventListener('click', async () => {
+  await ensureAudio();
+  if (!engine.recording) {
+    engine.startRecording();
+    recBtn.classList.add('recording');
+    showToast('RECORDING WAV...');
+  } else {
+    const blob = engine.stopRecording();
+    recBtn.classList.remove('recording');
+    if (blob) {
+      const ts = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `touchbends-${ts}.wav`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      showToast('SAVED WAV');
+    }
+  }
+});
+
+// Shareable Bend URL encoder/decoder (#p=...)
+function encodePatchHash() {
+  const k = knobs.map((v) => Math.round(v * 100)).join(',');
+  const pts = Array.from(placedPads.entries()).map(([id, s]) => `${id}-${Math.round(s * 100)}`).join('.');
+  const src = engine.sourceMode === 'mic' || engine.sourceMode === 'file' ? 'off' : engine.sourceMode;
+  const payload = `k=${k}&o=${oscMode}&m=${playMode}&s=${src}` + (pts ? `&pts=${pts}` : '');
+  return `#p=${encodeURIComponent(payload)}`;
+}
+
+function loadPatchFromHash() {
+  const h = window.location.hash || '';
+  if (!h.startsWith('#p=')) return;
+  try {
+    const raw = decodeURIComponent(h.slice(3));
+    const params = new URLSearchParams(raw);
+    const kStr = params.get('k');
+    if (kStr) {
+      kStr.split(',').forEach((n, idx) => {
+        const v = parseInt(n, 10) / 100;
+        if (!Number.isNaN(v) && idx < knobs.length) setKnobValue(idx, v, false);
+      });
+    }
+    const o = parseInt(params.get('o') ?? '', 10);
+    if (!Number.isNaN(o)) setOscModeUI(o);
+    const m = params.get('m');
+    if (m === 'live' || m === 'latch' || m === 'freeze') setPlayModeUI(m);
+    placedPads.clear();
+    const ptsStr = params.get('pts');
+    if (ptsStr) {
+      for (const seg of ptsStr.split('.')) {
+        const [id, s] = seg.split('-').map((x) => parseInt(x, 10));
+        if (!Number.isNaN(id) && id >= 0 && id < 12) {
+          placedPads.set(id, Number.isNaN(s) ? 0.88 : Math.max(0.15, Math.min(1, s / 100)));
+        }
+      }
+    } else {
+      // Backward compatibility with earlier #p=...&w=a-b-s links
+      const wStr = params.get('w');
+      if (wStr) {
+        for (const seg of wStr.split('.')) {
+          const [a, b, s] = seg.split('-').map((x) => parseInt(x, 10));
+          const str = Number.isNaN(s) ? 0.88 : Math.max(0.15, Math.min(1, s / 100));
+          if (!Number.isNaN(a)) placedPads.set(a, Math.max(placedPads.get(a) || 0, str));
+          if (!Number.isNaN(b)) placedPads.set(b, Math.max(placedPads.get(b) || 0, str));
+        }
+      }
+    }
+    renderTraces();
+    pushPadsToEngine();
+    const s = params.get('s');
+    if (s && ['off', 'drums', 'synth', 'keys', 'guitar', 'voice'].includes(s)) {
+      pendingSourceFromHash = s;
+      setSourceSelectUI(s);
+    }
+    showToast('BEND LOADED FROM URL');
+  } catch (err) {
+    console.warn('Invalid bend hash', err);
+  }
+}
+
+let pendingSourceFromHash = null;
+
+shareBtn.addEventListener('click', async () => {
+  const hash = encodePatchHash();
+  history.replaceState(null, '', hash);
+  const fullUrl = window.location.href;
+  try {
+    await navigator.clipboard.writeText(fullUrl);
+    showToast('PATCH LINK COPIED');
+  } catch {
+    showToast('URL UPDATED — COPY ADDRESS BAR');
+  }
+});
+
+function syncDrawerState() {
+  document.body.classList.toggle('drawer-open', !patchDrawer.hidden || !manualDrawer.hidden);
+  renderTraces();
+  renderKeyHints();
+}
+
+document.getElementById('btn-patches').addEventListener('click', () => {
+  manualDrawer.hidden = true;
+  patchDrawer.hidden = !patchDrawer.hidden;
+  syncDrawerState();
+});
+document.getElementById('btn-close-patches').addEventListener('click', () => {
+  patchDrawer.hidden = true;
+  syncDrawerState();
+});
+
+document.getElementById('btn-manual').addEventListener('click', () => {
+  patchDrawer.hidden = true;
+  manualDrawer.hidden = !manualDrawer.hidden;
+  syncDrawerState();
+});
+document.getElementById('btn-close-manual').addEventListener('click', () => {
+  manualDrawer.hidden = true;
+  syncDrawerState();
+});
+
+// Clickable bend cards & Random Bend dice inside Manual
+const randomBendBtn = document.getElementById('btn-random-bend');
+if (randomBendBtn) {
+  const explorePairs = [
+    [3, 8], [3, 4], [3, 2], [3, 6], [7, 8], [2, 5],
+    [2, 6], [6, 7], [6, 9], [5, 6], [1, 2], [10, 11],
+    [11, 2], [4, 8], [0, 3], [5, 7],
+  ];
+  randomBendBtn.addEventListener('click', () => {
+    const pick = explorePairs[Math.floor(Math.random() * explorePairs.length)];
+    placedPads.clear();
+    const strength = (pick[0] === 6 && pick[1] === 7) ? 0.60 : 0.85;
+    placedPads.set(pick[0], strength);
+    placedPads.set(pick[1], strength);
+    if (Math.random() < 0.30) {
+      const third = Math.floor(Math.random() * 10);
+      if (!placedPads.has(third) && third !== 1) placedPads.set(third, 0.72);
+    }
+    pushPadsToEngine();
+    renderTraces();
+    ensureAudio();
+    const label = Array.from(placedPads.keys()).map((id) => PADS[id].name).join(' + ');
+    showToast(label);
+  });
+}
+
+document.querySelectorAll('.m-bend').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const spec = btn.dataset.tryPads || '';
+    if (btn.dataset.tryOsc !== undefined) {
+      setOscModeUI(parseInt(btn.dataset.tryOsc, 10));
+    }
+    placedPads.clear();
+    for (const pair of spec.split(',')) {
+      const [a, b] = pair.split('-').map((n) => parseInt(n, 10));
+      const str = (a === 6 && b === 7) ? 0.60 : 0.88;
+      if (!Number.isNaN(a)) placedPads.set(a, str);
+      if (!Number.isNaN(b)) placedPads.set(b, str);
+    }
+    pushPadsToEngine();
+    renderTraces();
+    ensureAudio();
+    const label = btn.querySelector('.m-bend-pair')?.textContent || 'BEND';
+    showToast(label);
+  });
+});
+
+// Delayed floating hover tooltips (350ms hover intent; instantly dismissed on pointerdown/drag)
+function hideTooltip() {
+  clearTimeout(tipTimer);
+  if (tooltipEl) tooltipEl.hidden = true;
+}
+
+function positionTooltip(x, y) {
+  if (!tooltipEl) return;
+  const pad = 12;
+  const clampedX = Math.max(125, Math.min(window.innerWidth - 125, x));
+  const clampedY = Math.max(46, y - pad);
+  tooltipEl.style.left = `${clampedX}px`;
+  tooltipEl.style.top = `${clampedY}px`;
+}
+
+function showTooltipText(text, x, y) {
+  if (!tooltipEl || !text) return;
+  const parts = text.split(' — ');
+  if (parts.length > 1) {
+    tooltipEl.innerHTML = `<strong>${parts[0]}</strong> — ${parts.slice(1).join(' — ')}`;
+  } else {
+    tooltipEl.textContent = text;
+  }
+  positionTooltip(x, y);
+  tooltipEl.hidden = false;
+}
+
+function bindHoverTips(root = document) {
+  root.querySelectorAll('[data-tip]').forEach((el) => {
+    if (el.dataset.tipBound) return;
+    el.dataset.tipBound = '1';
+    el.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      hoveredTip = el.dataset.tip || '';
+      if (hoveredTip) {
+        clearTimeout(tipTimer);
+        const cx = e.clientX;
+        const cy = e.clientY;
+        tipTimer = setTimeout(() => {
+          if (hoveredTip === el.dataset.tip && activeTouches.size === 0) {
+            showTooltipText(hoveredTip, cx, cy);
+          }
+        }, 350);
+      }
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse' && tooltipEl && !tooltipEl.hidden) {
+        positionTooltip(e.clientX, e.clientY);
+      }
+    });
+    el.addEventListener('pointerleave', () => {
+      if (hoveredTip === el.dataset.tip) {
+        hoveredTip = '';
+      }
+      hideTooltip();
+    });
+    el.addEventListener('pointerdown', () => hideTooltip());
+  });
+}
+bindHoverTips();
+window.addEventListener('pointerdown', hideTooltip);
+
+function renderKeyHints() {
+  if (!keyHintsEl || keyHintsEl.hidden) return;
+  keyHintsEl.innerHTML = '';
+  for (const [padStr, label] of Object.entries(PAD_KEY_LABELS)) {
+    const padId = parseInt(padStr, 10);
+    const c = getPadCenterInBoard(padId);
+    const badge = document.createElement('div');
+    badge.className = 'key-badge';
+    badge.textContent = label;
+    badge.style.left = `${c.x.toFixed(1)}px`;
+    badge.style.top = `${(c.y + (padId >= 10 ? 0 : 28)).toFixed(1)}px`;
+    keyHintsEl.appendChild(badge);
+  }
+}
+
+keysBtn.addEventListener('click', () => {
+  keyHintsEl.hidden = !keyHintsEl.hidden;
+  keysBtn.classList.toggle('active', !keyHintsEl.hidden);
+  renderKeyHints();
+});
+
+function showToast(text) {
+  paramToast.textContent = text;
+  paramToast.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => paramToast.classList.remove('visible'), 900);
+}
+
+// ---------- Knobs & Faders ----------
+
+function renderKnobEl(el, val) {
+  const deg = -135 + val * 270;
+  const rotor = el.querySelector('.knob-rotor');
+  if (rotor) rotor.style.transform = `rotate(${deg.toFixed(1)}deg)`;
+}
+
+function renderFaderEl(el, val) {
+  const thumb = el.querySelector('.fader-thumb');
+  if (thumb) {
+    // 1.0 = top (8%), 0.0 = bottom (92%)
+    const pct = 92 - val * 84;
+    thumb.style.top = `${pct.toFixed(1)}%`;
+  }
+}
+
+function setKnobValue(index, val) {
+  const clamped = Math.max(0, Math.min(1, val));
+  knobs[index] = clamped;
+  engine.setKnob(index, clamped);
+
+  const el = document.querySelector(`[data-knob="${index}"]`);
+  if (el) {
+    if (el.classList.contains('knob-slot')) renderKnobEl(el, clamped);
+    else renderFaderEl(el, clamped);
+  }
+}
+
+// Bind Rotary Knobs
+document.querySelectorAll('.knob-slot').forEach((el) => {
+  const idx = parseInt(el.dataset.knob, 10);
+  const def = parseFloat(el.dataset.default);
+  renderKnobEl(el, knobs[idx]);
+
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    ensureAudio();
+    el.setPointerCapture(e.pointerId);
+    el.classList.add('dragging');
+    const startY = e.clientY;
+    const startVal = knobs[idx];
+
+    const onMove = (ev) => {
+      const sensitivity = ev.shiftKey ? 420 : 160;
+      const dy = startY - ev.clientY;
+      setKnobValue(idx, startVal + dy / sensitivity, true);
+    };
+    const onUp = () => {
+      el.classList.remove('dragging');
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerup', onUp);
+      el.removeEventListener('pointercancel', onUp);
+    };
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onUp);
+  });
+
+  el.addEventListener('dblclick', () => {
+    ensureAudio();
+    setKnobValue(idx, 0.5, true);
+  });
+
+  el.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    ensureAudio();
+    setKnobValue(idx, knobs[idx] + wheelDelta(e, 0.0022), true);
+  }, { passive: false });
+});
+
+// Bind Vertical Faders
+document.querySelectorAll('.fader-slot').forEach((el) => {
+  const idx = parseInt(el.dataset.knob, 10);
+  const def = parseFloat(el.dataset.default);
+  renderFaderEl(el, knobs[idx]);
+
+  const updateFromPointer = (ev) => {
+    const rect = el.getBoundingClientRect();
+    const norm = 1 - (ev.clientY - rect.top) / rect.height;
+    setKnobValue(idx, norm, true);
+  };
+
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    ensureAudio();
+    el.setPointerCapture(e.pointerId);
+    el.classList.add('dragging');
+    updateFromPointer(e);
+
+    const onMove = (ev) => updateFromPointer(ev);
+    const onUp = () => {
+      el.classList.remove('dragging');
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerup', onUp);
+      el.removeEventListener('pointercancel', onUp);
+    };
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onUp);
+  });
+
+  el.addEventListener('dblclick', () => {
+    ensureAudio();
+    setKnobValue(idx, def, true);
+  });
+
+  el.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    ensureAudio();
+    setKnobValue(idx, knobs[idx] + wheelDelta(e, 0.0022), true);
+  }, { passive: false });
+});
+
+// ---------- 3-Way Hardware Switches ----------
+
+function setOscModeUI(mode) {
+  oscMode = mode;
+  engine.setOscMode(mode);
+  document.querySelectorAll('#switch-a .sw-pos').forEach((b) => {
+    b.classList.toggle('active', parseInt(b.dataset.val, 10) === mode);
+  });
+}
+
+function setPlayModeUI(mode) {
+  const wasLatch = (playMode === 'latch');
+  playMode = mode;
+  if (mode === 'latch') {
+    // Capture any currently held multi-touch / keyboard pads into placedPads (just like hardware Latch!)
+    for (const t of activeTouches.values()) {
+      if (t.padPressures) {
+        for (const [pid, val] of t.padPressures.entries()) {
+          if (pid >= 0 && pid < 12) placedPads.set(pid, Math.max(placedPads.get(pid) || 0, val));
+        }
+      } else if (t.pad >= 0 && t.pad < 12) {
+        placedPads.set(t.pad, Math.max(placedPads.get(t.pad) || 0, t.pressure));
+      }
+    }
+    for (const pid of heldKeyPads) {
+      placedPads.set(pid, Math.max(placedPads.get(pid) || 0, 0.90));
+    }
+    for (let i = 0; i < 12; i++) {
+      if (midiPadPressures[i] > 0.02) {
+        placedPads.set(i, Math.max(placedPads.get(i) || 0, midiPadPressures[i]));
+      }
+    }
+  } else if (wasLatch && mode !== 'latch') {
+    placedPads.clear();
+  }
+  engine.setPlayMode(mode === 'freeze', mode === 'latch');
+  document.querySelectorAll('#switch-b .sw-pos').forEach((b) => {
+    b.classList.toggle('active', b.dataset.val === mode);
+  });
+  pushPadsToEngine();
+}
+
+// Use pointerdown (not click) so switches work while other fingers are holding pads on mobile!
+document.querySelectorAll('#switch-a .sw-pos').forEach((btn) => {
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    ensureAudio();
+    setOscModeUI(parseInt(btn.dataset.val, 10));
+  });
+});
+
+document.querySelectorAll('#switch-b .sw-pos').forEach((btn) => {
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    ensureAudio();
+    setPlayModeUI(btn.dataset.val);
+  });
+});
+
+// ---------- Capacitive Touch Pads & Jumper Wires ----------
+
+function getPadElement(padId) {
+  return boardEl.querySelector(`[data-pad="${padId}"]`);
+}
+
+function getPadCenterInBoard(padId) {
+  const el = getPadElement(padId);
+  if (!el) return { x: 0, y: 0 };
+  const br = boardEl.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  return {
+    x: r.left - br.left + r.width * 0.5,
+    y: r.top - br.top + r.height * 0.5,
+  };
+}
+
+function findPadAtPoint(clientX, clientY) {
+  const el = document.elementFromPoint(clientX, clientY);
+  if (!el) return -1;
+  const padEl = el.closest('[data-pad]');
+  if (!padEl) return -1;
+  return parseInt(padEl.dataset.pad, 10);
+}
+
+// Sample the touch contact ellipse across center + 8 perimeter points so one thumb
+// resting across a seam naturally bridges 2 or 3 adjacent pads!
+function sampleTouchPads(ev, basePressure) {
+  const hits = new Map(); // padId -> hit weight
+  const rx = Math.max(18, (ev.width > 1 ? ev.width * 0.55 : 22));
+  const ry = Math.max(18, (ev.height > 1 ? ev.height * 0.55 : 22));
+  const d = 0.72;
+  const pts = [
+    [0, 0, 2.0],
+    [rx, 0, 1.0], [-rx, 0, 1.0], [0, ry, 1.0], [0, -ry, 1.0],
+    [rx * d, ry * d, 0.85], [-rx * d, ry * d, 0.85],
+    [rx * d, -ry * d, 0.85], [-rx * d, -ry * d, 0.85],
+  ];
+  for (const [ox, oy, w] of pts) {
+    const pid = findPadAtPoint(ev.clientX + ox, ev.clientY + oy);
+    if (pid >= 0) {
+      hits.set(pid, (hits.get(pid) || 0) + w);
+    }
+  }
+  const padPressures = new Map();
+  for (const [pid, w] of hits.entries()) {
+    // 1–2 perimeter hits = soft edge bridge (~0.45..0.65); center+body hits = full basePressure
+    const coverage = Math.min(1.0, 0.35 + (w / 4.2) * 0.65);
+    padPressures.set(pid, Math.max(0.18, Math.min(1.0, basePressure * coverage)));
+  }
+  return padPressures;
+}
+
+function computePadPressures() {
+  const p = new Float32Array(12);
+  // Placed / latched pads
+  for (const [padId, strength] of placedPads.entries()) {
+    p[padId] = Math.max(p[padId], strength);
+  }
+  // Keyboard-held pads
+  for (const padId of heldKeyPads) {
+    p[padId] = Math.max(p[padId], 0.90);
+  }
+  // Touch 2 USB MIDI hardware pads
+  for (let i = 0; i < 12; i++) {
+    if (midiPadPressures[i] > 0) p[i] = Math.max(p[i], midiPadPressures[i]);
+  }
+  // Live direct multi-touch / single-thumb multi-pad bridging
+  for (const t of activeTouches.values()) {
+    if (t.padPressures) {
+      for (const [pid, val] of t.padPressures.entries()) {
+        if (pid >= 0 && pid < 12) p[pid] = Math.max(p[pid], val);
+      }
+    } else if (t.pad >= 0 && t.pad < 12) {
+      p[t.pad] = Math.max(p[t.pad], t.pressure);
+    }
+  }
+  return p;
+}
+
+function pushPadsToEngine() {
+  const pressures = computePadPressures();
+  engine.setPads(pressures);
+  updatePadVisuals(pressures);
+  renderTraces(pressures);
+  if (clearWiresBtn) {
+    clearWiresBtn.hidden = (placedPads.size === 0);
+  }
+}
+
+function updatePadVisuals(pressures) {
+  for (let i = 0; i < 12; i++) {
+    const el = getPadElement(i);
+    if (!el) continue;
+    const isLive = Array.from(activeTouches.values()).some((t) =>
+      t.padPressures ? t.padPressures.has(i) : t.pad === i
+    ) || heldKeyPads.has(i);
+    const isPlaced = placedPads.has(i);
+    el.classList.toggle('active', isLive || pressures[i] > 0.05);
+    el.classList.toggle('wired', isPlaced && !isLive);
+  }
+}
+
+function renderTraces() {
+  // Pressure-reactive pad glow shows active contacts cleanly without overlay lines
+  if (wireSvg && wireSvg.childNodes.length) {
+    wireSvg.innerHTML = '';
+  }
+}
+
+// Derive continuous contact pressure from touch ellipse geometry (width/height) & stylus/hardware pressure.
+function samplePointerPressure(e, fallback = 0.85) {
+  if (e.pointerType === 'pen') {
+    return Math.max(0.1, Math.min(1.0, e.pressure > 0 ? e.pressure : fallback));
+  }
+  if (e.pointerType === 'touch') {
+    let geoP = null;
+    if (e.width > 1 && e.height > 1) {
+      // Typical finger contact diameter: ~14px (light graze) -> ~54px (firm flat press)
+      const diam = Math.sqrt(e.width * e.height);
+      const norm = (diam - 12) / 42;
+      geoP = Math.max(0.15, Math.min(1.0, 0.15 + 0.85 * Math.pow(Math.max(0, Math.min(1, norm)), 0.85)));
+    }
+    const hasRealPressure = e.pressure > 0 && e.pressure !== 0.5 && e.pressure !== 1.0;
+    if (geoP !== null && hasRealPressure) {
+      return Math.max(geoP, e.pressure);
+    }
+    if (geoP !== null) return geoP;
+    if (hasRealPressure) return Math.max(0.15, Math.min(1.0, e.pressure));
+    return 0.80;
+  }
+  return fallback;
+}
+
+// Bind all 12 pads (called after pad_field.svg is mounted inline)
+function bindPadElements() {
+boardEl.querySelectorAll('[data-pad]').forEach((el) => {
+  if (el.dataset.bound) return;
+  el.dataset.bound = '1';
+  const padId = parseInt(el.dataset.pad, 10);
+
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button === 2) {
+      e.preventDefault();
+      placedPads.delete(padId);
+      pushPadsToEngine();
+      return;
+    }
+    e.preventDefault();
+    ensureAudio();
+
+    const basePressure = samplePointerPressure(e, 0.85);
+    const wasPlaced = placedPads.has(padId);
+    let sweptMulti = false;
+    const sweepSet = new Set([padId]);
+
+    const initPadPressures = (e.pointerType === 'touch') ? sampleTouchPads(e, basePressure) : new Map([[padId, basePressure]]);
+    if (initPadPressures.size === 0) initPadPressures.set(padId, basePressure);
+
+    activeTouches.set(e.pointerId, {
+      pad: padId,
+      pressure: wasPlaced ? placedPads.get(padId) : basePressure,
+      padPressures: initPadPressures,
+      startedInLatch: (playMode === 'latch'),
+      startTime: performance.now(),
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      lastY: e.clientY,
+    });
+
+    if (padId === 10 || initPadPressures.has(10)) {
+      engine.triggerTapP10(Math.max(0.25, basePressure));
+    }
+
+    pushPadsToEngine();
+
+    const onMove = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      const t = activeTouches.get(e.pointerId);
+      if (!t) return;
+
+      const dx = ev.clientX - t.lastX;
+      const dy = ev.clientY - t.lastY;
+      t.lastX = ev.clientX;
+      t.lastY = ev.clientY;
+
+      // Touchscreens: thumb/finger contact ellipse bridges multiple pads across seams!
+      if (ev.pointerType === 'touch') {
+        const liveP = samplePointerPressure(ev, t.pressure);
+        t.pressure = t.pressure * 0.35 + liveP * 0.65;
+        const prevHad10 = Boolean(t.padPressures && t.padPressures.has(10));
+        t.padPressures = sampleTouchPads(ev, t.pressure);
+        t.pad = findPadAtPoint(ev.clientX, ev.clientY);
+        if (!prevHad10 && t.padPressures.has(10)) {
+          engine.triggerTapP10(Math.max(0.25, t.pressure));
+        }
+        if (t.padPressures.has(10)) {
+          const speed = Math.min(1.0, Math.hypot(dx, dy) / 22);
+          if (speed > 0.05) engine.setRubP10(speed);
+        }
+        pushPadsToEngine();
+        return;
+      }
+
+      // Desktop mouse / trackpad: hold & drag across pads to bridge multiple pads live!
+      const underPad = findPadAtPoint(ev.clientX, ev.clientY);
+      if (underPad >= 0 && !sweepSet.has(underPad)) {
+        sweptMulti = true;
+        sweepSet.add(underPad);
+        t.padPressures.set(underPad, 0.85);
+        if (underPad === 10) engine.triggerTapP10(0.85);
+      }
+
+      if (padId === 10 || underPad === 10) {
+        const speed = Math.min(1.0, Math.hypot(dx, dy) / 7);
+        if (speed > 0.03) engine.setRubP10(speed);
+      }
+      pushPadsToEngine();
+    };
+
+    const cleanup = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', cleanup);
+      window.removeEventListener('pointercancel', cleanup);
+
+      const t = activeTouches.get(e.pointerId);
+      const releasePad = t ? t.pad : padId;
+      const movedDist = Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY);
+
+      if (ev.pointerType === 'touch') {
+        const elapsed = performance.now() - (t?.startTime || 0);
+        if (playMode === 'latch' && t?.startedInLatch) {
+          const touched = t.padPressures && t.padPressures.size > 0
+            ? Array.from(t.padPressures.entries())
+            : (releasePad >= 0 ? [[releasePad, Math.max(0.45, t?.pressure || 0.85)]] : []);
+          if (touched.length === 1 && movedDist < 18) {
+            const [pid, pval] = touched[0];
+            if (placedPads.has(pid)) placedPads.delete(pid);
+            else placedPads.set(pid, Math.max(0.45, pval));
+          } else if (touched.length > 0) {
+            for (const [pid, pval] of touched) {
+              placedPads.set(pid, Math.max(placedPads.get(pid) || 0, Math.max(0.45, pval)));
+            }
+          }
+        } else if (playMode !== 'latch' && elapsed < 220 && movedDist < 16 && releasePad === padId) {
+          // Quick tap toggles a pad on/off even in Live/Freeze; hold (>= 220ms) or drag stays momentary
+          if (wasPlaced) placedPads.delete(padId);
+          else placedPads.set(padId, Math.max(0.55, t?.pressure || 0.85));
+        }
+      } else {
+        if (sweptMulti) {
+          // Hold-drag across multiple pads: momentary in Live/Freeze; keeps all swept pads in Latch (or with Shift)
+          if (playMode === 'latch' || ev.shiftKey) {
+            for (const id of sweepSet) placedPads.set(id, 0.85);
+          }
+        } else if (!ev.altKey) {
+          // Single click toggles this pad active/inactive
+          if (wasPlaced) placedPads.delete(padId);
+          else placedPads.set(padId, 0.85);
+        }
+      }
+
+      activeTouches.delete(e.pointerId);
+      pushPadsToEngine();
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', cleanup);
+    window.addEventListener('pointercancel', cleanup);
+  });
+
+  // Scroll on P10 IN rubs/scratches the contact mic; on other active pads adjusts contact pressure
+  let rubReleaseTimer = null;
+  el.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (padId === 10) {
+      ensureAudio();
+      const speed = Math.min(1.0, Math.hypot(e.deltaX, e.deltaY) / 14);
+      if (speed > 0.03) {
+        engine.setRubP10(speed);
+        // Briefly engage P10 contact pressure so the contact mic rub model sounds even when unlatched
+        activeTouches.set('rub-wheel', {
+          pad: 10,
+          pressure: Math.max(0.45, speed),
+          padPressures: new Map([[10, Math.max(0.45, speed)]]),
+        });
+        pushPadsToEngine();
+        clearTimeout(rubReleaseTimer);
+        rubReleaseTimer = setTimeout(() => {
+          activeTouches.delete('rub-wheel');
+          pushPadsToEngine();
+        }, 120);
+      }
+      return;
+    }
+    if (!placedPads.has(padId)) return;
+    ensureAudio();
+    const cur = placedPads.get(padId);
+    const next = cur + wheelDelta(e, 0.0025);
+    if (next <= 0.08) {
+      placedPads.delete(padId);
+    } else {
+      const clamped = Math.max(0.15, Math.min(1.0, next));
+      placedPads.set(padId, clamped);
+    }
+    pushPadsToEngine();
+  }, { passive: false });
+
+  // Safari MacBook Force Touch pressure support on pads
+  el.addEventListener('webkitmouseforcechanged', (e) => {
+    if (activeTouches.size === 0) return;
+    // webkitForce ranges roughly 1.0 (click) -> 2.0+ (deep force press)
+    const forceNorm = Math.max(0.2, Math.min(1.0, (e.webkitForce - 0.5) / 1.8));
+    for (const t of activeTouches.values()) {
+      if (t.pad === padId) {
+        t.pressure = forceNorm;
+        if (placedPads.has(padId)) placedPads.set(padId, forceNorm);
+      }
+    }
+    pushPadsToEngine();
+  });
+
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+});
+}
+
+// Prevent Android/iOS long-press context menu & text selection on the entire hardware board
+boardEl.addEventListener('contextmenu', (e) => e.preventDefault());
+boardEl.addEventListener('selectstart', (e) => e.preventDefault());
+const padFieldEl = document.getElementById('pad-field');
+if (padFieldEl) {
+  padFieldEl.addEventListener('touchstart', (e) => {
+    if (!e.target.closest('.hw-switch')) e.preventDefault();
+  }, { passive: false });
+  padFieldEl.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch') return;
+    if (e.target.closest('[data-pad]') || e.target.closest('.hw-switch')) return;
+    const basePressure = samplePointerPressure(e, 0.85);
+    const hits = sampleTouchPads(e, basePressure);
+    if (hits.size === 0) return;
+
+    e.preventDefault();
+    ensureAudio();
+    activeTouches.set(e.pointerId, {
+      pad: -1,
+      pressure: basePressure,
+      padPressures: hits,
+      startedInLatch: (playMode === 'latch'),
+      startX: e.clientX,
+      startY: e.clientY,
+      lastX: e.clientX,
+      lastY: e.clientY,
+    });
+    pushPadsToEngine();
+
+    const onMove = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      const t = activeTouches.get(e.pointerId);
+      if (!t) return;
+      const liveP = samplePointerPressure(ev, t.pressure);
+      t.pressure = t.pressure * 0.35 + liveP * 0.65;
+      t.padPressures = sampleTouchPads(ev, t.pressure);
+      pushPadsToEngine();
+    };
+    const cleanup = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', cleanup);
+      window.removeEventListener('pointercancel', cleanup);
+      const t = activeTouches.get(e.pointerId);
+      if (playMode === 'latch' && t?.startedInLatch && t.padPressures) {
+        for (const [pid, pval] of t.padPressures.entries()) {
+          placedPads.set(pid, Math.max(placedPads.get(pid) || 0, Math.max(0.45, pval)));
+        }
+      }
+      activeTouches.delete(e.pointerId);
+      pushPadsToEngine();
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', cleanup);
+    window.addEventListener('pointercancel', cleanup);
+  });
+}
+
+// Load organic copper pad SVG (with hand-drawn faceplate glyphs) inline
+async function mountPadField() {
+  const mount = document.getElementById('pad-svg-mount');
+  if (!mount) return;
+  const resp = await fetch('./assets/pad_field.svg', { cache: 'no-cache' });
+  if (resp.ok) {
+    mount.innerHTML = await resp.text();
+    const svg = mount.querySelector('svg');
+    if (svg) svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  }
+  boardEl.querySelectorAll('.copper-pad').forEach((padEl) => {
+    const pid = parseInt(padEl.dataset.pad, 10);
+    if (PADS[pid]) {
+      padEl.dataset.tip = `${PADS[pid].name} (${PADS[pid].code}) — ${PADS[pid].desc}`;
+    }
+  });
+  bindHoverTips(boardEl);
+  bindPadElements();
+  loadPatchFromHash();
+  renderTraces();
+}
+mountPadField();
+
+window.addEventListener('resize', () => {
+  renderTraces();
+  renderKeyHints();
+});
+
+// ---------- Keyboard Pad Emulation + Quick Modifiers ----------
+
+// Right-hand chromatic MIDI keyboard starting at G (C4..B4 + black keys above, N/M octave shift)
+const KEY_TO_MIDI_OFFSET = {
+  KeyG: 0,           // C
+  KeyY: 1,           // C#
+  KeyH: 2,           // D
+  KeyU: 3,           // D#
+  KeyJ: 4,           // E
+  KeyK: 5,           // F
+  KeyO: 6,           // F#
+  KeyL: 7,           // G
+  KeyP: 8,           // G#
+  Semicolon: 9,      // A
+  BracketLeft: 10,   // A#
+  Quote: 11,         // B
+};
+let kbdMidiOctave = 4; // C4 = MIDI 60
+let lastKbdMidiFreq = 0;
+const heldMidiStack = []; // [{ code, note }]
+
+function sendKbdMidiTop(isTrigger, isLegato) {
+  if (heldMidiStack.length === 0) {
+    engine.post({ type: 'midi', freq: lastKbdMidiFreq, gate: 0, velocity: 0, trigger: false, legato: false });
+    return;
+  }
+  const top = heldMidiStack[heldMidiStack.length - 1];
+  const freq = 440 * Math.pow(2, (top.note - 69) / 12);
+  lastKbdMidiFreq = freq;
+  engine.post({ type: 'midi', freq, gate: 0.9, velocity: 0.9, trigger: isTrigger, legato: isLegato });
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+
+  // Quick modifiers: Space = momentary Freeze, Esc/Backspace = clear wires, 1/2 = cycle switches
+  if (e.code === 'Space') {
+    e.preventDefault();
+    ensureAudio();
+    if (spaceFreezePrevMode === null && playMode !== 'freeze') {
+      spaceFreezePrevMode = playMode;
+      setPlayModeUI('freeze');
+      showToast('FREEZE (HOLD)');
+    }
+    return;
+  }
+  if (e.code === 'Escape' || e.code === 'Backspace') {
+    e.preventDefault();
+    placedPads.clear();
+    heldKeyPads.clear();
+    heldMidiStack.length = 0;
+    lastKbdMidiFreq = 0;
+    sendKbdMidiTop(false, false);
+    pushPadsToEngine();
+    showToast('CLEARED');
+    return;
+  }
+  if (e.code === 'Digit1') {
+    e.preventDefault();
+    ensureAudio();
+    const order = [2, 1, 0]; // RND -> SAW -> SIN
+    const next = order[(order.indexOf(oscMode) + 1) % order.length];
+    setOscModeUI(next);
+    showToast(`OSC: ${['SINE', 'SAWTOOTH', 'STEPPED RANDOM'][next]}`);
+    return;
+  }
+  if (e.code === 'Digit2') {
+    e.preventDefault();
+    ensureAudio();
+    const order = ['latch', 'live', 'freeze'];
+    const next = order[(order.indexOf(playMode) + 1) % order.length];
+    setPlayModeUI(next);
+    showToast(`MODE: ${next.toUpperCase()}`);
+    return;
+  }
+
+  // Right-hand chromatic MIDI keyboard (G..', Y/U/O/P/[ black keys, N/M octave)
+  if (e.code === 'KeyN' || e.code === 'KeyM') {
+    e.preventDefault();
+    kbdMidiOctave = Math.max(1, Math.min(7, kbdMidiOctave + (e.code === 'KeyM' ? 1 : -1)));
+    showToast(`OCTAVE C${kbdMidiOctave}`);
+    return;
+  }
+  if (e.code in KEY_TO_MIDI_OFFSET) {
+    e.preventDefault();
+    ensureAudio();
+    const note = (kbdMidiOctave + 1) * 12 + KEY_TO_MIDI_OFFSET[e.code];
+    const wasHeld = heldMidiStack.length > 0;
+    const idx = heldMidiStack.findIndex((x) => x.code === e.code);
+    if (idx >= 0) heldMidiStack.splice(idx, 1);
+    heldMidiStack.push({ code: e.code, note });
+    sendKbdMidiTop(true, wasHeld);
+    return;
+  }
+
+  const padId = KEY_TO_PAD[e.code];
+  if (padId === undefined) return;
+  e.preventDefault();
+  ensureAudio();
+
+  if (padId === 10) {
+    engine.triggerTapP10(0.88);
+  }
+
+  if (playMode === 'latch' || e.shiftKey) {
+    if (placedPads.has(padId)) {
+      placedPads.delete(padId);
+      heldKeyPads.delete(padId);
+    } else {
+      placedPads.set(padId, 0.88);
+    }
+  } else {
+    heldKeyPads.add(padId);
+  }
+  pushPadsToEngine();
+});
+
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'Space' && spaceFreezePrevMode !== null) {
+    setPlayModeUI(spaceFreezePrevMode);
+    spaceFreezePrevMode = null;
+    return;
+  }
+  const midiIdx = heldMidiStack.findIndex((x) => x.code === e.code);
+  if (midiIdx >= 0) {
+    heldMidiStack.splice(midiIdx, 1);
+    sendKbdMidiTop(false, heldMidiStack.length > 0);
+    return;
+  }
+  const padId = KEY_TO_PAD[e.code];
+  if (padId === undefined) return;
+  if (heldKeyPads.delete(padId)) {
+    pushPadsToEngine();
+  }
+});
+
+window.addEventListener('blur', () => {
+  if (spaceFreezePrevMode !== null) {
+    setPlayModeUI(spaceFreezePrevMode);
+    spaceFreezePrevMode = null;
+  }
+  if (heldMidiStack.length > 0) {
+    heldMidiStack.length = 0;
+    sendKbdMidiTop(false, false);
+  }
+  if (heldKeyPads.size > 0 || activeTouches.size > 0) {
+    heldKeyPads.clear();
+    activeTouches.clear();
+    pushPadsToEngine();
+  }
+});
+
+// ---------- Live Telemetry Feedback ----------
+
+const lastRenderedP = new Float32Array(12);
+
+engine.onTelemetry = (tel) => {
+  // Live VCC Voltage & Clock-Beat LED inside the reset button
+  if (vccLed) {
+    const b = Math.max(0, Math.min(1, tel.led));
+    if (b < 0.02) {
+      vccLed.style.background = '#2b180a';
+      vccLed.style.boxShadow = 'none';
+    } else {
+      const r = Math.round(110 + 145 * b);
+      const g = Math.round(40 + 95 * b);
+      vccLed.style.background = `rgb(${r}, ${g}, 20)`;
+      vccLed.style.boxShadow = `0 0 ${(3 + 9 * b).toFixed(1)}px rgba(255, 128, 24, ${(0.35 + 0.65 * b).toFixed(2)})`;
+    }
+  }
+
+  // Paint pads from live pressure + latched DSP bridges + placedPads so latched pads always stay clearly lit
+  if (tel.pressures) {
+    const eff = new Float32Array(12);
+    for (let i = 0; i < 12; i++) {
+      eff[i] = Math.max(tel.pressures[i] || 0, placedPads.get(i) || 0);
+    }
+    if (tel.bridges) {
+      for (const [a, b, g] of tel.bridges) {
+        if (a >= 0 && a < 12) eff[a] = Math.max(eff[a], g);
+        if (b >= 0 && b < 12) eff[b] = Math.max(eff[b], g);
+      }
+    }
+    for (let i = 0; i < 12; i++) {
+      const p = eff[i];
+      const isOff = p <= 0.02;
+      const wasOff = lastRenderedP[i] <= 0.02;
+      if (isOff && wasOff) continue;
+      if (!isOff && !wasOff && Math.abs(p - lastRenderedP[i]) < 0.025) continue;
+      lastRenderedP[i] = isOff ? 0 : p;
+      const el = getPadElement(i);
+      if (!el) continue;
+      el.classList.toggle('active', !isOff);
+      if (i < 10) {
+        const shape = el.querySelector('.pad-shape');
+        if (shape) {
+          if (!isOff) {
+            const alpha = (0.08 + p * 0.34).toFixed(2);
+            shape.style.fill = `rgba(240, 199, 94, ${alpha})`;
+            shape.style.strokeWidth = (3.5 + p * 1.8).toFixed(1);
+          } else {
+            shape.style.fill = '';
+            shape.style.strokeWidth = '';
+          }
+        }
+      } else {
+        el.style.background = !isOff ? `rgba(240, 199, 94, ${(0.12 + p * 0.30).toFixed(2)})` : '';
+      }
+    }
+  }
+};
+
+// ---------- Bend Notebook (localStorage + PNG Bend Card Export + Examples) ----------
+
+const STORAGE_KEY = 'touchbends.notebook.v1';
+
+function loadSavedBends() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function persistSavedBends(list) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  } catch (err) {
+    console.warn('Could not save bend to localStorage', err);
+  }
+}
+
+function getCurrentBendPairs() {
+  const arr = Array.from(placedPads.entries()).sort((a, b) => a[0] - b[0]);
+  const pairs = [];
+  for (let i = 0; i < arr.length - 1; i++) {
+    pairs.push([arr[i][0], arr[i + 1][0], +Math.min(arr[i][1], arr[i + 1][1]).toFixed(2)]);
+  }
+  return pairs;
+}
+
+function snapshotCurrentBend(name) {
+  const activeIds = Array.from(placedPads.keys()).sort((a, b) => a - b);
+  const autoName = activeIds.length > 0
+    ? activeIds.map((id) => PADS[id].name).join(' + ')
+    : 'untitled bend';
+  const cleanName = (name || '').trim() || autoName;
+  const knobMap = {};
+  knobs.forEach((v, i) => { knobMap[i] = +v.toFixed(2); });
+  const src = (engine.sourceMode === 'mic' || engine.sourceMode === 'file') ? 'off' : engine.sourceMode;
+  return {
+    id: Date.now().toString(36),
+    name: cleanName,
+    source: src,
+    knobs: knobMap,
+    oscMode,
+    playMode,
+    pads: getCurrentBendPairs(),
+    points: Array.from(placedPads.entries()).map(([id, s]) => [id, +s.toFixed(2)]),
+    savedAt: new Date().toISOString().slice(0, 10),
+  };
+}
+
+async function applyBend(rec) {
+  await ensureAudio();
+  if (rec.source) {
+    await engine.setSource(rec.source);
+    setSourceSelectUI(rec.source);
+  }
+  if (rec.knobs) {
+    for (const [k, v] of Object.entries(rec.knobs)) {
+      setKnobValue(parseInt(k, 10), v, false);
+    }
+  }
+  if (typeof rec.oscMode === 'number') {
+    setOscModeUI(rec.oscMode);
+  }
+  setPlayModeUI(rec.playMode || 'live');
+  placedPads.clear();
+  if (rec.points && rec.points.length > 0) {
+    for (const [id, s] of rec.points) {
+      placedPads.set(id, typeof s === 'number' ? s : 0.88);
+    }
+  } else {
+    for (const entry of (rec.pads || [])) {
+      const [a, b, s] = entry;
+      const str = typeof s === 'number' ? s : 0.88;
+      placedPads.set(a, Math.max(placedPads.get(a) || 0, str));
+      placedPads.set(b, Math.max(placedPads.get(b) || 0, str));
+    }
+  }
+  pushPadsToEngine();
+  showToast(`BEND: ${rec.name.toUpperCase()}`);
+  patchDrawer.hidden = true;
+}
+
+// Render a crisp 880x1140 dark PCB Bend Sheet PNG (zero external dependencies)
+function exportBendPng(bend) {
+  const W = 880, H = 1140;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+
+  // Matte black PCB card
+  ctx.fillStyle = '#111110';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#38342b';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(18, 18, W - 36, H - 36);
+
+  // Header
+  ctx.fillStyle = '#f0c75e';
+  ctx.font = '700 28px ui-monospace, Menlo, monospace';
+  ctx.fillText('TOUCH BENDS', 48, 72);
+  ctx.fillStyle = '#8d877a';
+  ctx.font = '14px ui-monospace, Menlo, monospace';
+  ctx.fillText(bend.savedAt || new Date().toISOString().slice(0, 10), W - 150, 70);
+
+  ctx.fillStyle = '#e8e2d4';
+  ctx.font = '700 22px ui-monospace, Menlo, monospace';
+  ctx.fillText(bend.name.toUpperCase(), 48, 114);
+
+  const oscNames = ['SIN', 'SAW', 'RND'];
+  const meta = `IN: ${(bend.source || 'off').toUpperCase()}   ·   OSC: ${oscNames[bend.oscMode ?? 1]}   ·   MODE: ${(bend.playMode || 'live').toUpperCase()}`;
+  ctx.fillStyle = '#9c813c';
+  ctx.font = '13px ui-monospace, Menlo, monospace';
+  ctx.fillText(meta, 48, 144);
+
+  ctx.strokeStyle = '#262420';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(48, 166); ctx.lineTo(W - 48, 166); ctx.stroke();
+
+  // Draw 6 knobs
+  const kSpec = [
+    { idx: 1, name: 'FLT', x: 240, y: 268 },
+    { idx: 2, name: 'MIX', x: 380, y: 268 },
+    { idx: 3, name: 'CLK', x: 520, y: 268 },
+    { idx: 4, name: 'DLY', x: 660, y: 268 },
+    { idx: 0, name: 'AMP', x: 240, y: 422 },
+    { idx: 5, name: 'FBK', x: 660, y: 422 },
+  ];
+  for (const k of kSpec) {
+    const val = bend.knobs?.[k.idx] ?? 0.5;
+    const ang = (-135 + val * 270 - 90) * Math.PI / 180;
+    ctx.beginPath();
+    ctx.arc(k.x, k.y, 38, 0, Math.PI * 2);
+    ctx.fillStyle = '#181715';
+    ctx.fill();
+    ctx.strokeStyle = '#9c813c';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(k.x + Math.cos(ang) * 8, k.y + Math.sin(ang) * 8);
+    ctx.lineTo(k.x + Math.cos(ang) * 33, k.y + Math.sin(ang) * 33);
+    ctx.strokeStyle = '#f0c75e';
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    ctx.fillStyle = '#d4cec0';
+    ctx.font = '700 13px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${k.name} ${Math.round(val * 100)}%`, k.x, k.y + 58);
+  }
+
+  // Draw 2 faders (OSC left, VCC right)
+  const fSpec = [
+    { idx: 6, name: 'OSC', x: 105 },
+    { idx: 7, name: 'VCC', x: 775 },
+  ];
+  for (const f of fSpec) {
+    const val = bend.knobs?.[f.idx] ?? 0.5;
+    const topY = 232, botY = 448;
+    ctx.strokeStyle = '#38342b';
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(f.x, topY); ctx.lineTo(f.x, botY); ctx.stroke();
+
+    const ty = botY - val * (botY - topY);
+    ctx.fillStyle = '#25231f';
+    ctx.strokeStyle = '#f0c75e';
+    ctx.lineWidth = 2;
+    ctx.fillRect(f.x - 18, ty - 8, 36, 16);
+    ctx.strokeRect(f.x - 18, ty - 8, 36, 16);
+
+    ctx.fillStyle = '#d4cec0';
+    ctx.font = '700 13px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(`${f.name} ${Math.round(val * 100)}%`, f.x, botY + 34);
+  }
+
+  // Draw 12-pad map + clipped wires
+  const padCoords = {
+    10: [290, 560], 11: [590, 560],
+    0:  [230, 665], 1:  [440, 655], 2: [650, 665],
+    3:  [125, 815], 4:  [300, 815], 5: [440, 870], 6: [580, 815], 7: [755, 815],
+    8:  [275, 975], 9:  [605, 975],
+  };
+
+  const activeSet = new Set();
+  for (const p of (bend.pads || [])) { activeSet.add(p[0]); activeSet.add(p[1]); }
+
+  for (const [idStr, [px, py]] of Object.entries(padCoords)) {
+    const id = parseInt(idStr, 10);
+    const active = activeSet.has(id);
+    const rx = id >= 10 ? 58 : 54;
+    const ry = id >= 10 ? 24 : 34;
+    ctx.fillStyle = active ? '#322814' : '#161513';
+    ctx.strokeStyle = active ? '#f0c75e' : '#6c5a2d';
+    ctx.lineWidth = active ? 3 : 2;
+    ctx.beginPath();
+    ctx.roundRect(px - rx, py - ry, rx * 2, ry * 2, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = active ? '#fff0bd' : '#d6b662';
+    ctx.font = '700 16px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(PADS[id].name, px, py + 6);
+  }
+
+  // Draw wires over pads
+  const colors = ['#c95b3c', '#d8a43b', '#6d916e', '#d6cfc0', '#b56e4d'];
+  (bend.pads || []).forEach((entry, idx) => {
+    const [a, b, s = 0.9] = entry;
+    const p1 = padCoords[a], p2 = padCoords[b];
+    if (!p1 || !p2) return;
+    const cx = (p1[0] + p2[0]) * 0.5;
+    const cy = (p1[1] + p2[1]) * 0.5 + 36;
+    ctx.beginPath();
+    ctx.moveTo(p1[0], p1[1]);
+    ctx.quadraticCurveTo(cx, cy, p2[0], p2[1]);
+    ctx.strokeStyle = colors[idx % colors.length];
+    ctx.lineWidth = 3 + s * 3;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    for (const pt of [p1, p2]) {
+      ctx.beginPath();
+      ctx.arc(pt[0], pt[1], 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#f0c75e';
+      ctx.fill();
+      ctx.strokeStyle = '#111110';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+  });
+
+  // Footer
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#6c675d';
+  ctx.font = '12px ui-monospace, Menlo, monospace';
+  const wireSummary = (bend.pads || []).map(([a, b, s]) => `${PADS[a].name}-${PADS[b].name} (${Math.round((s ?? 0.9) * 100)}%)`).join('  ·  ') || 'no wires';
+  ctx.fillText(wireSummary, 48, H - 46);
+
+  const slug = bend.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'bend';
+  const a = document.createElement('a');
+  a.href = c.toDataURL('image/png');
+  a.download = `touchbends-${slug}.png`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  showToast('EXPORTED PNG');
+}
+
+function renderSavedBends() {
+  const list = loadSavedBends();
+  savedBendsSection.hidden = list.length === 0;
+  savedBendList.innerHTML = '';
+  for (const bend of list) {
+    const row = document.createElement('div');
+    row.className = 'patch-row';
+
+    const item = document.createElement('button');
+    item.className = 'patch-item';
+    item.type = 'button';
+    const wireText = (bend.pads || []).map(([a, b]) => `${PADS[a]?.name}+${PADS[b]?.name}`).join(' · ') || 'no wires';
+    item.innerHTML = `<div class="patch-item-title">${bend.name}</div><div class="patch-item-note">${wireText} · ${(bend.source || 'off').toUpperCase()}</div>`;
+    item.addEventListener('click', () => applyBend(bend));
+
+    const pngBtn = document.createElement('button');
+    pngBtn.className = 'patch-mini-btn';
+    pngBtn.type = 'button';
+    pngBtn.textContent = 'PNG';
+    pngBtn.title = 'Download PNG bend card';
+    pngBtn.addEventListener('click', () => exportBendPng(bend));
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'patch-mini-btn del';
+    delBtn.type = 'button';
+    delBtn.textContent = '×';
+    delBtn.title = 'Delete saved bend';
+    delBtn.addEventListener('click', () => {
+      persistSavedBends(loadSavedBends().filter((x) => x.id !== bend.id));
+      renderSavedBends();
+    });
+
+    row.append(item, pngBtn, delBtn);
+    savedBendList.appendChild(row);
+  }
+}
+
+document.getElementById('btn-save-bend').addEventListener('click', () => {
+  const bend = snapshotCurrentBend(bendNameInput.value);
+  const list = loadSavedBends();
+  list.unshift(bend);
+  persistSavedBends(list);
+  bendNameInput.value = '';
+  renderSavedBends();
+  showToast(`SAVED: ${bend.name.toUpperCase()}`);
+});
+
+document.getElementById('btn-export-png').addEventListener('click', () => {
+  exportBendPng(snapshotCurrentBend(bendNameInput.value));
+});
+
+renderSavedBends();
+
+RECIPES.forEach((rec) => {
+  const row = document.createElement('div');
+  row.className = 'patch-row';
+  const item = document.createElement('button');
+  item.className = 'patch-item';
+  item.type = 'button';
+  item.innerHTML = `<div class="patch-item-title">${rec.name}</div><div class="patch-item-note">${rec.note}</div>`;
+  item.addEventListener('click', () => applyBend(rec));
+
+  const pngBtn = document.createElement('button');
+  pngBtn.className = 'patch-mini-btn';
+  pngBtn.type = 'button';
+  pngBtn.textContent = 'PNG';
+  pngBtn.title = 'Download PNG bend card';
+  pngBtn.addEventListener('click', () => exportBendPng(rec));
+
+  row.append(item, pngBtn);
+  patchList.appendChild(row);
+});
+
+// ---------- Touch 2 USB MIDI Controller Mapping (03_usb_midi firmware) ----------
+// CC 14..19 = S30..S35 knobs, CC 1 = S36 OSC fader, CC 21 = S37 VCC fader
+// CC 30..41 = P00..P11 continuous pressure, CC 80 = Switch A, CC 81 = Switch B
+const MIDI_CC_TO_KNOB = { 14: 0, 15: 1, 16: 2, 17: 3, 18: 4, 19: 5, 1: 6, 21: 7 };
+const MIDI_NOTE_TO_PAD = {
+  48: 0, 50: 1, 52: 2, 53: 3, 55: 4, 57: 5,
+  59: 6, 60: 7, 62: 8, 64: 9, 36: 10, 38: 11,
+};
+let seenTouch2Midi = false;
+
+engine.onMidiMessage = (data, portName = '') => {
+  const status = data[0] & 0xf0;
+  const d1 = data[1];
+  const d2 = data[2] || 0;
+  const isTouch2Port = /daisy|touch|synthux/i.test(portName);
+
+  // Control Change (0xB0)
+  if (status === 0xB0) {
+    // Knobs & faders (S30..S37)
+    if (d1 in MIDI_CC_TO_KNOB) {
+      seenTouch2Midi = true;
+      setKnobValue(MIDI_CC_TO_KNOB[d1], d2 / 127);
+      return true;
+    }
+    // Continuous per-pad pressure (CC 30..41 -> P00..P11)
+    if (d1 >= 30 && d1 <= 41) {
+      seenTouch2Midi = true;
+      const padId = d1 - 30;
+      const prev = midiPadPressures[padId];
+      const next = d2 / 127;
+      midiPadPressures[padId] = next;
+      if (padId === 10 && prev <= 0.02 && next > 0.05) {
+        engine.triggerTapP10(Math.max(0.25, next));
+      }
+      pushPadsToEngine();
+      return true;
+    }
+    // Switch A (CC 80: Down=0 Rnd, Center=64 Saw, Up=127 Sin)
+    if (d1 === 80) {
+      seenTouch2Midi = true;
+      const mode = d2 < 42 ? 2 : (d2 < 96 ? 1 : 0);
+      setOscModeUI(mode);
+      return true;
+    }
+    // Switch B (CC 81: Down=0 Latch, Center=64 Live, Up=127 Freeze)
+    if (d1 === 81) {
+      seenTouch2Midi = true;
+      const mode = d2 < 42 ? 'latch' : (d2 < 96 ? 'live' : 'freeze');
+      setPlayModeUI(mode);
+      return true;
+    }
+    return false;
+  }
+
+  // Polyphonic Aftertouch (0xA0) -> per-pad continuous pressure
+  if (status === 0xA0 && d1 in MIDI_NOTE_TO_PAD) {
+    seenTouch2Midi = true;
+    const padId = MIDI_NOTE_TO_PAD[d1];
+    midiPadPressures[padId] = d2 / 127;
+    pushPadsToEngine();
+    return true;
+  }
+
+  // Note On / Off from a Touch 2 controller port -> pad strikes (instead of melodic synth pitch)
+  if ((isTouch2Port || seenTouch2Midi) && (status === 0x90 || status === 0x80) && d1 in MIDI_NOTE_TO_PAD) {
+    const padId = MIDI_NOTE_TO_PAD[d1];
+    if (status === 0x90 && d2 > 0) {
+      const vel = Math.max(0.2, d2 / 127);
+      if (midiPadPressures[padId] < 0.05) midiPadPressures[padId] = vel;
+      if (padId === 10) engine.triggerTapP10(vel);
+    } else {
+      midiPadPressures[padId] = 0;
+    }
+    pushPadsToEngine();
+    return true;
+  }
+
+  return false;
+};
+
+// Initialize Web MIDI immediately so a plugged-in Touch 2 syncs on load
+engine.initWebMidi();
+
+// Register PWA service worker (HTTPS / localhost) for Add-to-Home-Screen & offline playback
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// Initial trace SVG size
+requestAnimationFrame(() => renderTraces());
