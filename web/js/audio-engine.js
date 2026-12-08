@@ -3,9 +3,11 @@
 
 const LOOP_URLS = {
   drums: './assets/loops/drums.wav',
+  bass: './assets/loops/bass.wav',
   synth: './assets/loops/synth.wav',
   keys: './assets/loops/keys.wav',
   guitar: './assets/loops/guitar.wav',
+  kalimba: './assets/loops/kalimba.wav',
   voice: './assets/loops/voice.wav?v=2',
 };
 

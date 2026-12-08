@@ -298,8 +298,123 @@ def build_guitar():
     buf = np.tanh(buf * 1.1)
     save_wav(os.path.join(OUT_DIR, "guitar.wav"), buf)
 
+# ---------------- 5. BASS (Warm muted analog/upright bassline in A minor, 4 bars @ 108 BPM) ----------------
+def build_bass():
+    bars = 4
+    N = int(round(bars * 4 * BEAT * SR))
+    buf = np.zeros((2, N), dtype=np.float64)
+    step = (BEAT / 4.0) * SR  # 16th notes
+
+    def bass_note(freq, dur_s, vel=0.85, slide_from=None):
+        L = int(round(dur_s * SR))
+        t = np.arange(L) / SR
+        if slide_from is not None:
+            slide_env = np.exp(-t * 28.0)
+            f_arr = freq + (slide_from - freq) * slide_env
+            ph = np.cumsum(f_arr / SR)
+        else:
+            ph = freq * t
+        # Warm analog sub + filtered saw + woody thumb attack
+        tri = 2.0 * np.abs(2.0 * (ph % 1.0) - 1.0) - 1.0
+        saw = 2.0 * (ph % 1.0) - 1.0
+        raw = 0.65 * tri + 0.35 * saw
+        # Plucky lowpass envelope (opens on attack, settles warm)
+        bright = one_pole_lp(raw, 920.0)
+        warm = one_pole_lp(raw, 240.0)
+        filt_env = np.exp(-t * 9.5)
+        sig = warm * (1.0 - 0.65 * filt_env) + bright * (0.65 * filt_env)
+        # Subtle muted finger thump
+        thump = one_pole_lp(rng.standard_normal(L), 360.0) * np.exp(-t * 75.0) * 0.18
+        env = np.minimum(1.0, t / 0.004) * np.exp(-t * 2.1)
+        fade = min(240, L // 4)
+        if fade > 0:
+            env[-fade:] *= np.linspace(1.0, 0.0, fade)
+        sig = (sig + thump) * env * vel
+        sig = one_pole_hp(sig, 38.0)
+        return sig
+
+    # Syncopated warm bassline matching Am9 -> Fmaj7 -> Dm9 -> Em7 (64 16th steps)
+    notes = [
+        # Bar 1: Am
+        (0,  55.00, 0.72, 0.95, None),
+        (6,  55.00, 0.42, 0.72, None),
+        (10, 65.41, 0.45, 0.80, 55.00),
+        (14, 73.42, 0.35, 0.75, None),
+        # Bar 2: Fmaj7
+        (16, 43.65, 0.80, 0.95, None),
+        (22, 43.65, 0.40, 0.70, None),
+        (26, 55.00, 0.48, 0.82, None),
+        (30, 65.41, 0.34, 0.72, None),
+        # Bar 3: Dm9
+        (32, 73.42, 0.72, 0.92, None),
+        (38, 73.42, 0.42, 0.70, None),
+        (42, 65.41, 0.45, 0.78, 73.42),
+        (46, 55.00, 0.38, 0.75, None),
+        # Bar 4: Em7 -> turnaround
+        (48, 41.20, 0.76, 0.95, None),
+        (54, 49.00, 0.44, 0.76, None),
+        (58, 61.74, 0.46, 0.82, None),
+        (62, 49.00, 0.32, 0.72, None),
+    ]
+    for st, freq, dur_s, vel, sl in notes:
+        pos = int(round(st * step))
+        sig = bass_note(freq, dur_s, vel, sl) * 0.68
+        # Centered sub with tiny warm stereo bloom on upper harmonics
+        hi = one_pole_hp(sig, 180.0)
+        lo = sig - hi
+        add_wrapped(buf, pos, lo + hi * 1.03, lo + np.roll(hi, 9) * 0.97)
+
+    buf = np.tanh(buf * 1.25)
+    save_wav(os.path.join(OUT_DIR, "bass.wav"), buf)
+
+# ---------------- 6. KALIMBA (Sparse wooden/metallic thumb-piano tines in A minor, 4 bars @ 108 BPM) ----------------
+def build_kalimba():
+    bars = 4
+    N = int(round(bars * 4 * BEAT * SR))
+    buf = np.zeros((2, N), dtype=np.float64)
+    step = (BEAT / 2.0) * SR  # 8th notes
+
+    def tine(freq, vel=0.85):
+        dur_s = 2.4
+        L = int(round(dur_s * SR))
+        t = np.arange(L) / SR
+        # Fundamental tine resonance + characteristic inharmonic metal tine overtones (2.82x, 5.4x)
+        f1 = np.sin(2.0 * np.pi * freq * t) * np.exp(-t * 2.2)
+        f2 = np.sin(2.0 * np.pi * freq * 2.82 * t) * np.exp(-t * 14.0) * 0.28
+        f3 = np.sin(2.0 * np.pi * freq * 5.42 * t) * np.exp(-t * 34.0) * 0.12
+        # Soft wooden resonator box knock + thumbnail click
+        knock = one_pole_lp(one_pole_hp(rng.standard_normal(L), 220.0), 1100.0) * np.exp(-t * 55.0) * 0.30
+        click = one_pole_hp(one_pole_lp(rng.standard_normal(L), 4800.0), 1800.0) * np.exp(-t * 140.0) * 0.14
+        env = np.minimum(1.0, t / 0.0018)
+        sig = (f1 + f2 + f3 + knock + click) * env * vel
+        sig = one_pole_hp(one_pole_lp(sig, 6200.0), 90.0)
+        return sig
+
+    # Sparse, breathable A-minor pentatonic kalimba motif (plenty of air for echoes/shimmer/reverse)
+    hits = [
+        (0,  440.00, 0.90, 0.38),  # A4
+        (3,  523.25, 0.74, 0.62),  # C5
+        (6,  659.25, 0.80, 0.45),  # E5
+        (10, 587.33, 0.68, 0.58),  # D5
+        (14, 329.63, 0.82, 0.42),  # E4
+        (16, 349.23, 0.88, 0.55),  # F4
+        (19, 523.25, 0.72, 0.36),  # C5
+        (22, 783.99, 0.76, 0.66),  # G5
+        (27, 659.25, 0.70, 0.48),  # E5
+        (30, 523.25, 0.64, 0.54),  # C5
+    ]
+    for s_idx, freq, vel, pan in hits:
+        pos = int(round(s_idx * step))
+        sig = tine(freq, vel) * 0.56
+        add_wrapped(buf, pos, sig * (1.0 - pan * 0.55), sig * (0.45 + pan * 0.55))
+
+    buf = np.tanh(buf * 1.05)
+    save_wav(os.path.join(OUT_DIR, "kalimba.wav"), buf)
+
 if __name__ == "__main__":
     build_drums()
     build_synth()
     build_keys()
     build_guitar()
+    build_bass()
+    build_kalimba()
