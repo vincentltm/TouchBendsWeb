@@ -12,24 +12,32 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.json">
   <title>TOUCH BENDS</title>
-  <link rel="stylesheet" href="./styles.css?v=9">
+  <link rel="stylesheet" href="./styles.css?v=10">
 </head>
 <body>
   <div class="desk">
     <main class="stage">
       <div id="hardware" class="touch2-board">
-        <!-- Top mounting strip & P10 IN / P11 OUT logo pads -->
+        <!-- Top mounting strip & organic P10 IN / P11 OUT copper pads -->
         <div class="top-strip">
-          <div class="top-pads">
-            <button class="top-pad" data-pad="10" data-tip="IN (P10) — contact mic / audio probe" type="button">
-              <svg class="glyph-ico" viewBox="0 0 24 24"><use href="#ico-in"/></svg>
-              <svg class="glyph-txt-sm" viewBox="0 0 32 22"><use href="#txt-in"/></svg>
-            </button>
-            <button class="top-pad" data-pad="11" data-tip="OUT (P11) — audio output probe" type="button">
-              <svg class="glyph-ico-out" viewBox="0 0 30 22"><use href="#ico-out"/></svg>
-              <svg class="glyph-txt-md" viewBox="0 0 46 22"><use href="#txt-out"/></svg>
-            </button>
-          </div>
+          <svg class="top-pads-svg" viewBox="0 0 280 68" role="group" aria-label="IN and OUT Touch Pads">
+            <!-- P10: IN (left organic copper island) -->
+            <g class="copper-pad top-pad-svg" data-pad="10" data-tip="IN (P10) — contact mic / audio probe" role="button" tabindex="0">
+              <path class="pad-shape top-pad-shape" d="M 16,4 L 136,4 Q 142,4 141,10 C 139,24 134,42 131,58 Q 130,64 124,64 L 16,64 Q 6,64 6,54 L 6,14 Q 6,4 16,4 Z"/>
+              <g class="pad-ink">
+                <use href="#ico-in" x="34" y="19" width="28" height="30"/>
+                <use href="#txt-in" x="68" y="22" width="32" height="24"/>
+              </g>
+            </g>
+            <!-- P11: OUT (right organic copper island, interlocking parallel curve) -->
+            <g class="copper-pad top-pad-svg" data-pad="11" data-tip="OUT (P11) — audio output probe" role="button" tabindex="0">
+              <path class="pad-shape top-pad-shape" d="M 155,4 L 264,4 Q 274,4 274,14 L 274,54 Q 274,64 264,64 L 145,64 Q 139,64 140,58 C 143,42 148,24 150,10 Q 151,4 155,4 Z"/>
+              <g class="pad-ink">
+                <use href="#ico-out" x="166" y="21" width="32" height="26"/>
+                <use href="#txt-out" x="202" y="22" width="46" height="24"/>
+              </g>
+            </g>
+          </svg>
         </div>
 
         <!-- Upper Faceplate Section -->
@@ -325,6 +333,6 @@
     <div id="hover-tooltip" class="hover-tooltip" hidden aria-hidden="true"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=3"></script>
+  <script type="module" src="./js/app.js?v=4"></script>
 </body>
 </html>

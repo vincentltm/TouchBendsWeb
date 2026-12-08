@@ -1400,17 +1400,15 @@ engine.onTelemetry = (tel) => {
       const el = getPadElement(i);
       if (!el) continue;
       el.classList.toggle('active', !isOff);
-      if (i < 10) {
-        const shape = el.querySelector('.pad-shape');
-        if (shape) {
-          if (!isOff) {
-            const alpha = (0.08 + p * 0.34).toFixed(2);
-            shape.style.fill = `rgba(240, 199, 94, ${alpha})`;
-            shape.style.strokeWidth = (3.5 + p * 1.8).toFixed(1);
-          } else {
-            shape.style.fill = '';
-            shape.style.strokeWidth = '';
-          }
+      const shape = el.querySelector('.pad-shape');
+      if (shape) {
+        if (!isOff) {
+          const alpha = (0.08 + p * 0.34).toFixed(2);
+          shape.style.fill = `rgba(240, 199, 94, ${alpha})`;
+          shape.style.strokeWidth = i < 10 ? (3.5 + p * 1.8).toFixed(1) : (2.0 + p * 0.9).toFixed(1);
+        } else {
+          shape.style.fill = '';
+          shape.style.strokeWidth = '';
         }
       } else {
         el.style.background = !isOff ? `rgba(240, 199, 94, ${(0.12 + p * 0.30).toFixed(2)})` : '';

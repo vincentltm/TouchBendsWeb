@@ -73,54 +73,32 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 8%;
+  padding: 5px 8%;
   background: #141311;
   border-bottom: 1px solid #201f1c;
   flex-shrink: 0;
 }
 
-.top-pads {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  width: 100%;
-}
-
-.top-pad {
-  appearance: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 0 10px;
-  width: 112px;
-  height: 48px;
-  background: #181612;
-  border: 1.5px solid #8f7438;
-  color: var(--gold);
-  border-radius: 4px;
-  font-family: var(--font-mono);
-  cursor: pointer;
+.top-pads-svg {
+  width: 248px;
+  height: 58px;
+  display: block;
+  overflow: visible;
   touch-action: none;
-  transition: background 0.06s, border-color 0.06s;
 }
 
-.top-pad:hover {
-  background: #231e14;
-  border-color: var(--gold);
+.top-pad-svg {
+  outline: none;
+  touch-action: none;
 }
 
-.top-pad.active {
-  background: #3a2e16;
-  border-color: #ffe08a;
-  color: #fff3cf;
+.top-pad-shape {
+  stroke-width: 2.0;
 }
 
-.top-pad .glyph-ico { width: 24px; height: 24px; display: block; }
-.top-pad .glyph-ico-out { width: 28px; height: 21px; display: block; }
-.top-pad .glyph-txt-sm { width: 26px; height: 20px; display: block; }
-.top-pad .glyph-txt-md { width: 42px; height: 20px; display: block; }
+.copper-pad.active .top-pad-shape {
+  stroke-width: 2.5;
+}
 
 .screw {
   position: absolute;
@@ -1144,15 +1122,10 @@ html, body {
     border-radius: 0;
     box-shadow: none;
   }
-  .top-pad {
-    width: 126px;
-    height: 54px;
-    padding: 0 10px;
+  .top-pads-svg {
+    width: 264px;
+    height: 62px;
   }
-  .top-pad .glyph-ico { width: 30px; height: 30px; }
-  .top-pad .glyph-ico-out { width: 34px; height: 26px; }
-  .top-pad .glyph-txt-sm { width: 32px; height: 24px; }
-  .top-pad .glyph-txt-md { width: 50px; height: 24px; }
   .cutout-bay {
     width: 72%;
     right: 1.5%;
@@ -1318,13 +1291,13 @@ html, body {
   .top-strip {
     grid-column: 2;
     grid-row: 1;
-    padding: 5px 10px;
-    border-bottom: 1px solid #201f1c;
+    padding: 6px 10px 2px;
+    border-bottom: none;
+    background: #0e0d0c;
   }
-  .top-pad {
-    width: 112px;
-    height: 40px;
-    padding: 0 10px;
+  .top-pads-svg {
+    width: 240px;
+    height: 54px;
   }
   .pad-field {
     grid-column: 2;
