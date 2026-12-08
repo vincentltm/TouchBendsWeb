@@ -1,6 +1,20 @@
 # TouchBends Web
 
-Standalone WebAssembly + Web Audio port of **TouchBends**, running the C++ DSP engine from `../TouchBends/src/` in the browser across desktop and mobile.
+Standalone WebAssembly + Web Audio port of **TouchBends**, compiling the unmodified C++ DSP from the [`deps/TouchBends`](https://github.com/vincentltm/TouchBends) submodule in the browser across desktop and mobile.
+
+## Clone & Sync
+
+```bash
+git clone --recursive https://github.com/vincentltm/TouchBendsWeb.git
+```
+
+Pull the latest upstream `TouchBends` changes and rebuild `web/dist/touchbends_dsp.wasm`:
+```bash
+git submodule update --remote deps/TouchBends
+./build_wasm.sh
+```
+
+Push to `main` (or run the daily/manual **Build WASM & Deploy Pages** workflow) to compile WASM from `deps/TouchBends` and deploy `web/` to GitHub Pages automatically.
 
 ## Run Locally
 

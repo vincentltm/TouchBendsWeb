@@ -1,0 +1,4 @@
+[submodule "deps/TouchBends"]
+	path = deps/TouchBends
+	url = https://github.com/vincentltm/TouchBends.git
+	branch = beta

@@ -5,13 +5,22 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 OUT_DIR="$SCRIPT_DIR/web/dist"
 
+if [ -d "$SCRIPT_DIR/deps/TouchBends/src" ]; then
+  TB_SRC="$SCRIPT_DIR/deps/TouchBends/src"
+elif [ -d "$ROOT_DIR/TouchBends/src" ]; then
+  TB_SRC="$ROOT_DIR/TouchBends/src"
+else
+  echo "Error: TouchBends/src not found. Run: git submodule update --init --recursive" >&2
+  exit 1
+fi
+
 mkdir -p "$OUT_DIR"
 
-echo "Compiling TouchBends DSP to standalone WebAssembly..."
+echo "Compiling TouchBends DSP ($TB_SRC) to standalone WebAssembly..."
 
 em++ "$SCRIPT_DIR/wasm/touchbends_wasm.cpp" \
   -I"$SCRIPT_DIR/wasm/shims" \
-  -I"$ROOT_DIR/TouchBends/src" \
+  -I"$TB_SRC" \
   -std=c++17 \
   -O3 \
   -ffast-math \

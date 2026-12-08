@@ -4,12 +4,18 @@ Extracts Vincent's authentic hand-drawn labels & icons directly from faceplate.s
 and builds an SVG symbol sprite + organic copper-etched Touch 2 pad SVG.
 """
 import xml.etree.ElementTree as ET
+from pathlib import Path
 import re, math, copy
 
 SVG_NS = "http://www.w3.org/2000/svg"
 ET.register_namespace("", SVG_NS)
 
-tree = ET.parse("TouchBends/manual/touchbends_faceplate.svg")
+BASE = Path(__file__).resolve().parent
+SUB_FP = BASE / "deps" / "TouchBends" / "manual" / "touchbends_faceplate.svg"
+SIB_FP = BASE.parent / "TouchBends" / "manual" / "touchbends_faceplate.svg"
+FACEPLATE_PATH = SUB_FP if SUB_FP.exists() else SIB_FP
+
+tree = ET.parse(FACEPLATE_PATH)
 root = tree.getroot()
 page = root.find(f".//{{{SVG_NS}}}g[@id='Page-1']")
 fmask = page.find(f"{{{SVG_NS}}}g[@id='F.Mask']")
@@ -334,11 +340,12 @@ for pid, pname, poly, ico, txt in PAD_POLYS:
               <g class="pad-ink">{ico}{txt}</g>
             </g>''')
 
-with open("TouchBendsWeb/web/assets/pad_field.svg", "w") as f:
+out_svg = BASE / "web" / "assets" / "pad_field.svg"
+with open(out_svg, "w") as f:
     f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620">\n<defs>\n')
     f.write("\n".join(symbols_svg))
     f.write("\n</defs>\n")
     f.write("\n".join(pad_groups))
     f.write("\n</svg>\n")
 
-print("Wrote TouchBendsWeb/web/assets/pad_field.svg successfully!")
+print(f"Wrote {out_svg} successfully!")
