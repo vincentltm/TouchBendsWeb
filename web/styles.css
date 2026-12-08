@@ -449,27 +449,28 @@ html, body {
 }
 
 .knob-body {
-  width: 92%;
-  height: 92%;
+  width: 94%;
+  height: 94%;
   border-radius: 50%;
-  background: linear-gradient(180deg, #232220 0%, #151514 55%, #0e0e0d 100%);
-  border: 1px solid #33312c;
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  background: radial-gradient(circle at 38% 28%, #34322e 0%, #1c1b19 52%, #0c0c0b 100%);
+  border: 1.5px solid #48443c;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.14);
   position: relative;
 }
 
 .knob-body::before {
   content: '';
   position: absolute;
-  inset: 13%;
+  inset: 14%;
   border-radius: 50%;
-  background: linear-gradient(180deg, #1d1c1a 0%, #141412 100%);
-  border: 1px solid rgba(255, 255, 255, 0.04);
+  background: linear-gradient(180deg, #2a2825 0%, #181715 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.08), 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 
 .knob-slot:hover .knob-body,
 .knob-slot.dragging .knob-body {
-  border-color: rgba(242, 240, 234, 0.6);
+  border-color: rgba(242, 240, 234, 0.75);
 }
 
 .knob-rotor {
@@ -482,13 +483,14 @@ html, body {
 
 .knob-pointer {
   position: absolute;
-  top: 9%;
+  top: 5%;
   left: 50%;
   width: 3.5px;
-  height: 35%;
+  height: 43%;
   transform: translateX(-50%);
-  background: #f2f0ea;
+  background: #f7f5f0;
   border-radius: 2px;
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.9);
 }
 
 /* ---------- Vertical Faders (exact CAD slots) ---------- */
