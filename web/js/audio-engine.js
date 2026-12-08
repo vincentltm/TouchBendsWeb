@@ -57,7 +57,7 @@ export class TouchBendsAudioEngine {
       await this.ctx.resume();
     }
 
-    const wasmResp = await fetch('./dist/touchbends_dsp.wasm');
+    const wasmResp = await fetch('./dist/touchbends_dsp.wasm', { cache: 'no-cache' });
     if (!wasmResp.ok) {
       throw new Error(`Failed to load touchbends_dsp.wasm (${wasmResp.status})`);
     }

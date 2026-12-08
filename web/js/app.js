@@ -1,10 +1,10 @@
-import { TouchBendsAudioEngine } from './audio-engine.js?v=4';
+import { TouchBendsAudioEngine } from './audio-engine.js?v=5';
 import { PADS, RECIPES, describeBridge } from './bend-recipes.js?v=2';
 
 const engine = new TouchBendsAudioEngine();
 
-// Hardware state — clean centered 0.50 defaults on all 6 rotary knobs & OSC, 1.00 VCC
-const knobs = [0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 1.00];
+// Hardware state — clean centered 0.50 defaults on all 6 rotary knobs, OSC, and center-neutral VCC
+const knobs = [0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50];
 let oscMode = 1; // 0=Sin, 1=Saw, 2=Rnd
 let playMode = 'live'; // 'live' | 'latch' | 'freeze'
 let spaceFreezePrevMode = null;
@@ -126,7 +126,7 @@ powerBtn.addEventListener('click', async () => {
   placedPads.clear();
   heldKeyPads.clear();
   activeTouches.clear();
-  const defaults = [0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 1.00];
+  const defaults = [0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50];
   defaults.forEach((v, i) => setKnobValue(i, v, false));
   setOscModeUI(1);
   setPlayModeUI('live');
