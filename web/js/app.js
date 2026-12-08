@@ -1,5 +1,5 @@
 import { TouchBendsAudioEngine } from './audio-engine.js?v=8';
-import { PADS, RECIPES, describeBridge } from './bend-recipes.js?v=2';
+import { PADS, RECIPES, describeBridge } from './bend-recipes.js?v=3';
 
 const engine = new TouchBendsAudioEngine();
 
@@ -1485,7 +1485,8 @@ function snapshotCurrentBend(name) {
   const cleanName = (name || '').trim() || autoName;
   const knobMap = {};
   knobs.forEach((v, i) => { knobMap[i] = +v.toFixed(2); });
-  const src = (engine.sourceMode === 'mic' || engine.sourceMode === 'file') ? 'off' : engine.sourceMode;
+  const shareable = engine.getActiveSources().filter((s) => s !== 'mic' && s !== 'file');
+  const src = shareable.length ? shareable.join('+') : 'off';
   return {
     id: Date.now().toString(36),
     name: cleanName,
@@ -1499,12 +1500,9 @@ function snapshotCurrentBend(name) {
   };
 }
 
-async function applyBend(rec) {
-  await ensureAudio();
-  if (rec.source) {
-    await engine.setSource(rec.source);
-    setSourceSelectUI(rec.source);
-  }
+async function applyBend(rec, clickedBtn = null) {
+  patchDrawer.querySelectorAll('.patch-item.active').forEach((el) => el.classList.remove('active'));
+  if (clickedBtn) clickedBtn.classList.add('active');
   if (rec.knobs) {
     for (const [k, v] of Object.entries(rec.knobs)) {
       setKnobValue(parseInt(k, 10), v, false);
@@ -1527,9 +1525,22 @@ async function applyBend(rec) {
       placedPads.set(b, Math.max(placedPads.get(b) || 0, str));
     }
   }
-  pushPadsToEngine();
+  renderTraces();
   showToast(`BEND: ${rec.name.toUpperCase()}`);
-  patchDrawer.hidden = true;
+  if (window.innerWidth < 820) {
+    patchDrawer.hidden = true;
+    syncDrawerState();
+  }
+  await ensureAudio();
+  pushPadsToEngine();
+  if (rec.source) {
+    const list = rec.source === 'off' ? [] : rec.source.split('+').filter(Boolean);
+    engine.stopCurrentSource();
+    for (const s of list) {
+      await engine.addSource(s);
+    }
+    setSourceSelectUI(engine.getActiveSources());
+  }
 }
 
 // Render a crisp 880x1140 dark PCB Bend Sheet PNG (zero external dependencies)
@@ -1714,7 +1725,7 @@ function renderSavedBends() {
     item.type = 'button';
     const wireText = (bend.pads || []).map(([a, b]) => `${PADS[a]?.name}+${PADS[b]?.name}`).join(' · ') || 'no wires';
     item.innerHTML = `<div class="patch-item-title">${bend.name}</div><div class="patch-item-note">${wireText} · ${(bend.source || 'off').toUpperCase()}</div>`;
-    item.addEventListener('click', () => applyBend(bend));
+    item.addEventListener('click', () => applyBend(bend, item));
 
     const pngBtn = document.createElement('button');
     pngBtn.className = 'patch-mini-btn';
@@ -1761,7 +1772,7 @@ RECIPES.forEach((rec) => {
   item.className = 'patch-item';
   item.type = 'button';
   item.innerHTML = `<div class="patch-item-title">${rec.name}</div><div class="patch-item-note">${rec.note}</div>`;
-  item.addEventListener('click', () => applyBend(rec));
+  item.addEventListener('click', () => applyBend(rec, item));
 
   const pngBtn = document.createElement('button');
   pngBtn.className = 'patch-mini-btn';

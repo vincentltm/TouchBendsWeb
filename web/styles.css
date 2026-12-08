@@ -795,6 +795,7 @@ html, body {
 }
 
 .patch-item:hover { border-color: var(--gold-dim); background: #22201b; }
+.patch-item.active { border-color: #f2f0ea; background: #25231e; }
 .patch-item-title { font-size: 11px; font-weight: 700; color: var(--gold); margin-bottom: 3px; }
 .patch-item-note { font-size: 10px; line-height: 1.4; color: var(--bench-muted); }
 
