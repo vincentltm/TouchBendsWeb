@@ -685,7 +685,7 @@ const PAD_INSPECT = {
   7:  { code: 'VCC', title: 'Power Rail', desc: 'High voltage source for overdrive, shimmer, and clouds.' },
   8:  { code: 'AMP', title: 'Preamp Stage', desc: 'Input gain and wavefolding overdrive.' },
   9:  { code: 'FBK', title: 'Feedback Return', desc: 'Loops repeats back through the delay.' },
-  10: { code: 'IN',  title: 'Input & Contact Mic', desc: 'Tap or rub this pad directly, or bridge it to OUT.' },
+  10: { code: 'IN',  title: 'Live Input Tip', desc: 'Tap or rub it like touching the tip of a live cable, or bridge it to OUT.' },
   11: { code: 'OUT', title: 'Output Probe', desc: 'Bridge to IN or AMP for no-input feedback.' },
 };
 

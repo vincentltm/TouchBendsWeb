@@ -24,7 +24,7 @@
           <span class="screw screw-tr" aria-hidden="true"></span>
           <svg class="top-pads-svg" viewBox="0 0 280 68" role="group" aria-label="IN and OUT Touch Pads">
             <!-- P10: IN (left organic copper island) -->
-            <g class="copper-pad top-pad-svg" data-pad="10" data-tip="IN (P10) — contact mic / audio probe" role="button" tabindex="0">
+            <g class="copper-pad top-pad-svg" data-pad="10" data-tip="IN (P10) — live input tip (tap or rub)" role="button" tabindex="0">
               <path class="pad-shape top-pad-shape" d="M 16,4 L 136,4 Q 142,4 141,10 C 139,24 134,42 131,58 Q 130,64 124,64 L 16,64 Q 6,64 6,54 L 6,14 Q 6,4 16,4 Z"/>
               <g class="pad-ink">
                 <use href="#ico-in" x="34" y="19" width="28" height="30"/>
@@ -300,6 +300,23 @@
 
           <!-- Floating numeric readout (shown ONLY while turning a knob/fader or saving) -->
           <div id="param-toast" class="param-toast" aria-live="polite"></div>
+
+          <!-- Optional "At a Glance" hardware callout tags aligned to exact faceplate CAD coordinates -->
+          <div id="glance-overlay" class="glance-overlay" hidden aria-hidden="true">
+            <span class="g-tag g-tag-l" style="left:11%;top:6%;"><b>IN</b> audio</span>
+            <span class="g-tag g-tag-l" style="left:11%;top:42.5%;"><b>OUT</b> volume</span>
+            <span class="g-tag" style="left:75%;top:19%;"><b>LED</b> voltage</span>
+            <span class="g-tag" style="left:23.5%;top:45.5%;"><b>FLT</b> filter</span>
+            <span class="g-tag" style="left:41.9%;top:45.5%;"><b>MIX</b> dry / wet</span>
+            <span class="g-tag" style="left:60.3%;top:45.5%;"><b>CLK</b> speed</span>
+            <span class="g-tag" style="left:78.6%;top:45.5%;"><b>DLY</b> time</span>
+            <span class="g-tag" style="left:23.5%;top:87%;"><b>AMP</b> drive</span>
+            <span class="g-tag" style="left:78.6%;top:87%;"><b>FBK</b> feedback</span>
+            <span class="g-tag g-tag-l" style="left:11.4%;top:69%;"><b>OSC</b> pitch</span>
+            <span class="g-tag g-tag-r" style="left:88.8%;top:69%;"><b>VCC</b> voltage</span>
+            <span class="g-tag" style="left:36.5%;top:98.5%;"><b>SW A</b> wave</span>
+            <span class="g-tag" style="left:64.5%;top:98.5%;"><b>SW B</b> mode</span>
+          </div>
         </div>
 
         <!-- Lower Capacitive Touch Pad Field -->
@@ -344,22 +361,6 @@
         <svg id="wire-layer" class="wire-layer" aria-hidden="true"></svg>
         <!-- Optional keyboard shortcut overlay -->
         <div id="key-hints" class="key-hints" hidden aria-hidden="true"></div>
-        <!-- Optional "At a Glance" hardware callout tags overlay -->
-        <div id="glance-overlay" class="glance-overlay" hidden aria-hidden="true">
-          <span class="g-tag" style="left:23.5%;top:43%;"><b>FLT</b> filter</span>
-          <span class="g-tag" style="left:41.9%;top:43%;"><b>MIX</b> dry / wet</span>
-          <span class="g-tag" style="left:60.3%;top:43%;"><b>CLK</b> speed</span>
-          <span class="g-tag" style="left:78.6%;top:43%;"><b>DLY</b> time</span>
-          <span class="g-tag" style="left:23.5%;top:57.5%;"><b>AMP</b> drive</span>
-          <span class="g-tag" style="left:78.6%;top:57.5%;"><b>FBK</b> feedback</span>
-          <span class="g-tag g-tag-l" style="left:11.5%;top:48%;"><b>OSC</b> pitch</span>
-          <span class="g-tag g-tag-r" style="left:88.5%;top:48%;"><b>VCC</b> voltage</span>
-          <span class="g-tag" style="left:34.4%;top:62.5%;"><b>SW A</b> wave</span>
-          <span class="g-tag" style="left:66.8%;top:62.5%;"><b>SW B</b> mode</span>
-          <span class="g-tag" style="left:73%;top:22%;"><b>LED</b> voltage</span>
-          <span class="g-tag g-tag-l" style="left:13%;top:11%;"><b>IN</b> audio</span>
-          <span class="g-tag g-tag-l" style="left:13%;top:24%;"><b>OUT</b> volume</span>
-        </div>
         <!-- Rich hover inspector card (shown while Manual or At-a-Glance is active) -->
         <div id="inspect-card" class="inspect-card" hidden aria-hidden="true">
           <div class="ic-head"><span id="ic-code" class="ic-code"></span><span id="ic-title" class="ic-title"></span></div>
@@ -421,7 +422,7 @@
           </li>
           <li data-hl="#jack-in, .copper-pad[data-pad='10']">
             <span class="m-step-title">2. Feed it audio</span>
-            <p>Plug audio into <b>IN</b>, or tap and rub the top <b>IN</b> pad like a contact mic. In the browser, tap the top mic icon to layer loops or use your microphone. Turn up <b>MIX</b>, <b>DLY</b>, and <b>FBK</b>.</p>
+            <p>Plug audio into <b>IN</b>, or tap and rub the top <b>IN</b> pad — like touching the tip of a plugged-in cable. In the browser, tap the top mic icon to layer loops or use your microphone. Turn up <b>MIX</b>, <b>DLY</b>, and <b>FBK</b>.</p>
           </li>
           <li data-hl=".copper-pad[data-pad='2'], .copper-pad[data-pad='6'], .copper-pad[data-pad='5']">
             <span class="m-step-title">3. Bend the delay</span>
@@ -472,6 +473,6 @@
     <div id="hover-tooltip" class="hover-tooltip" hidden aria-hidden="true"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=19"></script>
+  <script type="module" src="./js/app.js?v=20"></script>
 </body>
 </html>

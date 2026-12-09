@@ -11,7 +11,7 @@ export const PADS = [
   { id: 7,  code: 'P07', name: 'VCC', desc: 'Power rail' },
   { id: 8,  code: 'P08', name: 'AMP', desc: 'Preamp drive' },
   { id: 9,  code: 'P09', name: 'FBK', desc: 'Feedback loop' },
-  { id: 10, code: 'P10', name: 'IN',  desc: 'Input / contact mic' },
+  { id: 10, code: 'P10', name: 'IN',  desc: 'Live input tip (tap / rub)' },
   { id: 11, code: 'P11', name: 'OUT', desc: 'Output probe' },
 ];
 
