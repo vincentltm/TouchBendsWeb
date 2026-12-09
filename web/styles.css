@@ -49,6 +49,8 @@ html, body {
   justify-content: center;
   padding: 14px;
   overflow: hidden;
+  perspective: 1350px;
+  perspective-origin: 50% 42%;
 }
 
 .touch2-board {
@@ -103,6 +105,47 @@ html, body {
 .bench-cable.plugged {
   opacity: 1;
   transform: translateX(0);
+}
+
+@media (min-width: 721px) and (min-height: 561px) {
+  .touch2-board {
+    transform: rotateX(10deg);
+    transform-style: preserve-3d;
+    box-shadow:
+      0 9px 0 #1f1d19,
+      0 12px 0 #0c0b0a,
+      0 42px 84px rgba(0, 0, 0, 0.88),
+      0 0 0 1px rgba(240, 199, 94, 0.08),
+      inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  }
+  .faceplate-section {
+    transform: translateZ(7px);
+    transform-style: preserve-3d;
+    box-shadow: 0 14px 26px rgba(0, 0, 0, 0.78), 0 3px 0 #1b1916;
+  }
+  .knob-slot {
+    transform-style: preserve-3d;
+  }
+  .knob-slot::before {
+    content: '';
+    position: absolute;
+    inset: 3%;
+    border-radius: 50%;
+    background: #0a0a09;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.88);
+    transform: translateZ(0px) translateY(3px);
+    pointer-events: none;
+  }
+  .knob-body {
+    transform: translateZ(10px);
+    transform-style: preserve-3d;
+  }
+  .fader-slot {
+    transform-style: preserve-3d;
+  }
+  .fader-thumb {
+    transform: translate(-50%, -50%) translateZ(8px);
+  }
 }
 
 @media (max-width: 720px), (orientation: landscape) and (max-height: 560px) {
