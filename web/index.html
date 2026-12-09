@@ -406,14 +406,14 @@
       <div class="manual-body">
         <div class="manual-top-row">
           <p class="manual-intro">
-            A lo-fi delay for the <b>Synthux Touch 2</b> built for virtual circuit bending — no soldering iron, no magic smoke.
+            A lo-fi delay for the <b>Synthux Touch 2</b> made for virtual circuit bending. No soldering iron, no magic smoke.
           </p>
         </div>
 
         <div class="m-bar-actions">
           <button id="btn-glance" class="m-dice-btn m-glance-btn" type="button">At a glance</button>
           <button id="btn-random-bend" class="m-dice-btn" type="button">Random bend ↻</button>
-          <span class="m-hover-note">Hover any control on the board to inspect it.</span>
+          <span class="m-hover-note">Hover any control on the board to see what it does.</span>
         </div>
 
         <!-- Compact Signal Path Schematic -->
@@ -435,49 +435,54 @@
           <div class="m-sig-sub">
             <span class="m-sig-tap" data-hl=".fader-left, .copper-pad[data-pad='3']"><b>OSC</b> probe</span>
             <span class="m-sig-tap" data-hl=".copper-pad[data-pad='5']"><b>GND</b> 0V</span>
-            <span class="m-sig-tap" data-hl=".fader-right, .copper-pad[data-pad='7']"><b>VCC</b> 0–18V rail</span>
+            <span class="m-sig-tap" data-hl=".fader-right, .copper-pad[data-pad='7']"><b>VCC</b> 0-18V rail</span>
           </div>
         </div>
 
-        <!-- Circuit Bending Philosophy Note -->
-        <div class="m-philosophy">
-          <div class="m-sig-lbl">CIRCUIT BENDING</div>
-          <p>
-            Pioneered by Reed Ghazala in the 1960s, circuit bending is the craft of shorting exposed electronics to stumble onto sounds the original circuit was never meant to make. Here, your fingers — or coins — act as variable resistors: a light graze adds wobble, a firm press forces hard shorts. Don't worry about memorizing what every pair does; half the instrument is following happy accidents.
-          </p>
-        </div>
+        <details class="m-acc">
+          <summary class="m-acc-sum">WHAT IS CIRCUIT BENDING?</summary>
+          <div class="m-acc-body">
+            <p class="m-plain">
+              Pioneered by Reed Ghazala in the 1960s, circuit bending is shorting exposed electronics to stumble onto sounds the circuit was never meant to make. Here, your fingers (or coins) act as variable resistors: light touch gives subtle drift, firmer pressure makes harder shorts. Don't worry about memorizing every pair. Half the fun is following happy accidents.
+            </p>
+          </div>
+        </details>
 
-        <!-- Step-by-step Getting Started Guide (click any card to audition; click again to clear) -->
-        <ol class="m-guide">
-          <li data-hl=".copper-pad[data-pad='3'], .copper-pad[data-pad='8']" data-step="osc">
-            <span class="m-step-title">1. Hear the oscillator</span>
-            <p>The internal oscillator is silent until you connect it. Touch <b>OSC</b> and <b>AMP</b> together, slide the <b>OSC</b> fader, and flip the left switch between random, saw, and sine.</p>
-          </li>
-          <li data-hl="#jack-in, .copper-pad[data-pad='10']" data-step="audio">
-            <span class="m-step-title">2. Feed it audio</span>
-            <p>Plug audio into <b>IN</b>, or tap and rub the top <b>IN</b> pad — like touching the tip of a plugged-in cable. In the browser, tap the top mic icon to layer loops or use your microphone. Turn up <b>MIX</b>, <b>DLY</b>, and <b>FBK</b>.</p>
-          </li>
-          <li data-hl=".copper-pad[data-pad='4'], .copper-pad[data-pad='5'], .copper-pad[data-pad='7'], .copper-pad[data-pad='3']" data-step="filter">
-            <span class="m-step-title">3. Shape the filter</span>
-            <p>Circuit nodes follow voltage: bridge <b>FLT</b> and <b>GND</b> to pull the filter cutoff down dark, <b>FLT</b> and <b>VCC</b> to pull it up bright, or <b>FLT</b> and <b>OSC</b> to modulate it up and down with the oscillator.</p>
-          </li>
-          <li data-hl=".copper-pad[data-pad='2'], .copper-pad[data-pad='6'], .copper-pad[data-pad='5']" data-step="delay">
-            <span class="m-step-title">4. Bend the delay</span>
-            <p>Touch <b>CLK</b> and <b>GND</b> to slow the delay into lo-fi grit. Try <b>CLK</b> and <b>DLY</b> for stutters, <b>CLK</b> and <b>VCC</b> for octave shimmer, or <b>DLY</b> and <b>VCC</b> for a stereo cloud.</p>
-          </li>
-          <li data-hl=".fader-right, .seed-recess" data-step="voltage">
-            <span class="m-step-title">5. Starve or push the voltage</span>
-            <p><b>VCC</b> is clean 9V in the middle. Pull it down to starve the battery — the preamp saturates faster, repeats sag into grit, and touching more pads drags the rail down further. Push it above center to overvolt the circuit hot: held bends drift on their own and brief random shorts start sparking across the board. The top red LED on the Daisy shows how hard the rail is running.</p>
-          </li>
-          <li data-hl="#panel-toggle-b, .copper-pad[data-pad='1']" data-step="reverse">
-            <span class="m-step-title">6. Latch, freeze &amp; reset</span>
-            <p>Flip the right switch to <b>Latch</b> bends hands-free or <b>Freeze</b> the delay buffer. Touch <b>RST</b> and <b>GND</b> together to clear the delay memory, or <b>CLK</b> and <b>RST</b> to play backward.</p>
-          </li>
-          <li>
-            <span class="m-step-title">7. Explore</span>
-            <p>Bridge as many pads as your fingers can reach — every combination does something, and there are no wrong shorts. Stack three or four pads at once, sweep the knobs while holding a bend, or open the <b>Bends</b> menu for ideas.</p>
-          </li>
-        </ol>
+        <details class="m-acc" open>
+          <summary class="m-acc-sum">GETTING STARTED (HOVER TO HEAR)</summary>
+          <div class="m-acc-body">
+            <ol class="m-guide">
+              <li data-hl=".copper-pad[data-pad='3'], .copper-pad[data-pad='8']" data-step="osc">
+                <span class="m-step-title">1. Hear the oscillator</span>
+                <p>The oscillator is silent until you connect it. Touch <b>OSC</b> and <b>AMP</b> together, slide the <b>OSC</b> fader, and flip the left switch between random, saw, and sine.</p>
+              </li>
+              <li data-hl="#jack-in, .copper-pad[data-pad='10']" data-step="audio">
+                <span class="m-step-title">2. Feed it audio</span>
+                <p>Plug audio into <b>IN</b>, or tap and rub the top <b>IN</b> pad like touching the tip of a plugged-in cable. In the browser, tap the top mic icon to layer loops or use your mic. Turn up <b>MIX</b>, <b>DLY</b>, and <b>FBK</b>.</p>
+              </li>
+              <li data-hl=".copper-pad[data-pad='4'], .copper-pad[data-pad='5'], .copper-pad[data-pad='7'], .copper-pad[data-pad='3']" data-step="filter">
+                <span class="m-step-title">3. Shape the filter</span>
+                <p>Nodes follow voltage: bridge <b>FLT</b> and <b>GND</b> to pull the filter dark, <b>FLT</b> and <b>VCC</b> to pull it bright, or <b>FLT</b> and <b>OSC</b> to modulate it up and down with the oscillator.</p>
+              </li>
+              <li data-hl=".copper-pad[data-pad='2'], .copper-pad[data-pad='6'], .copper-pad[data-pad='5']" data-step="delay">
+                <span class="m-step-title">4. Bend the delay</span>
+                <p>Touch <b>CLK</b> and <b>GND</b> to slow the delay into lo-fi grit. Try <b>CLK</b> and <b>DLY</b> for stutters, <b>CLK</b> and <b>VCC</b> for octave shimmer, or <b>DLY</b> and <b>VCC</b> for a stereo cloud.</p>
+              </li>
+              <li data-hl=".fader-right, .seed-recess" data-step="voltage">
+                <span class="m-step-title">5. Starve or push the voltage</span>
+                <p><b>VCC</b> is clean 9V in the middle. Pull it down to starve the battery: the preamp saturates faster, repeats sag into grit, and touching more pads drags the rail down further. Push it above center to overvolt the circuit hot so held bends drift and random shorts spark across the board. The top red LED on the Daisy tracks the rail.</p>
+              </li>
+              <li data-hl="#panel-toggle-b, .copper-pad[data-pad='1']" data-step="reverse">
+                <span class="m-step-title">6. Latch, freeze &amp; reset</span>
+                <p>Flip the right switch to <b>Latch</b> bends hands-free or <b>Freeze</b> the delay buffer. Touch <b>RST</b> and <b>GND</b> together to clear the delay memory, or <b>CLK</b> and <b>RST</b> to play backward.</p>
+              </li>
+              <li>
+                <span class="m-step-title">7. Explore</span>
+                <p>Bridge as many pads as your fingers can reach. Every combination does something and there are no wrong shorts. Stack three or four pads at once, sweep the knobs while holding a bend, or open the <b>Bends</b> menu for ideas.</p>
+              </li>
+            </ol>
+          </div>
+        </details>
 
         <details class="m-acc">
           <summary class="m-acc-sum">USING IN THE BROWSER</summary>
