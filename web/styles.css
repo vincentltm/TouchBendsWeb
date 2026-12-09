@@ -7,8 +7,8 @@
   --bench-muted: #847e72;
   --pcb-black: #111110;
   --pcb-edge: #3a362e;
-  --gold: #f0c75e;
-  --gold-dim: #9c813c;
+  --gold: #d1ad6a;
+  --gold-dim: #8a6f3d;
   --led-amber: #ff7a18;
   --font-mono: 'IBM Plex Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace;
 }
@@ -242,7 +242,7 @@ html, body {
   appearance: none;
   flex-shrink: 0;
   background: transparent;
-  color: rgb(245, 205, 100);
+  color: rgb(209, 173, 106);
   border: 1.5px solid transparent;
   padding: 5px;
   cursor: pointer;
@@ -257,9 +257,9 @@ html, body {
 .icon-btn[hidden] { display: none; }
 
 .icon-btn:hover {
-  color: #ffe8a3;
-  background: rgba(245, 205, 100, 0.10);
-  border-color: rgba(245, 205, 100, 0.35);
+  color: #ead09a;
+  background: rgba(209, 173, 106, 0.10);
+  border-color: rgba(209, 173, 106, 0.35);
 }
 
 .icon-btn:active {
@@ -276,23 +276,30 @@ html, body {
   padding: 5px;
 }
 
-.led-slot {
-  width: 34px;
-  height: 34px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
+/* On-board Daisy Seed SMD LEDs (top = live User/Activity LED, lower = 3V3 Power LED) */
+.vcc-led.seed-led-user,
+.seed-led-pwr {
+  position: absolute;
+  left: 79.2%;
+  width: 3.4%;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
 }
 
-.vcc-led {
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
+.vcc-led.seed-led-user {
+  top: 28%;
   background: #3a2310;
-  border: 1.5px solid #6b4522;
-  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   transition: background 0.04s, box-shadow 0.04s;
+}
+
+.seed-led-pwr {
+  top: 72%;
+  background: #ff5b3c;
+  border: 1px solid rgba(255, 160, 140, 0.45);
+  box-shadow: 0 0 6px rgba(255, 85, 55, 0.85), 0 0 12px rgba(255, 70, 40, 0.45);
 }
 
 .vcc-val {
@@ -402,12 +409,12 @@ html, body {
   height: 132%;
   transform: rotate(-90deg);
   pointer-events: none;
-  filter: drop-shadow(0 0 2px rgba(245, 205, 100, 0.28));
+  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.25));
   transition: filter 0.12s ease;
 }
 
 .jack:hover .jack-ring-svg {
-  filter: drop-shadow(0 0 5px rgba(245, 205, 100, 0.72));
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.78));
 }
 
 /* Inline popover menu next to IN jack */
@@ -718,23 +725,23 @@ html, body {
 
 .pad-shape {
   fill: #151412;
-  stroke: #8f7438;
+  stroke: #856b3a;
   stroke-width: 3.5;
   stroke-linejoin: round;
   transition: fill 0.07s, stroke 0.07s;
 }
 
 .pad-ink {
-  color: #e6bf5e;
+  color: #cba663;
   pointer-events: none;
   transition: color 0.07s;
 }
 
-.copper-pad:hover .pad-shape { fill: #1f1b13; stroke: #cfa84d; }
-.copper-pad.wired .pad-shape { fill: #261f12; stroke: #e0b858; }
-.copper-pad.active .pad-shape { fill: #3a2e16; stroke: #f5cd64; stroke-width: 4.5; }
-.copper-pad.active .pad-ink { color: #fff0bd; }
-.copper-pad.wire-target .pad-shape { fill: #443618; stroke: #ffe189; stroke-width: 5; }
+.copper-pad:hover .pad-shape { fill: #1f1b13; stroke: #ba9553; }
+.copper-pad.wired .pad-shape { fill: #251f14; stroke: #cca762; }
+.copper-pad.active .pad-shape { fill: #362c19; stroke: #e2bf7a; stroke-width: 4.5; }
+.copper-pad.active .pad-ink { color: #f2ddb0; }
+.copper-pad.wire-target .pad-shape { fill: #40331c; stroke: #ebd096; stroke-width: 5; }
 
 /* ---------- Physical 3-Way Toggle Switches ---------- */
 
@@ -1266,14 +1273,6 @@ html, body {
     height: 34px;
     flex-shrink: 0;
   }
-  .led-slot {
-    width: 28px;
-    height: 34px;
-  }
-  .vcc-led {
-    width: 15px;
-    height: 15px;
-  }
   .switch-housing {
     padding: 2px 3px;
     gap: 3px;
@@ -1466,14 +1465,6 @@ html, body {
   .hd-ico {
     width: 19px;
     height: 19px;
-  }
-  .led-slot {
-    width: 18px;
-    height: 19px;
-  }
-  .vcc-led {
-    width: 10px;
-    height: 10px;
   }
   .sw-ico {
     width: 24px;

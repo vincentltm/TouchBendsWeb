@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.json">
   <title>TOUCH BENDS</title>
-  <link rel="stylesheet" href="./styles.css?v=24">
+  <link rel="stylesheet" href="./styles.css?v=26">
 </head>
 <body>
   <div class="desk">
@@ -84,20 +84,15 @@
                 <rect x="186" y="58" width="14" height="14" rx="1.5" fill="#242320" stroke="#4c4941" stroke-width="0.9"/>
                 <circle cx="193" cy="65" r="3.8" fill="#5e5b54"/>
               </g>
-              <!-- 2x5 muted-gold SWD header pads -->
-              <g fill="#5c4f2f">
-                <rect x="209" y="30" width="3.5" height="3.5" rx="0.5"/><rect x="216" y="30" width="3.5" height="3.5" rx="0.5"/>
-                <rect x="209" y="39" width="3.5" height="3.5" rx="0.5"/><rect x="216" y="39" width="3.5" height="3.5" rx="0.5"/>
-                <rect x="209" y="48" width="3.5" height="3.5" rx="0.5"/><rect x="216" y="48" width="3.5" height="3.5" rx="0.5"/>
-                <rect x="209" y="57" width="3.5" height="3.5" rx="0.5"/><rect x="216" y="57" width="3.5" height="3.5" rx="0.5"/>
-                <rect x="209" y="66" width="3.5" height="3.5" rx="0.5"/><rect x="216" y="66" width="3.5" height="3.5" rx="0.5"/>
-              </g>
               <!-- Flat matte-steel USB-C receptacle aligned to right edge (y center = 50, ~8.5mm real scale) -->
               <rect x="224" y="28" width="46" height="44" rx="2.5" fill="#474540" stroke="#66635c" stroke-width="1"/>
               <line x1="233" y1="33" x2="233" y2="67" stroke="#2c2b28" stroke-width="1.2"/>
             </svg>
+            <!-- On-board Daisy Seed SMD LEDs: top = User/Activity LED (#vcc-led), lower = Power LED -->
+            <span id="vcc-led" class="vcc-led seed-led-user" data-tip="Seed User / VCC activity LED"></span>
+            <span class="seed-led-pwr" aria-hidden="true"></span>
           </div>
-          <img class="faceplate-svg" src="./assets/faceplate.svg?v=2" alt="TouchBends Faceplate" draggable="false">
+          <img class="faceplate-svg" src="./assets/faceplate.svg?v=3" alt="TouchBends Faceplate" draggable="false">
 
           <!-- Top-right cutout bay: hand-drawn gold icons (? on left ... Power + LED on far right) -->
           <div class="cutout-bay">
@@ -144,8 +139,6 @@
                 </svg>
                 <span id="power-label" class="sr-only">RESET</span>
               </button>
-
-              <span class="led-slot" data-tip="VCC — power rail LED"><span id="vcc-led" class="vcc-led"></span></span>
             </div>
           </div>
 
@@ -209,8 +202,8 @@
 
           <button id="jack-in" class="jack jack-in" type="button" data-tip="IN — audio source / gain (scroll)">
             <svg class="jack-ring-svg" viewBox="0 0 40 40" aria-hidden="true">
-              <circle class="jack-ring-track" cx="20" cy="20" r="15" fill="none" stroke="rgba(245,205,100,0.20)" stroke-width="2.6"/>
-              <circle id="in-vol-arc" cx="20" cy="20" r="15" fill="none" stroke="#f5cd64" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="14"/>
+              <circle class="jack-ring-track" cx="20" cy="20" r="15" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2.6"/>
+              <circle id="in-vol-arc" cx="20" cy="20" r="15" fill="none" stroke="#f5f3ee" stroke-width="2.9" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="14"/>
             </svg>
             <span id="jack-in-badge" class="jack-badge" hidden></span>
           </button>
@@ -239,8 +232,8 @@
           <!-- Interactive 3.5mm OUT Jack (tap for volume popover, or scroll) -->
           <button id="jack-out" class="jack jack-out" type="button" data-tip="OUT — volume / mute (scroll)">
             <svg class="jack-ring-svg" viewBox="0 0 40 40" aria-hidden="true">
-              <circle class="jack-ring-track" cx="20" cy="20" r="15" fill="none" stroke="rgba(245,205,100,0.20)" stroke-width="2.6"/>
-              <circle id="out-vol-arc" cx="20" cy="20" r="15" fill="none" stroke="#f5cd64" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="14"/>
+              <circle class="jack-ring-track" cx="20" cy="20" r="15" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2.6"/>
+              <circle id="out-vol-arc" cx="20" cy="20" r="15" fill="none" stroke="#f5f3ee" stroke-width="2.9" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="14"/>
             </svg>
           </button>
 
