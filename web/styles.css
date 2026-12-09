@@ -397,11 +397,17 @@ html, body {
 
 .jack-ring-svg {
   position: absolute;
-  inset: 14%;
-  width: 72%;
-  height: 72%;
+  inset: -16%;
+  width: 132%;
+  height: 132%;
   transform: rotate(-90deg);
   pointer-events: none;
+  filter: drop-shadow(0 0 2px rgba(245, 205, 100, 0.28));
+  transition: filter 0.12s ease;
+}
+
+.jack:hover .jack-ring-svg {
+  filter: drop-shadow(0 0 5px rgba(245, 205, 100, 0.72));
 }
 
 /* Inline popover menu next to IN jack */
