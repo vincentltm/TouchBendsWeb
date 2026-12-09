@@ -263,26 +263,27 @@ def poly_to_organic_path(pts, corner_radius=20.0):
     cmds.append("Z")
     return " ".join(cmds)
 
-# Full-bleed angular Touch 2 tessellation — ZERO stray holes, ZERO corner cutouts.
-# Every internal edge shares exact vertices so inset_polygon(poly, 7.0) yields
-# razor-sharp, dead-even 14px parallel channels everywhere.
+# Full-bleed angular Touch 2 tessellation with two dedicated PCB switch pockets
+# carved cleanly around the physical 3-way chrome toggle switches:
+#   SW A: ~(374, 106), angle -12deg  (between MIX, RST, FLT)
+#   SW B: ~(553, 178), angle -64deg  (between RST, CLK, GND, DLY)
 # Outer frame: x in [12, 988], y in [10, 608]
 PAD_POLYS = [
-    # 0: MIX (upper-left)
+    # 0: MIX (upper-left — notched cleanly around Switch A on bottom-right)
     (0, "MIX",
-     [(12,10), (416,10), (438,168), (274,162), (174,210), (12,136)],
-     '<use href="#ico-mix" x="186" y="84" width="78" height="48"/>',
-     '<use href="#txt-mix" x="188" y="34" width="72" height="36"/>'),
+     [(12,10), (416,10), (416,58), (308,82), (318,154), (274,162), (174,210), (12,136)],
+     '<use href="#ico-mix" x="156" y="84" width="78" height="48"/>',
+     '<use href="#txt-mix" x="158" y="34" width="72" height="36"/>'),
 
-    # 1: RST (top center — clean flat/gently curved bottom, shares exact vertices with MIX, FLT, GND, DLY, CLK)
+    # 1: RST (top center — curves cleanly between Switch A on left and Switch B on bottom-right)
     (1, "RST",
-     [(416,10), (584,10), (562,168), (438,168)],
+     [(416,10), (584,10), (584,112), (530,126), (446,162), (434,58), (416,58)],
      '',
-     '<use href="#txt-rst" x="456" y="64" width="88" height="42"/>'),
+     '<use href="#txt-rst" x="456" y="54" width="88" height="42"/>'),
 
-    # 2: CLK (upper-right, exact mirror of MIX)
+    # 2: CLK (upper-right — notched cleanly around Switch B on bottom-left)
     (2, "CLK",
-     [(584,10), (988,10), (988,136), (826,210), (726,162), (562,168)],
+     [(584,10), (988,10), (988,136), (826,210), (726,162), (610,148), (584,112)],
      '<use href="#ico-clk" x="742" y="84" width="78" height="48"/>',
      '<use href="#txt-clk" x="748" y="34" width="68" height="38"/>'),
 
@@ -292,23 +293,23 @@ PAD_POLYS = [
      '<use href="#ico-osc" x="62" y="330" width="62" height="44"/>',
      '<use href="#txt-osc" x="58" y="382" width="70" height="38"/>'),
 
-    # 4: FLT (tall upright left-center tablet — shares exact seam with MIX, RST, GND, AMP, OSC)
+    # 4: FLT (tall upright left-center tablet — sits cleanly below Switch A)
     (4, "FLT",
-     [(174,210), (274,162), (438,168), (424,452), (336,474), (198,468)],
+     [(174,210), (274,162), (318,154), (438,168), (424,452), (336,474), (198,468)],
      '<use href="#ico-flt" x="272" y="284" width="78" height="44"/>',
      '<use href="#txt-flt" x="282" y="340" width="58" height="36"/>'),
 
-    # 5: GND (tall center spine — closes squarely beneath RST and meets FLT, DLY, AMP, FBK with zero holes)
+    # 5: GND (tall center spine — wraps cleanly below-left of Switch B)
     (5, "GND",
-     [(438,168), (562,168), (576,452), (554,608), (446,608), (424,452)],
-     '<use href="#ico-gnd" x="468" y="336" width="64" height="62"/>',
-     '<use href="#txt-gnd" x="464" y="406" width="72" height="42"/>'),
+     [(438,168), (496,174), (496,216), (566,248), (576,452), (554,608), (446,608), (424,452)],
+     '<use href="#ico-gnd" x="468" y="348" width="64" height="62"/>',
+     '<use href="#txt-gnd" x="464" y="418" width="72" height="42"/>'),
 
-    # 6: DLY (tall upright right-center tablet, exact mirror of FLT)
+    # 6: DLY (tall upright right-center tablet — wraps cleanly to the right of Switch B)
     (6, "DLY",
-     [(562,168), (726,162), (826,210), (802,468), (664,474), (576,452)],
-     '<use href="#ico-dly" x="648" y="284" width="82" height="48"/>',
-     '<use href="#txt-dly" x="652" y="340" width="74" height="42"/>'),
+     [(610,148), (726,162), (826,210), (802,468), (664,474), (576,452), (566,248), (610,164)],
+     '<use href="#ico-dly" x="656" y="284" width="82" height="48"/>',
+     '<use href="#txt-dly" x="660" y="340" width="74" height="42"/>'),
 
     # 7: VCC (far-right wing, exact mirror of OSC — fills down to bottom-right corner cleanly)
     (7, "VCC",

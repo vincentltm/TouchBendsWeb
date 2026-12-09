@@ -728,7 +728,7 @@ html, body {
   background: transparent;
   border: none;
   padding: 0;
-  width: 12.8%;
+  width: 18.8%;
   aspect-ratio: 64 / 40;
   cursor: pointer;
   z-index: 12;
@@ -743,15 +743,15 @@ html, body {
 }
 
 .panel-toggle-a {
-  left: 39.8%;
-  top: 18.2%;
+  left: 38.1%;
+  top: 17.2%;
   transform: translate(-50%, -50%) rotate(-12deg);
 }
 
 .panel-toggle-b {
-  left: 55.8%;
-  top: 28.2%;
-  transform: translate(-50%, -50%) rotate(-58deg);
+  left: 55.6%;
+  top: 28.7%;
+  transform: translate(-50%, -50%) rotate(-64deg);
 }
 
 .toggle-svg {

@@ -866,7 +866,7 @@ function setPlayModeUI(mode) {
 }
 
 wirePanelToggle(panelToggleA, [2, 1, 0], () => oscMode, setOscModeUI, -12);
-wirePanelToggle(panelToggleB, ['latch', 'live', 'freeze'], () => playMode, setPlayModeUI, -58);
+wirePanelToggle(panelToggleB, ['latch', 'live', 'freeze'], () => playMode, setPlayModeUI, -64);
 
 // Use pointerdown (not click) so switches work while other fingers are holding pads on mobile!
 document.querySelectorAll('#switch-a .sw-pos').forEach((btn) => {
