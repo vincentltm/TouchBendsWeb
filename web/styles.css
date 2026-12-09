@@ -140,6 +140,12 @@ html, body {
   stroke-width: 2.0;
 }
 
+.copper-pad.locked .top-pad-shape {
+  fill: rgba(145, 148, 154, 0.24);
+  stroke: #8a8e96;
+  stroke-width: 2.3;
+}
+
 .copper-pad.active .top-pad-shape {
   stroke-width: 2.5;
 }
@@ -844,6 +850,9 @@ html, body {
 }
 
 .copper-pad:hover .pad-shape { fill: #1f1b13; stroke: #ba9553; }
+.copper-pad.locked .pad-shape { fill: rgba(145, 148, 154, 0.22); stroke: #8a8e96; stroke-width: 3.8; }
+.copper-pad.locked .pad-ink { color: #a0a4ac; }
+.copper-pad.locked:hover .pad-shape { fill: rgba(168, 164, 154, 0.28); stroke: #b8b09c; }
 .copper-pad.wired .pad-shape { fill: #251f14; stroke: #cca762; }
 .copper-pad.active .pad-shape { fill: #362c19; stroke: #e2bf7a; stroke-width: 4.5; }
 .copper-pad.active .pad-ink { color: #f2ddb0; }

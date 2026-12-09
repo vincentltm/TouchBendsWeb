@@ -12,10 +12,15 @@ let spaceFreezePrevMode = null;
 // Pad pressure sources:
 // 1) Active live finger/mouse touches (pointerId -> { pad, pressure, startX, startY, lastX, lastY, ... })
 const activeTouches = new Map();
-// 2) Placed / latched pad contacts (padId -> strength 0.15..1.0)
+// 2) Placed pad contacts (top layer: padId -> strength 0.15..1.0)
 //    On desktop: click a pad to toggle it on/off, scroll on it to adjust pressure.
-//    On mobile: tap pads in Latch mode to toggle on/off; in Live mode use direct multi-touch.
 const placedPads = new Map();
+// 2b) Hardware-locked background layer (captured into DSP _latched_conductance when SW B = Latch)
+//     Shown greyed out so you can layer fresh independent bends on top, just like the real Touch 2!
+const lockedPads = new Map();
+let latchCaptureHold = null;
+let latchCaptureTimer = null;
+let keyLatchPending = new Set();
 // 3) Held keyboard keys -> padId (centered on G = GND: 56 / RTY / DFGHJ / VB)
 const KEY_TO_PAD = {
   Digit5: 10, // IN
@@ -131,6 +136,8 @@ if (seedResetBtn) {
     e.stopPropagation();
     await ensureAudio();
     placedPads.clear();
+    lockedPads.clear();
+    clearLatchCapture();
     heldKeyPads.clear();
     activeTouches.clear();
     patchDrawer.querySelectorAll('.patch-item.active').forEach((el) => el.classList.remove('active'));
@@ -152,6 +159,8 @@ powerBtn.addEventListener('click', async () => {
   setSourceSelectUI('off');
   patchDrawer.querySelectorAll('.patch-item.active').forEach((el) => el.classList.remove('active'));
   placedPads.clear();
+  lockedPads.clear();
+  clearLatchCapture();
   heldKeyPads.clear();
   activeTouches.clear();
   const defaults = [0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50];
@@ -422,10 +431,14 @@ window.addEventListener('drop', async (e) => {
 });
 
 document.getElementById('btn-clear-wires').addEventListener('click', () => {
-  placedPads.clear();
-  heldKeyPads.clear();
-  pushPadsToEngine();
-  renderTraces();
+  if (placedPads.size > 0) {
+    placedPads.clear();
+    heldKeyPads.clear();
+    pushPadsToEngine();
+    renderTraces();
+  } else if (lockedPads.size > 0) {
+    setPlayModeUI('live');
+  }
 });
 
 document.getElementById('btn-flush').addEventListener('click', async () => {
@@ -1377,32 +1390,79 @@ function setOscModeUI(mode) {
   updatePanelToggleVisual(panelToggleA, mode === 2 ? 'left' : (mode === 0 ? 'right' : 'center'), -12, -1.2);
 }
 
+function clearLatchCapture() {
+  if (latchCaptureTimer) {
+    clearTimeout(latchCaptureTimer);
+    latchCaptureTimer = null;
+  }
+  latchCaptureHold = null;
+}
+
+function commitLockSnapshot(padsMap) {
+  clearLatchCapture();
+  lockedPads.clear();
+  for (const [pid, val] of padsMap.entries()) {
+    if (pid >= 0 && pid < 12 && val > 0.02) {
+      lockedPads.set(pid, val);
+    }
+  }
+  placedPads.clear();
+  // Hold live pressures briefly (~40ms) with is_latched=true so contacts.h captures _latched_conductance,
+  // then drop live pressures to 0 so contacts.h sets _has_latched_snapshot = true and accepts a fresh top layer!
+  latchCaptureHold = new Map(lockedPads);
+  engine.setPlayMode(false, true);
+  pushPadsToEngine();
+  latchCaptureTimer = setTimeout(() => {
+    latchCaptureTimer = null;
+    latchCaptureHold = null;
+    pushPadsToEngine();
+  }, 42);
+}
+
 function setPlayModeUI(mode) {
   const wasLatch = (playMode === 'latch');
   playMode = mode;
   if (mode === 'latch') {
-    // Capture any currently held multi-touch / keyboard pads into placedPads (just like hardware Latch!)
+    // Gather currently active pads (placed + live touches + keyboard + MIDI)
+    const snapshot = new Map();
+    for (const [pid, val] of placedPads.entries()) {
+      snapshot.set(pid, Math.max(snapshot.get(pid) || 0, val));
+    }
     for (const t of activeTouches.values()) {
       if (t.padPressures) {
         for (const [pid, val] of t.padPressures.entries()) {
-          if (pid >= 0 && pid < 12) placedPads.set(pid, Math.max(placedPads.get(pid) || 0, val));
+          if (pid >= 0 && pid < 12) snapshot.set(pid, Math.max(snapshot.get(pid) || 0, val));
         }
       } else if (t.pad >= 0 && t.pad < 12) {
-        placedPads.set(t.pad, Math.max(placedPads.get(t.pad) || 0, t.pressure));
+        snapshot.set(t.pad, Math.max(snapshot.get(t.pad) || 0, t.pressure));
       }
     }
     for (const pid of heldKeyPads) {
-      placedPads.set(pid, Math.max(placedPads.get(pid) || 0, 0.90));
+      snapshot.set(pid, Math.max(snapshot.get(pid) || 0, 0.90));
     }
     for (let i = 0; i < 12; i++) {
       if (midiPadPressures[i] > 0.02) {
-        placedPads.set(i, Math.max(placedPads.get(i) || 0, midiPadPressures[i]));
+        snapshot.set(i, Math.max(snapshot.get(i) || 0, midiPadPressures[i]));
       }
     }
-  } else if (wasLatch && mode !== 'latch') {
-    placedPads.clear();
+    if (!wasLatch && snapshot.size > 0) {
+      commitLockSnapshot(snapshot);
+    } else if (wasLatch && lockedPads.size === 0 && snapshot.size > 0) {
+      // User entered Latch empty, clicked pads into placedPads, and clicked Lock again to commit them
+      commitLockSnapshot(snapshot);
+    } else if (!wasLatch) {
+      lockedPads.clear();
+      clearLatchCapture();
+      engine.setPlayMode(false, true);
+    }
+  } else {
+    if (wasLatch) {
+      lockedPads.clear();
+      clearLatchCapture();
+      keyLatchPending.clear();
+    }
+    engine.setPlayMode(mode === 'freeze', false);
   }
-  engine.setPlayMode(mode === 'freeze', mode === 'latch');
   document.querySelectorAll('#switch-b .sw-pos').forEach((b) => {
     b.classList.toggle('active', b.dataset.val === mode);
   });
@@ -1489,7 +1549,14 @@ function sampleTouchPads(ev, basePressure) {
 
 function computePadPressures() {
   const p = new Float32Array(12);
-  // Placed / latched pads
+  // Brief 42ms hold while DSP captures _latched_conductance snapshot
+  if (latchCaptureHold) {
+    for (const [padId, strength] of latchCaptureHold.entries()) {
+      p[padId] = Math.max(p[padId], strength);
+    }
+    return p;
+  }
+  // Top-layer placed pads (never includes lockedPads, which live independently in DSP _latched_conductance!)
   for (const [padId, strength] of placedPads.entries()) {
     p[padId] = Math.max(p[padId], strength);
   }
@@ -1520,7 +1587,7 @@ function pushPadsToEngine() {
   updatePadVisuals(pressures);
   renderTraces(pressures);
   if (clearWiresBtn) {
-    clearWiresBtn.hidden = (placedPads.size === 0);
+    clearWiresBtn.hidden = (placedPads.size === 0 && lockedPads.size === 0);
   }
 }
 
@@ -1532,8 +1599,20 @@ function updatePadVisuals(pressures) {
       t.padPressures ? t.padPressures.has(i) : t.pad === i
     ) || heldKeyPads.has(i);
     const isPlaced = placedPads.has(i);
-    el.classList.toggle('active', isLive || pressures[i] > 0.05);
+    const isLocked = lockedPads.has(i);
+    const isTopActive = isLive || isPlaced || (!latchCaptureHold && pressures[i] > 0.05);
+    el.classList.toggle('locked', isLocked && !isTopActive);
+    el.classList.toggle('active', isTopActive);
     el.classList.toggle('wired', isPlaced && !isLive);
+    if (isLocked && !isTopActive) {
+      const shape = el.querySelector('.pad-shape');
+      if (shape) {
+        shape.style.fill = '';
+        shape.style.strokeWidth = '';
+      } else {
+        el.style.background = '';
+      }
+    }
   }
 }
 
@@ -1689,12 +1768,16 @@ boardEl.querySelectorAll('[data-pad]').forEach((el) => {
       } else {
         const elapsed = performance.now() - (t?.startTime || 0);
         if (sweptMulti) {
-          // Hold-drag across multiple pads: momentary in Live/Freeze; keeps all swept pads in Latch (or with Shift)
-          if (playMode === 'latch' || ev.shiftKey) {
+          // Hold-drag across multiple pads:
+          // - In Latch waiting for snapshot (lockedPads empty): DSP locks the dragged chord on release!
+          // - With Shift: keep swept pads in top layer
+          if (playMode === 'latch' && lockedPads.size === 0 && placedPads.size === 0) {
+            for (const id of sweepSet) lockedPads.set(id, 0.85);
+          } else if (ev.shiftKey) {
             for (const id of sweepSet) placedPads.set(id, 0.85);
           }
-        } else if (!ev.altKey && (playMode === 'latch' || elapsed < 240)) {
-          // Quick click (< 240ms) toggles this pad; long-press (>= 240ms) in Live/Freeze stays momentary hold!
+        } else if (!ev.altKey && elapsed < 240) {
+          // Quick click (< 240ms) toggles this pad in the top layer; long-press (>= 240ms) stays momentary hold!
           if (wasPlaced) placedPads.delete(padId);
           else placedPads.set(padId, 0.85);
         }
@@ -1871,10 +1954,15 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.code === 'Escape' || e.code === 'Backspace') {
     e.preventDefault();
-    placedPads.clear();
-    heldKeyPads.clear();
-    pushPadsToEngine();
-    showToast('CLEARED');
+    if (placedPads.size > 0 || heldKeyPads.size > 0) {
+      placedPads.clear();
+      heldKeyPads.clear();
+      pushPadsToEngine();
+      showToast(lockedPads.size > 0 ? 'TOP LAYER CLEARED' : 'CLEARED');
+    } else if (lockedPads.size > 0) {
+      setPlayModeUI('live');
+      showToast('UNLOCKED');
+    }
     return;
   }
   if (e.code === 'Digit1') {
@@ -1905,7 +1993,7 @@ window.addEventListener('keydown', (e) => {
     engine.triggerTapP10(0.88);
   }
 
-  if (playMode === 'latch' || e.shiftKey) {
+  if (e.shiftKey) {
     if (placedPads.has(padId)) {
       placedPads.delete(padId);
       heldKeyPads.delete(padId);
@@ -1914,6 +2002,9 @@ window.addEventListener('keydown', (e) => {
     }
   } else {
     heldKeyPads.add(padId);
+    if (playMode === 'latch' && lockedPads.size === 0 && placedPads.size === 0) {
+      keyLatchPending.add(padId);
+    }
   }
   pushPadsToEngine();
 });
@@ -1927,6 +2018,10 @@ window.addEventListener('keyup', (e) => {
   const padId = KEY_TO_PAD[e.code];
   if (padId === undefined) return;
   if (heldKeyPads.delete(padId)) {
+    if (playMode === 'latch' && lockedPads.size === 0 && heldKeyPads.size === 0 && keyLatchPending.size > 0) {
+      for (const pid of keyLatchPending) lockedPads.set(pid, 0.90);
+      keyLatchPending.clear();
+    }
     pushPadsToEngine();
   }
 });
@@ -1968,16 +2063,18 @@ engine.onTelemetry = (tel) => {
     }
   }
 
-  // Paint pads from live pressure + latched DSP bridges + placedPads so latched pads always stay clearly lit
+  // Paint live / top-layer pads in bright gold; keep locked-only background pads greyed out via .locked CSS
   if (tel.pressures) {
     const eff = new Float32Array(12);
     for (let i = 0; i < 12; i++) {
-      eff[i] = Math.max(tel.pressures[i] || 0, placedPads.get(i) || 0);
-    }
-    if (tel.bridges) {
-      for (const [a, b, g] of tel.bridges) {
-        if (a >= 0 && a < 12) eff[a] = Math.max(eff[a], g);
-        if (b >= 0 && b < 12) eff[b] = Math.max(eff[b], g);
+      const isLiveTouch = Array.from(activeTouches.values()).some((t) =>
+        t.padPressures ? t.padPressures.has(i) : t.pad === i
+      ) || heldKeyPads.has(i);
+      const isTopLayer = isLiveTouch || placedPads.has(i) || midiPadPressures[i] > 0.02;
+      if (lockedPads.has(i) && !isTopLayer) {
+        eff[i] = 0; // Render purely via greyed-out .locked CSS class
+      } else {
+        eff[i] = Math.max(tel.pressures[i] || 0, placedPads.get(i) || 0);
       }
     }
     for (let i = 0; i < 12; i++) {
@@ -1989,6 +2086,8 @@ engine.onTelemetry = (tel) => {
       lastRenderedP[i] = isOff ? 0 : p;
       const el = getPadElement(i);
       if (!el) continue;
+      const isLockedOnly = lockedPads.has(i) && isOff;
+      el.classList.toggle('locked', isLockedOnly);
       el.classList.toggle('active', !isOff);
       const shape = el.querySelector('.pad-shape');
       if (shape) {
@@ -2071,8 +2170,10 @@ async function applyBend(rec, clickedBtn = null) {
   if (typeof rec.oscMode === 'number') {
     setOscModeUI(rec.oscMode);
   }
-  setPlayModeUI(rec.playMode || 'live');
+  lockedPads.clear();
+  clearLatchCapture();
   placedPads.clear();
+  setPlayModeUI(rec.playMode || 'live');
   if (rec.points && rec.points.length > 0) {
     for (const [id, s] of rec.points) {
       placedPads.set(id, typeof s === 'number' ? s : 0.88);
