@@ -761,7 +761,7 @@ async function previewGuideStep(item) {
     setKnobValue(2, 0.56, false);
     setKnobValue(4, 0.38, false);
     setKnobValue(5, 0.68, false);
-    const vccFrames = [0.16, 0.50, 0.92, 0.22];
+    const vccFrames = [0.10, 0.50, 0.96, 0.14];
     let idx = 0;
     const tick = () => {
       setKnobValue(7, vccFrames[idx % vccFrames.length], false);
@@ -897,7 +897,7 @@ const INSPECT_MAP = {
   'knob-4': { code: 'DLY', title: 'Delay Time', desc: 'Tight string comb on the left, long echoes up to 20s on the right.' },
   'knob-5': { code: 'FBK', title: 'Feedback', desc: 'Off at noon, dual-mono on the left, ping-pong on the right.' },
   'knob-6': { code: 'OSC', title: 'Oscillator', desc: 'Sweeps from slow clicks to audio rate. Silent until you bend it in.' },
-  'knob-7': { code: 'VCC', title: 'Voltage', desc: 'Clean 9V in the middle. Pull down to starve the battery, push up to overvolt.' },
+  'knob-7': { code: 'VCC', title: 'Voltage Rail', desc: 'Clean 9V in the middle. Down starves the battery into sag & sputter; up overvolts hot with drift and random shorts.' },
   'sw-a':   { code: 'SW A', title: 'Waveform', desc: 'Random, sawtooth, or sine for the oscillator.' },
   'sw-b':   { code: 'SW B', title: 'Play Mode', desc: 'Latch bends hands-free, play live, or freeze the delay buffer.' },
   'seed':   { code: 'DAISY', title: 'Status LEDs', desc: 'Top red LED shows rail voltage and clock beat. Bottom red LED is power.' },
@@ -914,7 +914,7 @@ const PAD_INSPECT = {
   4:  { code: 'FLT', title: 'Filter Cutoff', desc: 'Modulate with OSC for vocal sweeps or resonant pings.' },
   5:  { code: 'GND', title: 'Ground (0V)', desc: 'Pulls other nodes down toward zero.' },
   6:  { code: 'DLY', title: 'Delay Read Head', desc: 'Scrub, stutter, or split into a stereo cloud.' },
-  7:  { code: 'VCC', title: 'Power Rail', desc: 'High voltage source for overdrive, shimmer, and clouds.' },
+  7:  { code: 'VCC', title: 'Power Rail', desc: 'Tap high voltage into AMP for wavefolding, CLK for shimmer, DLY for clouds, or GND to short the rail.' },
   8:  { code: 'AMP', title: 'Preamp Stage', desc: 'Input gain and wavefolding overdrive.' },
   9:  { code: 'FBK', title: 'Feedback Return', desc: 'Loops repeats back through the delay.' },
   10: { code: 'IN',  title: 'Live Input Tip', desc: 'Tap or rub it like touching the tip of a live cable, or bridge it to OUT.' },

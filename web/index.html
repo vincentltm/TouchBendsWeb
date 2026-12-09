@@ -463,7 +463,7 @@
           </li>
           <li data-hl=".fader-right, .seed-recess" data-step="voltage">
             <span class="m-step-title">4. Starve or push the voltage</span>
-            <p><b>VCC</b> is clean 9V at the middle. Pull it down to starve the battery until the circuit sags, or push it up to overvolt it and spark random bends. The top red LED on the Daisy tracks the rail.</p>
+            <p><b>VCC</b> is clean 9V in the middle. Pull it down to starve the battery — the preamp saturates faster, repeats sag into grit, and touching more pads drags the rail down further. Push it above center to overvolt the circuit hot: held bends drift on their own and brief random shorts start sparking across the board. The top red LED on the Daisy shows how hard the rail is running.</p>
           </li>
           <li data-hl="#panel-toggle-b, .copper-pad[data-pad='1']" data-step="reverse">
             <span class="m-step-title">5. Latch, freeze &amp; reset</span>
@@ -510,6 +510,6 @@
     <div id="hover-tooltip" class="hover-tooltip" hidden aria-hidden="true"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=29"></script>
+  <script type="module" src="./js/app.js?v=30"></script>
 </body>
 </html>
