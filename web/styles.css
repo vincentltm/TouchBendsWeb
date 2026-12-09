@@ -214,8 +214,8 @@ html, body {
 .cutout-bay {
   position: absolute;
   top: 2.2%;
-  right: 2.4%;
-  width: 56%;
+  right: 2.0%;
+  width: 59%;
   height: 12.5%;
   z-index: 10;
   display: flex;
@@ -228,7 +228,7 @@ html, body {
   flex-wrap: nowrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
+  gap: 2px;
 }
 
 .sr-only {
@@ -245,13 +245,13 @@ html, body {
   background: transparent;
   color: rgb(209, 173, 106);
   border: 1.5px solid transparent;
-  padding: 5px;
+  padding: 4px;
   cursor: pointer;
   border-radius: 6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 4px;
   transition: color 0.08s, background 0.08s, border-color 0.08s, transform 0.06s;
 }
 
@@ -279,13 +279,13 @@ html, body {
 .sound-icon-btn.muted { opacity: 0.52; }
 
 .hd-ico {
-  width: clamp(20px, 4.8vw, 25px);
-  height: clamp(20px, 4.8vw, 25px);
+  width: clamp(18px, 4.2vw, 22px);
+  height: clamp(18px, 4.2vw, 22px);
   display: block;
 }
 
 .power-icon-btn {
-  padding: 5px;
+  padding: 4px;
 }
 
 /* On-board Daisy Seed SMD LEDs (top = live User/Activity LED, lower = 3V3 Power LED) */
