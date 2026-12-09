@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.json">
   <title>TOUCH BENDS</title>
-  <link rel="stylesheet" href="./styles.css?v=49">
+  <link rel="stylesheet" href="./styles.css?v=50">
 </head>
 <body>
   <div class="desk">
@@ -514,34 +514,76 @@
         <details class="m-acc" open>
           <summary class="m-acc-sum">GETTING STARTED</summary>
           <div class="m-acc-body">
-            <p class="m-hint">Hover any step to hear it live on the board.</p>
+            <p class="m-hint">Click play on any step to hear it live on the board.</p>
             <ol class="m-guide">
               <li data-hl=".copper-pad[data-pad='3'], .copper-pad[data-pad='8']" data-step="osc">
-                <span class="m-step-title">1. Hear the oscillator</span>
+                <div class="m-step-head">
+                  <span class="m-step-title">1. Hear the oscillator</span>
+                  <button class="m-step-play" type="button" aria-label="Play step 1 preview" title="Play / stop preview">
+                    <svg class="ico-play" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.2L13 8l-8.5 4.8V3.2z"/></svg>
+                    <svg class="ico-stop" viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="4" width="8" height="8" rx="1.2"/></svg>
+                  </button>
+                </div>
                 <p>The oscillator is silent until you patch it in. Touch <b>OSC</b> and <b>AMP</b> together, move the <b>OSC</b> fader, and flip the left switch between random, saw, and sine.</p>
               </li>
               <li data-hl="#jack-in, .copper-pad[data-pad='10']" data-step="audio">
-                <span class="m-step-title">2. Feed it audio</span>
+                <div class="m-step-head">
+                  <span class="m-step-title">2. Feed it audio</span>
+                  <button class="m-step-play" type="button" aria-label="Play step 2 preview" title="Play / stop preview">
+                    <svg class="ico-play" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.2L13 8l-8.5 4.8V3.2z"/></svg>
+                    <svg class="ico-stop" viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="4" width="8" height="8" rx="1.2"/></svg>
+                  </button>
+                </div>
                 <p>Plug audio into <b>IN</b>, or tap and rub the top <b>IN</b> pad like touching the tip of a live cable. In the browser, click the mic icon to play loops or use your mic. Turn up <b>MIX</b>, <b>DLY</b>, and <b>FBK</b>.</p>
               </li>
               <li data-hl=".copper-pad[data-pad='4'], .copper-pad[data-pad='5'], .copper-pad[data-pad='7'], .copper-pad[data-pad='3']" data-step="filter">
-                <span class="m-step-title">3. Shape the filter</span>
+                <div class="m-step-head">
+                  <span class="m-step-title">3. Shape the filter</span>
+                  <button class="m-step-play" type="button" aria-label="Play step 3 preview" title="Play / stop preview">
+                    <svg class="ico-play" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.2L13 8l-8.5 4.8V3.2z"/></svg>
+                    <svg class="ico-stop" viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="4" width="8" height="8" rx="1.2"/></svg>
+                  </button>
+                </div>
                 <p>Touch <b>FLT</b> and <b>GND</b> to pull the filter dark, <b>FLT</b> and <b>VCC</b> to open it bright, or <b>FLT</b> and <b>OSC</b> to modulate it with the oscillator.</p>
               </li>
               <li data-hl=".copper-pad[data-pad='3'], .copper-pad[data-pad='2'], .fader-left, #panel-toggle-a" data-step="chorus">
-                <span class="m-step-title">4. Analog chorus</span>
+                <div class="m-step-head">
+                  <span class="m-step-title">4. Analog chorus</span>
+                  <button class="m-step-play" type="button" aria-label="Play step 4 preview" title="Play / stop preview">
+                    <svg class="ico-play" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.2L13 8l-8.5 4.8V3.2z"/></svg>
+                    <svg class="ico-stop" viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="4" width="8" height="8" rx="1.2"/></svg>
+                  </button>
+                </div>
                 <p>Bends can be subtle too. Set <b>DLY</b> short, pull <b>OSC</b> slow on <b>Sine</b>, and lightly bridge <b>OSC</b> and <b>CLK</b> for warm pitch vibrato and stereo chorus.</p>
               </li>
               <li data-hl=".copper-pad[data-pad='2'], .copper-pad[data-pad='6'], .copper-pad[data-pad='5']" data-step="delay">
-                <span class="m-step-title">5. Bend the delay</span>
+                <div class="m-step-head">
+                  <span class="m-step-title">5. Bend the delay</span>
+                  <button class="m-step-play" type="button" aria-label="Play step 5 preview" title="Play / stop preview">
+                    <svg class="ico-play" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.2L13 8l-8.5 4.8V3.2z"/></svg>
+                    <svg class="ico-stop" viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="4" width="8" height="8" rx="1.2"/></svg>
+                  </button>
+                </div>
                 <p>Touch <b>CLK</b> and <b>GND</b> to slow the delay into lo-fi grit. Try <b>CLK</b> and <b>DLY</b> for stutters, <b>CLK</b> and <b>VCC</b> for octave shimmer, or <b>DLY</b> and <b>VCC</b> for a stereo cloud.</p>
               </li>
               <li data-hl=".fader-right, .seed-recess" data-step="voltage">
-                <span class="m-step-title">6. Starve or push the voltage</span>
+                <div class="m-step-head">
+                  <span class="m-step-title">6. Starve or push the voltage</span>
+                  <button class="m-step-play" type="button" aria-label="Play step 6 preview" title="Play / stop preview">
+                    <svg class="ico-play" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.2L13 8l-8.5 4.8V3.2z"/></svg>
+                    <svg class="ico-stop" viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="4" width="8" height="8" rx="1.2"/></svg>
+                  </button>
+                </div>
                 <p><b>VCC</b> is normal 9V in the middle. Pull it down to starve the battery: the preamp drives earlier, repeats get crunchy, and touching more pads drags the voltage down further. Push it up to overvolt the circuit so held bends drift and random shorts pop in. The top red LED on the Daisy shows the rail.</p>
               </li>
               <li data-hl="#panel-toggle-b, .copper-pad[data-pad='1']" data-step="reverse">
-                <span class="m-step-title">7. Latch, freeze &amp; reset</span>
+                <div class="m-step-head">
+                  <span class="m-step-title">7. Latch, freeze &amp; reset</span>
+                  <button class="m-step-play" type="button" aria-label="Play step 7 preview" title="Play / stop preview">
+                    <svg class="ico-play" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 3.2L13 8l-8.5 4.8V3.2z"/></svg>
+                    <svg class="ico-stop" viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="4" width="8" height="8" rx="1.2"/></svg>
+                  </button>
+                </div>
                 <p>Use the right switch to <b>Latch</b> bends hands-free or <b>Freeze</b> the delay buffer. Touch <b>RST</b> and <b>GND</b> to clear the delay, or <b>CLK</b> and <b>RST</b> to play backward.</p>
               </li>
               <li>
@@ -583,6 +625,6 @@
     <div id="hover-tooltip" class="hover-tooltip" hidden aria-hidden="true"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=49"></script>
+  <script type="module" src="./js/app.js?v=50"></script>
 </body>
 </html>

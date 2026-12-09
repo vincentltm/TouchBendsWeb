@@ -902,32 +902,28 @@ document.querySelectorAll('.m-signal-box [data-hl]').forEach((node) => {
 });
 
 document.querySelectorAll('.m-guide li[data-hl]').forEach((item) => {
-  item.addEventListener('pointerenter', () => previewGuideStep(item));
+  item.addEventListener('pointerenter', () => {
+    // Only spotlight relevant pads/knobs visually on hover when no audio preview is running
+    if (!activeGuideStep && item.dataset.hl) {
+      highlightBoardSelector(item.dataset.hl, true);
+    }
+  });
   item.addEventListener('pointerleave', () => {
-    restoreGuideHover();
-    clearManualHighlight();
+    if (!activeGuideStep) {
+      clearManualHighlight();
+    }
   });
 });
 
 document.querySelectorAll('.m-guide li[data-step]').forEach((item) => {
   item.addEventListener('click', async () => {
     const step = item.dataset.step;
-    await ensureAudio();
-    if (step === 'audio') {
-      // Clicking Step 2 keeps DRUMS playing even after leaving the card
-      if (preHoverState) preHoverState.startedTempSource = false;
-      if (prevSources.length === 0) {
-        const res = await engine.toggleSource('drums');
-        setSourceSelectUI(res);
-      }
-      setKnobValue(2, 0.55, false);
-      setKnobValue(4, 0.35, false);
-      setKnobValue(5, 0.72, false);
-      showToast('IN: DRUMS + DELAY');
+    if (activeGuideStep === step) {
+      await restoreGuideHover();
       return;
     }
-    // Clicking any other step unlocks audio if needed and starts its hover preview
-    previewGuideStep(item);
+    await ensureAudio();
+    await previewGuideStep(item);
   });
 });
 

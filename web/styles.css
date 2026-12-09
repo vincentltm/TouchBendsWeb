@@ -1277,6 +1277,14 @@ html, body {
   background: rgba(209, 173, 106, 0.14);
 }
 
+.m-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
 .m-step-title {
   display: block;
   font-family: var(--font-sans);
@@ -1284,6 +1292,52 @@ html, body {
   font-weight: 600;
   color: var(--gold);
   margin-bottom: 4px;
+}
+
+.m-step-head .m-step-title {
+  margin-bottom: 0;
+}
+
+.m-step-play {
+  appearance: none;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(209, 173, 106, 0.36);
+  background: rgba(209, 173, 106, 0.06);
+  color: var(--gold);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s, border-color 0.12s, color 0.12s, transform 0.08s;
+}
+
+.m-step-play svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+.m-step-play .ico-stop { display: none; }
+.m-guide li.active .m-step-play .ico-play { display: none; }
+.m-guide li.active .m-step-play .ico-stop { display: block; }
+
+.m-step-play:hover {
+  border-color: var(--gold);
+  background: rgba(209, 173, 106, 0.18);
+}
+
+.m-step-play:active {
+  transform: scale(0.92);
+}
+
+.m-guide li.active .m-step-play {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #141310;
 }
 
 .m-guide p,
