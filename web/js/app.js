@@ -1287,13 +1287,17 @@ function updatePanelToggleVisual(el, pos, angleDeg = 0, worldLeanX = 0) {
   });
 
   const isCenter = (pos === 'center');
+  // Base center of the bushing top collar (shifted slightly toward camera in world space)
+  const baseShift = toLocal(worldLeanX * 0.55, 2.3);
+  const baseX = 32 + baseShift.x;
+  const baseY = 19 + baseShift.y;
   // World-space lean for a tall vertical bat on the lower pad panel
-  const centerLean = toLocal(worldLeanX, 5.8);
-  const sideLean = toLocal(worldLeanX * 0.5, 2.2);
-  const shVec = toLocal(0.8, 3.4);
+  const centerLean = toLocal(worldLeanX, 5.2);
+  const sideLean = toLocal(worldLeanX * 0.4, 1.8);
+  const shVec = toLocal(0.8, 3.2);
 
-  const tipX = isCenter ? (32 + centerLean.x) : ((pos === 'left' ? 12 : 52) + sideLean.x);
-  const tipY = isCenter ? (19 + centerLean.y) : (19 + sideLean.y);
+  const tipX = isCenter ? (baseX + centerLean.x) : ((pos === 'left' ? baseX - 19 : baseX + 19) + sideLean.x);
+  const tipY = isCenter ? (baseY + centerLean.y) : (baseY + sideLean.y);
   const tipR = isCenter ? 6.0 : 5.2;
   const shX = tipX + shVec.x;
   const shY = tipY + shVec.y;
@@ -1305,9 +1309,9 @@ function updatePanelToggleVisual(el, pos, angleDeg = 0, worldLeanX = 0) {
   const tip = el.querySelector('.bat-tip');
   const spec = el.querySelector('.bat-spec');
 
-  if (shaftDark) { shaftDark.setAttribute('x2', tipX.toFixed(1)); shaftDark.setAttribute('y2', tipY.toFixed(1)); }
-  if (shaft) { shaft.setAttribute('x2', tipX.toFixed(1)); shaft.setAttribute('y2', tipY.toFixed(1)); }
-  if (shadow) { shadow.setAttribute('x2', shX.toFixed(1)); shadow.setAttribute('y2', shY.toFixed(1)); }
+  if (shaftDark) { shaftDark.setAttribute('x1', baseX.toFixed(1)); shaftDark.setAttribute('y1', baseY.toFixed(1)); shaftDark.setAttribute('x2', tipX.toFixed(1)); shaftDark.setAttribute('y2', tipY.toFixed(1)); }
+  if (shaft) { shaft.setAttribute('x1', baseX.toFixed(1)); shaft.setAttribute('y1', baseY.toFixed(1)); shaft.setAttribute('x2', tipX.toFixed(1)); shaft.setAttribute('y2', tipY.toFixed(1)); }
+  if (shadow) { shadow.setAttribute('x1', (baseX + shVec.x * 0.25).toFixed(1)); shadow.setAttribute('y1', (baseY + shVec.y * 0.25).toFixed(1)); shadow.setAttribute('x2', shX.toFixed(1)); shadow.setAttribute('y2', shY.toFixed(1)); }
   if (tip) { tip.setAttribute('cx', tipX.toFixed(1)); tip.setAttribute('cy', tipY.toFixed(1)); tip.setAttribute('r', String(tipR)); }
   if (spec) { spec.setAttribute('cx', (tipX + specOff.x).toFixed(1)); spec.setAttribute('cy', (tipY + specOff.y).toFixed(1)); spec.setAttribute('r', isCenter ? '2.0' : '1.6'); }
 }
