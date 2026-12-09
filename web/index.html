@@ -103,14 +103,14 @@
                 <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#f5d98a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
               </marker>
             </defs>
-            <!-- IN -> AMP -->
-            <path class="sig-arrow" data-stages="in amp all" d="M 132 162 C 165 250, 148 485, 178 638" marker-end="url(#sig-ah)"/>
+            <!-- IN -> AMP (traces silkscreen curve around OUT jack & FLT down to AMP) -->
+            <path class="sig-arrow" data-stages="in amp all" d="M 148 162 C 215 198, 224 260, 186 300 C 146 346, 140 520, 178 640" marker-end="url(#sig-ah)"/>
             <!-- AMP -> FLT -->
             <path class="sig-arrow" data-stages="amp flt all" d="M 186 606 C 170 562, 172 528, 194 498" marker-end="url(#sig-ah)"/>
             <!-- FLT -> MIX -->
             <path class="sig-arrow" data-stages="flt mix all" d="M 294 462 L 354 462" marker-end="url(#sig-ah)"/>
             <!-- FLT/AMP -> CLK (delay send) -->
-            <path class="sig-arrow" data-stages="amp flt dly all" d="M 278 666 C 378 666, 488 614, 558 518" marker-end="url(#sig-ah)"/>
+            <path class="sig-arrow" data-stages="amp flt dly all" d="M 290 672 C 392 672, 494 618, 560 520" marker-end="url(#sig-ah)"/>
             <!-- CLK -> DLY -->
             <path class="sig-arrow" data-stages="dly all" d="M 662 462 L 722 462" marker-end="url(#sig-ah)"/>
             <!-- DLY -> FBK -->
@@ -120,7 +120,7 @@
             <!-- CLK/DELAY -> MIX -->
             <path class="sig-arrow" data-stages="dly mix all" d="M 542 462 L 480 462" marker-end="url(#sig-ah)"/>
             <!-- MIX -> OUT -->
-            <path class="sig-arrow" data-stages="mix out all" d="M 468 400 C 520 342, 472 288, 354 288 C 266 288, 198 292, 148 293" marker-end="url(#sig-ah)"/>
+            <path class="sig-arrow" data-stages="mix out all" d="M 468 400 C 520 342, 470 282, 354 282 C 266 282, 198 286, 150 288" marker-end="url(#sig-ah)"/>
           </svg>
 
           <!-- Top-right cutout bay: hand-drawn gold icons (? on left ... Power + LED on far right) -->
