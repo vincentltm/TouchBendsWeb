@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.json">
   <title>TOUCH BENDS</title>
-  <link rel="stylesheet" href="./styles.css?v=35">
+  <link rel="stylesheet" href="./styles.css?v=36">
 </head>
 <body>
   <div class="desk">
@@ -91,6 +91,8 @@
             <!-- On-board Daisy Seed SMD LEDs: top = User/Activity LED (#vcc-led), lower = Power LED -->
             <span id="vcc-led" class="vcc-led seed-led-user" data-tip="Seed User / VCC activity LED"></span>
             <span class="seed-led-pwr" aria-hidden="true"></span>
+            <!-- Interactive physical RESET tactile switch on the Daisy Seed 3 -->
+            <button id="btn-seed-reset" class="seed-rst-btn" type="button" data-tip="Daisy Seed RESET — reboot &amp; flush delay" aria-label="Daisy Seed Reset"></button>
           </div>
           <img class="faceplate-svg" src="./assets/faceplate.svg?v=3" alt="TouchBends Faceplate" draggable="false">
 
@@ -304,7 +306,7 @@
           <!-- Optional "At a Glance" hardware callout tags aligned to exact faceplate CAD coordinates -->
           <div id="glance-overlay" class="glance-overlay" hidden aria-hidden="true">
             <span class="g-tag g-tag-l" style="left:11%;top:6%;"><b>IN</b> audio</span>
-            <span class="g-tag g-tag-l" style="left:11%;top:42.5%;"><b>OUT</b> volume</span>
+            <span class="g-tag g-tag-l" style="left:11%;top:27%;"><b>OUT</b> volume</span>
             <span class="g-tag" style="left:75%;top:19%;"><b>LED</b> voltage</span>
             <span class="g-tag" style="left:23.5%;top:45.5%;"><b>FLT</b> filter</span>
             <span class="g-tag" style="left:41.9%;top:45.5%;"><b>MIX</b> dry / wet</span>
@@ -314,8 +316,8 @@
             <span class="g-tag" style="left:78.6%;top:87%;"><b>FBK</b> feedback</span>
             <span class="g-tag g-tag-l" style="left:11.4%;top:69%;"><b>OSC</b> pitch</span>
             <span class="g-tag g-tag-r" style="left:88.8%;top:69%;"><b>VCC</b> voltage</span>
-            <span class="g-tag" style="left:36.5%;top:98.5%;"><b>SW A</b> wave</span>
-            <span class="g-tag" style="left:64.5%;top:98.5%;"><b>SW B</b> mode</span>
+            <span class="g-tag" style="left:38.1%;top:105.5%;"><b>SW A</b> wave</span>
+            <span class="g-tag" style="left:55.6%;top:131%;"><b>SW B</b> mode</span>
           </div>
         </div>
 
@@ -477,6 +479,6 @@
     <div id="hover-tooltip" class="hover-tooltip" hidden aria-hidden="true"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=20"></script>
+  <script type="module" src="./js/app.js?v=21"></script>
 </body>
 </html>

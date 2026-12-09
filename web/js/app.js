@@ -124,6 +124,27 @@ function syncAllToEngine() {
   pushPadsToEngine();
 }
 
+// Physical Daisy Seed RESET tactile button: reboots DSP, clears latched pads, flushes delay memory
+const seedResetBtn = document.getElementById('btn-seed-reset');
+if (seedResetBtn) {
+  seedResetBtn.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    await ensureAudio();
+    placedPads.clear();
+    heldKeyPads.clear();
+    activeTouches.clear();
+    patchDrawer.querySelectorAll('.patch-item.active').forEach((el) => el.classList.remove('active'));
+    engine.resetDelay();
+    pushPadsToEngine();
+    renderTraces();
+    if (vccLed) {
+      vccLed.style.background = '#2a0907';
+      vccLed.style.boxShadow = 'none';
+    }
+    showToast('SEED RESET');
+  });
+}
+
 // Reset button: stops input, clears pads, flushes delay buffer, resets knobs/switches, keeps audio live
 powerBtn.addEventListener('click', async () => {
   await ensureAudio();
@@ -670,6 +691,7 @@ const INSPECT_MAP = {
   'sw-a':   { code: 'SW A', title: 'Waveform', desc: 'Random, sawtooth, or sine for the oscillator.' },
   'sw-b':   { code: 'SW B', title: 'Play Mode', desc: 'Latch bends hands-free, play live, or freeze the delay buffer.' },
   'seed':   { code: 'DAISY', title: 'Status LEDs', desc: 'Top red LED shows rail voltage and clock beat. Bottom red LED is power.' },
+  'seed-rst':{ code: 'RESET', title: 'Daisy Seed', desc: 'Click to reboot the DSP, clear latched pads, and flush delay memory.' },
   'jack-in':{ code: 'IN', title: 'Audio Input', desc: 'Click to pick loops, mic, or a file. Scroll for input gain.' },
   'jack-out':{ code: 'OUT', title: 'Output', desc: 'Click to mute or set volume. Scroll for level.' },
 };
@@ -738,6 +760,8 @@ boardEl.addEventListener('pointermove', (e) => {
   if (swA) { showInspectCardFor(swA, INSPECT_MAP['sw-a']); return; }
   const swB = t.closest('#switch-b, #panel-toggle-b');
   if (swB) { showInspectCardFor(swB, INSPECT_MAP['sw-b']); return; }
+  const seedRst = t.closest('#btn-seed-reset');
+  if (seedRst) { showInspectCardFor(seedRst, INSPECT_MAP['seed-rst']); return; }
   const jackIn = t.closest('#jack-in');
   if (jackIn) { showInspectCardFor(jackIn, INSPECT_MAP['jack-in']); return; }
   const jackOut = t.closest('#jack-out');

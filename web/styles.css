@@ -308,6 +308,35 @@ html, body {
   box-shadow: 0 0 6px rgba(255, 42, 28, 0.85), 0 0 11px rgba(255, 36, 24, 0.40);
 }
 
+/* Clickable tactile RESET button overlaid on the lower Seed 3 micro switch */
+.seed-rst-btn {
+  position: absolute;
+  left: 72.0%;
+  top: 65.0%;
+  width: 7.2%;
+  height: 19%;
+  transform: translate(-50%, -50%);
+  appearance: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 4;
+  transition: border-color 0.1s, background 0.1s, transform 0.06s;
+}
+
+.seed-rst-btn:hover {
+  border-color: rgba(209, 173, 106, 0.72);
+  background: rgba(209, 173, 106, 0.14);
+}
+
+.seed-rst-btn:active {
+  transform: translate(-50%, -50%) scale(0.86);
+  background: rgba(255, 70, 50, 0.25);
+}
+
 .vcc-val {
   font-family: var(--font-mono);
   font-size: 9px;
