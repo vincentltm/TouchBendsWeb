@@ -626,8 +626,7 @@ function highlightBoardSelector(selector, dimOthers = false) {
 }
 
 let activeGuideStep = null;
-let preHoverPads = null;
-let preHoverVcc = null;
+let preHoverState = null;
 let guideDemoTimer = null;
 const manualGuideEl = document.querySelector('.m-guide');
 
@@ -638,76 +637,167 @@ function stopGuideDemoTimer() {
   }
 }
 
-function restoreGuideHover() {
+async function restoreGuideHover() {
   stopGuideDemoTimer();
   if (!activeGuideStep) return;
-  const prev = activeGuideStep;
   activeGuideStep = null;
   if (manualGuideEl) manualGuideEl.classList.remove('has-active');
   document.querySelectorAll('.m-guide li.active').forEach((li) => li.classList.remove('active'));
   clearManualHighlight();
-  if (preHoverPads) {
+  if (preHoverState) {
+    const st = preHoverState;
+    preHoverState = null;
     placedPads.clear();
-    for (const [k, v] of preHoverPads.entries()) placedPads.set(k, v);
-    preHoverPads = null;
-  }
-  if (prev === 'voltage' && preHoverVcc !== null) {
-    setKnobValue(7, preHoverVcc, false);
-    preHoverVcc = null;
+    for (const [k, v] of st.pads.entries()) placedPads.set(k, v);
+    st.knobs.forEach((val, idx) => setKnobValue(idx, val, false));
+    setOscModeUI(st.oscMode);
+    setPlayModeUI(st.playMode);
+    if (st.startedTempSource) {
+      await engine.setSource('off');
+      setSourceSelectUI('off');
+    }
   }
   pushPadsToEngine();
   renderTraces();
 }
 
-function previewGuideStep(item) {
+async function previewGuideStep(item) {
   const step = item.dataset.step;
   if (item.dataset.hl) highlightBoardSelector(item.dataset.hl, true);
   if (!step || step === 'audio') return;
   if (activeGuideStep === step) return;
-  restoreGuideHover();
+  await restoreGuideHover();
   if (!engine.started) return;
-  preHoverPads = new Map(placedPads);
+
+  const hadSources = prevSources.length > 0;
+  preHoverState = {
+    pads: new Map(placedPads),
+    knobs: [...knobs],
+    oscMode,
+    playMode,
+    startedTempSource: false,
+  };
   activeGuideStep = step;
   item.classList.add('active');
   if (manualGuideEl) manualGuideEl.classList.add('has-active');
 
+  const ensureTempStem = async (stem) => {
+    if (!hadSources && activeGuideStep === step) {
+      const res = await engine.setSource(stem);
+      if (activeGuideStep !== step) {
+        await engine.setSource('off');
+        setSourceSelectUI('off');
+        return;
+      }
+      setSourceSelectUI(res);
+      if (preHoverState) preHoverState.startedTempSource = true;
+    }
+  };
+
   if (step === 'osc') {
+    // Hold OSC + AMP while sweeping OSC fader and stepping SW A through all 3 waveforms
+    placedPads.clear();
     placedPads.set(3, 0.85);
     placedPads.set(8, 0.85);
-  } else if (step === 'delay') {
-    // Animate pulsing CLK+DLY and DLY+GND on and off so fresh audio keeps feeding the delay
-    const frames = [
-      [2, 6], // CLK + DLY stutter
-      null,   // release to let fresh delay audio in
-      [5, 6], // DLY + GND bitcrush/skips
-      null,   // release
-      [2, 7], // CLK + VCC shimmer
-      null,   // release
+    highlightBoardSelector('.copper-pad[data-pad="3"], .copper-pad[data-pad="8"], .fader-left, #switch-a, #panel-toggle-a', true);
+    const oscFrames = [
+      { fader: 0.35, wave: 2 }, // Stepped Random
+      { fader: 0.62, wave: 1 }, // Sawtooth
+      { fader: 0.48, wave: 0 }, // Sine
+      { fader: 0.72, wave: 1 }, // Higher Saw
     ];
     let idx = 0;
-    const applyFrame = () => {
+    const tick = () => {
+      const f = oscFrames[idx % oscFrames.length];
+      setKnobValue(6, f.fader, false);
+      setOscModeUI(f.wave);
+      pushPadsToEngine();
+      renderTraces();
+      idx++;
+    };
+    tick();
+    guideDemoTimer = setInterval(tick, 950);
+    return;
+  }
+
+  if (step === 'delay') {
+    await ensureTempStem('drums');
+    if (activeGuideStep !== step) return;
+    setKnobValue(2, 0.62, false);
+    setKnobValue(4, 0.34, false);
+    setKnobValue(5, 0.74, false);
+    const frames = [
+      [2, 6], // CLK + DLY stutter
+      null,   // release so fresh drums refill the delay
+      [5, 6], // DLY + GND bitcrush/skips
+      null,
+      [2, 7], // CLK + VCC shimmer
+      null,
+    ];
+    let idx = 0;
+    const tick = () => {
       placedPads.clear();
       const pair = frames[idx % frames.length];
       if (pair) {
         placedPads.set(pair[0], 0.82);
         placedPads.set(pair[1], 0.82);
+        highlightBoardSelector(`.copper-pad[data-pad="${pair[0]}"], .copper-pad[data-pad="${pair[1]}"], .knob-slot[data-knob="4"], .knob-slot[data-knob="5"]`, true);
+      } else {
+        highlightBoardSelector('.knob-slot[data-knob="2"], .knob-slot[data-knob="4"], .knob-slot[data-knob="5"]', true);
       }
       pushPadsToEngine();
       renderTraces();
       idx++;
     };
-    applyFrame();
-    guideDemoTimer = setInterval(applyFrame, 750);
+    tick();
+    guideDemoTimer = setInterval(tick, 750);
     return;
-  } else if (step === 'voltage') {
-    preHoverVcc = knobs[7];
-    setKnobValue(7, 0.88, false);
-  } else if (step === 'reverse') {
-    placedPads.set(1, 0.85);
-    placedPads.set(2, 0.85);
   }
-  pushPadsToEngine();
-  renderTraces();
+
+  if (step === 'voltage') {
+    await ensureTempStem('synth');
+    if (activeGuideStep !== step) return;
+    highlightBoardSelector('.fader-right, .seed-recess', true);
+    setKnobValue(2, 0.56, false);
+    setKnobValue(4, 0.38, false);
+    setKnobValue(5, 0.68, false);
+    const vccFrames = [0.16, 0.50, 0.92, 0.22];
+    let idx = 0;
+    const tick = () => {
+      setKnobValue(7, vccFrames[idx % vccFrames.length], false);
+      idx++;
+    };
+    tick();
+    guideDemoTimer = setInterval(tick, 1150);
+    return;
+  }
+
+  if (step === 'reverse') {
+    await ensureTempStem('kalimba');
+    if (activeGuideStep !== step) return;
+    setKnobValue(2, 0.66, false);
+    setKnobValue(4, 0.40, false);
+    setKnobValue(5, 0.74, false);
+    const frames = [
+      { pads: [1, 2], mode: 'live',   hl: '.copper-pad[data-pad="1"], .copper-pad[data-pad="2"]' },
+      { pads: [],     mode: 'freeze', hl: '#switch-b, #panel-toggle-b' },
+      { pads: [],     mode: 'live',   hl: '#switch-b, #panel-toggle-b, .copper-pad[data-pad="1"]' },
+    ];
+    let idx = 0;
+    const tick = () => {
+      const f = frames[idx % frames.length];
+      placedPads.clear();
+      for (const p of f.pads) placedPads.set(p, 0.85);
+      setPlayModeUI(f.mode);
+      highlightBoardSelector(f.hl, true);
+      pushPadsToEngine();
+      renderTraces();
+      idx++;
+    };
+    tick();
+    guideDemoTimer = setInterval(tick, 1100);
+    return;
+  }
 }
 
 document.querySelectorAll('.m-signal-box [data-hl]').forEach((node) => {
