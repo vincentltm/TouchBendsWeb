@@ -609,24 +609,31 @@ let activeManualHl = [];
 function clearManualHighlight() {
   for (const el of activeManualHl) el.classList.remove('manual-hl');
   activeManualHl = [];
+  boardEl.classList.remove('step-focus');
 }
 
-function highlightBoardSelector(selector) {
+function highlightBoardSelector(selector, dimOthers = false) {
   clearManualHighlight();
   if (!selector) return;
   document.querySelectorAll(selector).forEach((el) => {
     el.classList.add('manual-hl');
     activeManualHl.push(el);
   });
+  if (dimOthers && activeManualHl.length > 0) {
+    boardEl.classList.add('step-focus');
+  }
 }
 
 let activeGuideStep = null;
+const manualGuideEl = document.querySelector('.m-guide');
 
 function clearGuideStep() {
   if (!activeGuideStep) return;
   const prev = activeGuideStep;
   activeGuideStep = null;
+  if (manualGuideEl) manualGuideEl.classList.remove('has-active');
   document.querySelectorAll('.m-guide li.active').forEach((li) => li.classList.remove('active'));
+  clearManualHighlight();
   placedPads.clear();
   if (prev === 'voltage') {
     setKnobValue(7, 0.50, false);
@@ -636,8 +643,12 @@ function clearGuideStep() {
 }
 
 document.querySelectorAll('.m-guide li[data-hl]').forEach((item) => {
-  item.addEventListener('pointerenter', () => highlightBoardSelector(item.dataset.hl));
-  item.addEventListener('pointerleave', () => clearManualHighlight());
+  item.addEventListener('pointerenter', () => highlightBoardSelector(item.dataset.hl, true));
+  item.addEventListener('pointerleave', () => {
+    const activeLi = document.querySelector('.m-guide li.active[data-hl]');
+    if (activeLi) highlightBoardSelector(activeLi.dataset.hl, true);
+    else clearManualHighlight();
+  });
 });
 
 document.querySelectorAll('.m-guide li[data-step]').forEach((item) => {
@@ -652,6 +663,8 @@ document.querySelectorAll('.m-guide li[data-step]').forEach((item) => {
     await ensureAudio();
     activeGuideStep = step;
     item.classList.add('active');
+    if (manualGuideEl) manualGuideEl.classList.add('has-active');
+    if (item.dataset.hl) highlightBoardSelector(item.dataset.hl, true);
 
     if (step === 'osc') {
       placedPads.set(3, 0.85);
@@ -852,7 +865,10 @@ boardEl.addEventListener('pointermove', (e) => {
 });
 
 boardEl.addEventListener('pointerleave', hideInspectCard);
-boardEl.addEventListener('pointerdown', hideInspectCard);
+boardEl.addEventListener('pointerdown', () => {
+  hideInspectCard();
+  boardEl.classList.remove('step-focus');
+});
 
 // Delayed floating hover tooltips (350ms hover intent; instantly dismissed on pointerdown/drag)
 function hideTooltip() {
