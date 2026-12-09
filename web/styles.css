@@ -290,16 +290,16 @@ html, body {
 
 .vcc-led.seed-led-user {
   top: 28%;
-  background: #3a2310;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #2a0907;
+  border: 1px solid rgba(255, 140, 130, 0.28);
   transition: background 0.04s, box-shadow 0.04s;
 }
 
 .seed-led-pwr {
   top: 72%;
-  background: #ff5b3c;
-  border: 1px solid rgba(255, 160, 140, 0.45);
-  box-shadow: 0 0 6px rgba(255, 85, 55, 0.85), 0 0 12px rgba(255, 70, 40, 0.45);
+  background: #e82c20;
+  border: 1px solid rgba(255, 145, 135, 0.40);
+  box-shadow: 0 0 6px rgba(255, 42, 28, 0.85), 0 0 11px rgba(255, 36, 24, 0.40);
 }
 
 .vcc-val {

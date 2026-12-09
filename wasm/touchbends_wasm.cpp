@@ -68,12 +68,14 @@ struct WebInstrument {
         float vcc = block_state.vcc;
         float cap_v = circuit.GetRail().CapVoltage();
         float starve = block_state.starve;
+        float overvolt = block_state.overvolt;
 
         if (vcc < 0.015f) {
             led_brightness = 0.0f;
             return;
         }
-        float target_b = 0.015f + 0.84f * (vcc * vcc);
+        // 0..48% across starve->9V nominal, then surges 48%->100% in overvoltage
+        float target_b = 0.015f + 0.465f * (vcc * vcc) + 0.52f * overvolt;
         if (vcc < 0.08f) {
             float fade = (vcc - 0.015f) * (1.0f / (0.08f - 0.015f));
             target_b *= (fade * fade);
@@ -82,8 +84,18 @@ struct WebInstrument {
         float load_dip = std::min(0.25f, touch_load * (0.05f + starve * 0.15f));
         target_b *= (1.0f - load_dip);
 
+        // Overvoltage thermal shimmer above 12V
+        if (overvolt > 0.30f) {
+            led_flicker_rng = led_flicker_rng * 1664525u + 1013904223u;
+            uint32_t ov_r = (led_flicker_rng >> 24) & 0xFFu;
+            float ov_excess = (overvolt - 0.30f) * (1.0f / 0.70f);
+            if (ov_r < static_cast<uint32_t>(18.0f + 46.0f * ov_excess)) {
+                target_b *= (0.72f - 0.28f * ov_excess);
+            }
+        }
+
         if (graph.ClkBeat()) {
-            target_b = std::min(1.0f, target_b + 0.18f * vcc);
+            target_b = std::min(1.0f, target_b + 0.16f * vcc);
         }
         if (cap_v < 0.22f && cap_v > 0.02f) {
             led_flicker_rng = led_flicker_rng * 1664525u + 1013904223u;
@@ -94,7 +106,7 @@ struct WebInstrument {
         if (xtalk_act > 0.02f) {
             led_flicker_rng = led_flicker_rng * 1664525u + 1013904223u;
             uint32_t r = (led_flicker_rng >> 24) & 0xFFu;
-            if (block_state.overvolt > 0.35f) {
+            if (overvolt > 0.35f) {
                 target_b = (r < 95u) ? 0.18f : 1.0f;
             } else {
                 target_b = (r < 115u) ? (target_b * 0.15f) : std::min(1.0f, target_b * (1.25f + xtalk_act * 0.9f));

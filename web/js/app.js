@@ -1404,17 +1404,23 @@ window.addEventListener('blur', () => {
 const lastRenderedP = new Float32Array(12);
 
 engine.onTelemetry = (tel) => {
-  // Live VCC Voltage & Clock-Beat LED inside the reset button
+  // Live Daisy Seed red User/Activity SMD LED (starve dim -> 9V warm red -> 18V overdriven hot red)
   if (vccLed) {
     const b = Math.max(0, Math.min(1, tel.led));
     if (b < 0.02) {
-      vccLed.style.background = '#2b180a';
+      vccLed.style.background = '#2a0907';
       vccLed.style.boxShadow = 'none';
     } else {
-      const r = Math.round(110 + 145 * b);
-      const g = Math.round(40 + 95 * b);
-      vccLed.style.background = `rgb(${r}, ${g}, 20)`;
-      vccLed.style.boxShadow = `0 0 ${(3 + 9 * b).toFixed(1)}px rgba(255, 128, 24, ${(0.35 + 0.65 * b).toFixed(2)})`;
+      const ov = Math.max(0, (b - 0.55) / 0.45);
+      const r = Math.round(125 + 130 * Math.min(1, b * 1.45));
+      const g = Math.round(14 + 22 * b + 88 * ov * ov);
+      const bl = Math.round(12 + 12 * b + 58 * ov * ov);
+      vccLed.style.background = `rgb(${r}, ${g}, ${bl})`;
+      const halo1 = (3 + 11 * b).toFixed(1);
+      const halo2 = (6 + 16 * ov).toFixed(1);
+      vccLed.style.boxShadow =
+        `0 0 ${halo1}px rgba(255, 42, 28, ${(0.35 + 0.65 * b).toFixed(2)}), ` +
+        `0 0 ${halo2}px rgba(255, 68, 40, ${(0.15 + 0.55 * ov).toFixed(2)})`;
     }
   }
 
