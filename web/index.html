@@ -406,14 +406,13 @@
       <div class="manual-body">
         <div class="manual-top-row">
           <p class="manual-intro">
-            A lo-fi delay for the <b>Synthux Touch 2</b> made for virtual circuit bending. No soldering iron, no magic smoke.
+            A lo-fi delay for the <b>Synthux Touch 2</b> that you bend with your fingers.
           </p>
         </div>
 
         <div class="m-bar-actions">
-          <button id="btn-glance" class="m-dice-btn m-glance-btn" type="button">At a glance</button>
-          <button id="btn-random-bend" class="m-dice-btn" type="button">Random bend ↻</button>
-          <span class="m-hover-note">Hover any control on the board to see what it does.</span>
+          <button id="btn-glance" class="m-dice-btn m-glance-btn" type="button">Controls</button>
+          <span class="m-hover-note">Hover any knob or pad to inspect it.</span>
         </div>
 
         <!-- Compact Signal Path Schematic -->
@@ -443,26 +442,27 @@
           <summary class="m-acc-sum">WHAT IS CIRCUIT BENDING?</summary>
           <div class="m-acc-body">
             <p class="m-plain">
-              Pioneered by Reed Ghazala in the 1960s, circuit bending is shorting exposed electronics to stumble onto sounds the circuit was never meant to make. Here, your fingers (or coins) act as variable resistors: light touch gives subtle drift, firmer pressure makes harder shorts. Don't worry about memorizing every pair. Half the fun is following happy accidents.
+              Circuit bending (popularized by Reed Ghazala in the 1960s) is shorting exposed electronics to find sounds the circuit was never designed to make. Here, your fingers or coins act as variable resistors: light touch gives subtle drift, firm pressure makes harder shorts. Don't worry about learning every pair. Just follow what sounds good.
             </p>
           </div>
         </details>
 
         <details class="m-acc" open>
-          <summary class="m-acc-sum">GETTING STARTED (HOVER TO HEAR)</summary>
+          <summary class="m-acc-sum">GETTING STARTED</summary>
           <div class="m-acc-body">
+            <p class="m-hint">Hover any step to hear it live on the board.</p>
             <ol class="m-guide">
               <li data-hl=".copper-pad[data-pad='3'], .copper-pad[data-pad='8']" data-step="osc">
                 <span class="m-step-title">1. Hear the oscillator</span>
-                <p>The oscillator is silent until you connect it. Touch <b>OSC</b> and <b>AMP</b> together, slide the <b>OSC</b> fader, and flip the left switch between random, saw, and sine.</p>
+                <p>The oscillator is silent until you patch it in. Touch <b>OSC</b> and <b>AMP</b> together, move the <b>OSC</b> fader, and flip the left switch between random, saw, and sine.</p>
               </li>
               <li data-hl="#jack-in, .copper-pad[data-pad='10']" data-step="audio">
                 <span class="m-step-title">2. Feed it audio</span>
-                <p>Plug audio into <b>IN</b>, or tap and rub the top <b>IN</b> pad like touching the tip of a plugged-in cable. In the browser, tap the top mic icon to layer loops or use your mic. Turn up <b>MIX</b>, <b>DLY</b>, and <b>FBK</b>.</p>
+                <p>Plug audio into <b>IN</b>, or tap and rub the top <b>IN</b> pad like touching the tip of a live cable. In the browser, click the mic icon to play loops or use your mic. Turn up <b>MIX</b>, <b>DLY</b>, and <b>FBK</b>.</p>
               </li>
               <li data-hl=".copper-pad[data-pad='4'], .copper-pad[data-pad='5'], .copper-pad[data-pad='7'], .copper-pad[data-pad='3']" data-step="filter">
                 <span class="m-step-title">3. Shape the filter</span>
-                <p>Nodes follow voltage: bridge <b>FLT</b> and <b>GND</b> to pull the filter dark, <b>FLT</b> and <b>VCC</b> to pull it bright, or <b>FLT</b> and <b>OSC</b> to modulate it up and down with the oscillator.</p>
+                <p>Touch <b>FLT</b> and <b>GND</b> to pull the filter dark, <b>FLT</b> and <b>VCC</b> to open it bright, or <b>FLT</b> and <b>OSC</b> to modulate it with the oscillator.</p>
               </li>
               <li data-hl=".copper-pad[data-pad='2'], .copper-pad[data-pad='6'], .copper-pad[data-pad='5']" data-step="delay">
                 <span class="m-step-title">4. Bend the delay</span>
@@ -470,15 +470,15 @@
               </li>
               <li data-hl=".fader-right, .seed-recess" data-step="voltage">
                 <span class="m-step-title">5. Starve or push the voltage</span>
-                <p><b>VCC</b> is clean 9V in the middle. Pull it down to starve the battery: the preamp saturates faster, repeats sag into grit, and touching more pads drags the rail down further. Push it above center to overvolt the circuit hot so held bends drift and random shorts spark across the board. The top red LED on the Daisy tracks the rail.</p>
+                <p><b>VCC</b> is normal 9V in the middle. Pull it down to starve the battery: the preamp drives earlier, repeats get crunchy, and touching more pads drags the voltage down further. Push it up to overvolt the circuit so held bends drift and random shorts pop in. The top red LED on the Daisy shows the rail.</p>
               </li>
               <li data-hl="#panel-toggle-b, .copper-pad[data-pad='1']" data-step="reverse">
                 <span class="m-step-title">6. Latch, freeze &amp; reset</span>
-                <p>Flip the right switch to <b>Latch</b> bends hands-free or <b>Freeze</b> the delay buffer. Touch <b>RST</b> and <b>GND</b> together to clear the delay memory, or <b>CLK</b> and <b>RST</b> to play backward.</p>
+                <p>Use the right switch to <b>Latch</b> bends hands-free or <b>Freeze</b> the delay buffer. Touch <b>RST</b> and <b>GND</b> to clear the delay, or <b>CLK</b> and <b>RST</b> to play backward.</p>
               </li>
               <li>
                 <span class="m-step-title">7. Explore</span>
-                <p>Bridge as many pads as your fingers can reach. Every combination does something and there are no wrong shorts. Stack three or four pads at once, sweep the knobs while holding a bend, or open the <b>Bends</b> menu for ideas.</p>
+                <p>Bridge as many pads as you can reach. Stack three or four at once, turn knobs while holding a bend, or open the <b>Bends</b> list for ideas.</p>
               </li>
             </ol>
           </div>
