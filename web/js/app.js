@@ -16,7 +16,7 @@ const activeTouches = new Map();
 //    On desktop: click a pad to toggle it on/off, scroll on it to adjust pressure.
 //    On mobile: tap pads in Latch mode to toggle on/off; in Live mode use direct multi-touch.
 const placedPads = new Map();
-// 3) Held keyboard keys -> padId (centered on G = GND: 56 / RTY / DFGHJ / VN)
+// 3) Held keyboard keys -> padId (centered on G = GND: 56 / RTY / DFGHJ / VB)
 const KEY_TO_PAD = {
   Digit5: 10, // IN
   Digit6: 11, // OUT
@@ -29,13 +29,13 @@ const KEY_TO_PAD = {
   KeyH:    6, // DLY
   KeyJ:    7, // VCC
   KeyV:    8, // AMP
-  KeyN:    9, // FBK
+  KeyB:    9, // FBK
 };
 const PAD_KEY_LABELS = {
   10: '5', 11: '6',
   0: 'R',  1: 'T',  2: 'Y/Z',
   3: 'D',  4: 'F',  5: 'G',  6: 'H',  7: 'J',
-  8: 'V',  9: 'N',
+  8: 'V',  9: 'B',
 };
 const heldKeyPads = new Set();
 // 4) Live Touch 2 USB MIDI controller pad pressures (03_usb_midi CC 30..41 & Poly Aftertouch)
