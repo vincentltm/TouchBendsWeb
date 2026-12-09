@@ -273,9 +273,14 @@ html, body {
   border-color: rgba(209, 173, 106, 0.45);
 }
 
+.sound-icon-btn .ico-sound-off { display: none; }
+.sound-icon-btn.muted .ico-sound-on { display: none; }
+.sound-icon-btn.muted .ico-sound-off { display: inline; }
+.sound-icon-btn.muted { opacity: 0.52; }
+
 .hd-ico {
-  width: clamp(23px, 5.2vw, 26px);
-  height: clamp(23px, 5.2vw, 26px);
+  width: clamp(20px, 4.8vw, 25px);
+  height: clamp(20px, 4.8vw, 25px);
   display: block;
 }
 

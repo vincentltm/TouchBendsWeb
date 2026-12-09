@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.json">
   <title>TOUCH BENDS</title>
-  <link rel="stylesheet" href="./styles.css?v=43">
+  <link rel="stylesheet" href="./styles.css?v=44">
 </head>
 <body>
   <div class="desk">
@@ -110,6 +110,19 @@
                   <rect x="10.5" y="4.5" width="7" height="12" rx="3.5"/>
                   <path d="M7 13.5a7 7 0 0 0 14 0"/>
                   <path d="M14 20.5v3.5M10.5 24h7"/>
+                </svg>
+              </button>
+
+              <button id="btn-sound" class="icon-btn sound-icon-btn" type="button" data-tip="Sound on/off &amp; volume" aria-label="Sound and Volume">
+                <svg class="hd-ico" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5.5 11.5h4l5-4.5v14l-5-4.5h-4z"/>
+                  <g class="ico-sound-on">
+                    <path d="M18.2 10.6a4.8 4.8 0 0 1 0 6.8"/>
+                    <path d="M21 7.8a8.5 8.5 0 0 1 0 12.4"/>
+                  </g>
+                  <g class="ico-sound-off">
+                    <path d="M18.5 11l5 6M23.5 11l-5 6"/>
+                  </g>
                 </svg>
               </button>
 
@@ -520,6 +533,6 @@
     <div id="hover-tooltip" class="hover-tooltip" hidden aria-hidden="true"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=40"></script>
+  <script type="module" src="./js/app.js?v=41"></script>
 </body>
 </html>

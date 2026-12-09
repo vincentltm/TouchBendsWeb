@@ -63,6 +63,7 @@ const recBtn = document.getElementById('btn-rec');
 const shareBtn = document.getElementById('btn-share');
 const clearWiresBtn = document.getElementById('btn-clear-wires');
 const sourceBtn = document.getElementById('btn-source');
+const soundBtn = document.getElementById('btn-sound');
 const jackInBtn = document.getElementById('jack-in');
 const cableInEl = document.getElementById('cable-in');
 const cableOutEl = document.getElementById('cable-out');
@@ -296,11 +297,26 @@ if (sourceBtn) {
   });
 }
 
+if (soundBtn) {
+  soundBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    ensureAudio();
+    inMenu.hidden = true;
+    outMenu.hidden = !outMenu.hidden;
+  });
+  soundBtn.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    ensureAudio();
+    setMasterVolUI(masterVol + wheelDelta(e, 0.0022));
+    showToast(`OUT ${Math.round(masterVol * 100)}%`);
+  }, { passive: false });
+}
+
 window.addEventListener('pointerdown', (e) => {
   if (!inMenu.hidden && !inMenu.contains(e.target) && e.target !== jackInBtn && (!sourceBtn || !sourceBtn.contains(e.target))) {
     inMenu.hidden = true;
   }
-  if (!outMenu.hidden && !outMenu.contains(e.target) && !jackOutEl.contains(e.target)) {
+  if (!outMenu.hidden && !outMenu.contains(e.target) && !jackOutEl.contains(e.target) && (!soundBtn || !soundBtn.contains(e.target))) {
     outMenu.hidden = true;
   }
 });
@@ -312,6 +328,7 @@ function setMasterVolUI(val) {
   engine.setMasterGain(masterVol);
   if (outVolSlider) outVolSlider.value = masterVol.toFixed(2);
   if (muteBtn) muteBtn.textContent = masterVol < 0.01 ? 'UNMUTE' : 'MUTE';
+  if (soundBtn) soundBtn.classList.toggle('muted', masterVol < 0.01);
   if (outVolArc) {
     const circ = 94.2;
     outVolArc.setAttribute('stroke-dashoffset', (circ * (1 - masterVol)).toFixed(1));
