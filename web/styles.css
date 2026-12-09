@@ -10,7 +10,8 @@
   --gold: #d1ad6a;
   --gold-dim: #8a6f3d;
   --led-amber: #ff7a18;
-  --font-mono: 'IBM Plex Mono', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace;
 }
 
 * {
@@ -1093,9 +1094,10 @@ html, body {
 
 .manual-intro {
   margin: 0;
-  color: #ccc6b8;
-  font-size: 12.5px;
-  line-height: 1.55;
+  font-family: var(--font-sans);
+  color: #d4cfc3;
+  font-size: 13.5px;
+  line-height: 1.5;
 }
 
 .manual-intro b {
@@ -1122,8 +1124,9 @@ html, body {
 }
 
 .m-hover-note {
-  font-size: 11px;
-  color: var(--bench-muted);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: #9c9689;
 }
 
 .m-signal-box,
@@ -1252,8 +1255,9 @@ html, body {
 
 .m-step-title {
   display: block;
-  font-size: 12px;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
   color: var(--gold);
   margin-bottom: 4px;
 }
@@ -1261,9 +1265,10 @@ html, body {
 .m-guide p,
 .m-plain {
   margin: 0;
-  font-size: 12px;
+  font-family: var(--font-sans);
+  font-size: 13px;
   line-height: 1.55;
-  color: #c2bcb0;
+  color: #d0cabd;
 }
 
 .m-guide b,
@@ -1334,12 +1339,13 @@ html, body {
 
 .m-tips {
   margin: 0;
-  padding: 0 0 0 15px;
+  padding: 0 0 0 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  color: #c2bcb0;
-  font-size: 12px;
+  font-family: var(--font-sans);
+  color: #d0cabd;
+  font-size: 13px;
   line-height: 1.55;
 }
 
@@ -1504,15 +1510,17 @@ html, body {
 }
 
 .ic-title {
-  font-size: 12px;
+  font-family: var(--font-sans);
+  font-size: 13px;
   font-weight: 600;
   color: #f5f3ee;
 }
 
 .ic-desc {
-  font-size: 11.5px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
   line-height: 1.45;
-  color: #d0cabd;
+  color: #d6d0c4;
 }
 
 .ic-sub {
