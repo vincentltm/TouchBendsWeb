@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.json">
   <title>TOUCH BENDS</title>
-  <link rel="stylesheet" href="./styles.css?v=44">
+  <link rel="stylesheet" href="./styles.css?v=45">
 </head>
 <body>
   <div class="desk">
@@ -190,36 +190,40 @@
               <rect x="1045" y="201.5" width="36" height="38" rx="5" fill="#171614" stroke="#34312b" stroke-width="1.2"/>
             </g>
 
-            <!-- Reactive vertical 3.5mm IN patch cable (plugs straight in when any audio source is active) -->
+            <!-- Reactive vertical 3.5mm IN patch cable (Eurorack-scale vertical plug, plugs straight in) -->
             <g id="cable-in" class="bench-cable cable-left">
               <!-- Soft diffused cast shadow on faceplate & desk -->
-              <path d="M84 118 C-90 116, -410 88, -1350 36" fill="none" stroke="rgba(0,0,0,0.32)" stroke-width="24" stroke-linecap="round" filter="url(#cable-shadow)"/>
+              <path d="M84 122 C-90 120, -410 90, -1350 38" fill="none" stroke="rgba(0,0,0,0.34)" stroke-width="32" stroke-linecap="round" filter="url(#cable-shadow)"/>
+              <circle cx="95" cy="120" r="26" fill="rgba(0,0,0,0.30)" filter="url(#cable-shadow)"/>
               <!-- Vertical foreshortened 3.5mm plug barrel seated inside IN jack (91.8, 113.7) -->
-              <circle cx="91.8" cy="113.7" r="16" fill="#2c2a26" stroke="#544f46" stroke-width="1.2"/>
-              <line x1="91.8" y1="113.7" x2="80" y2="105" stroke="#161513" stroke-width="28" stroke-linecap="round"/>
-              <line x1="91.8" y1="113.7" x2="80" y2="105" stroke="#252320" stroke-width="24" stroke-linecap="round"/>
-              <!-- Clean matte top cap of vertical plug -->
-              <circle cx="80" cy="105" r="14" fill="#1e1d1b" stroke="#4e4a41" stroke-width="1.4"/>
-              <!-- Clean solid matte patch cable emerging smoothly from top of plug -->
-              <path d="M80 105 C-80 104, -410 76, -1350 24" fill="none" stroke="#191816" stroke-width="15" stroke-linecap="round"/>
-              <path d="M80 102 C-80 101, -410 73, -1350 21" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="2.2" stroke-linecap="round"/>
-              <circle cx="80" cy="105" r="7.5" fill="#191816" stroke="#3c3932" stroke-width="1.2"/>
+              <circle cx="91.8" cy="113.7" r="21" fill="#32302c" stroke="#5d584e" stroke-width="1.4"/>
+              <line x1="91.8" y1="113.7" x2="74" y2="101" stroke="#141311" stroke-width="38" stroke-linecap="round"/>
+              <line x1="91.8" y1="113.7" x2="74" y2="101" stroke="#24221f" stroke-width="33" stroke-linecap="round"/>
+              <!-- Clean matte top cap + strain-relief boot of vertical plug -->
+              <circle cx="74" cy="101" r="19" fill="#1e1d1b" stroke="#524e45" stroke-width="1.6"/>
+              <circle cx="74" cy="101" r="13.5" fill="#151412" stroke="#3c3932" stroke-width="1.3"/>
+              <!-- Substantial solid matte patch cable emerging smoothly from top of plug -->
+              <path d="M74 101 C-80 100, -410 74, -1350 22" fill="none" stroke="#191816" stroke-width="21" stroke-linecap="round"/>
+              <path d="M74 97 C-80 96, -410 70, -1350 18" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="74" cy="101" r="10.5" fill="#191816" stroke="#3f3c35" stroke-width="1.3"/>
             </g>
 
-            <!-- Reactive vertical 3.5mm OUT patch cable (unplugs when muted) -->
+            <!-- Reactive vertical 3.5mm OUT patch cable (Eurorack-scale vertical plug, unplugs when muted) -->
             <g id="cable-out" class="bench-cable cable-left plugged">
               <!-- Soft diffused cast shadow on faceplate & desk -->
-              <path d="M84 300 C-110 308, -460 388, -1350 468" fill="none" stroke="rgba(0,0,0,0.32)" stroke-width="24" stroke-linecap="round" filter="url(#cable-shadow)"/>
+              <path d="M84 304 C-110 312, -460 390, -1350 470" fill="none" stroke="rgba(0,0,0,0.34)" stroke-width="32" stroke-linecap="round" filter="url(#cable-shadow)"/>
+              <circle cx="95" cy="300" r="26" fill="rgba(0,0,0,0.30)" filter="url(#cable-shadow)"/>
               <!-- Vertical foreshortened 3.5mm plug barrel seated inside OUT jack (91.8, 293.6) -->
-              <circle cx="91.8" cy="293.6" r="16" fill="#2c2a26" stroke="#544f46" stroke-width="1.2"/>
-              <line x1="91.8" y1="293.6" x2="80" y2="288" stroke="#161513" stroke-width="28" stroke-linecap="round"/>
-              <line x1="91.8" y1="293.6" x2="80" y2="288" stroke="#252320" stroke-width="24" stroke-linecap="round"/>
-              <!-- Clean matte top cap of vertical plug -->
-              <circle cx="80" cy="288" r="14" fill="#1e1d1b" stroke="#4e4a41" stroke-width="1.4"/>
-              <!-- Clean solid matte patch cable emerging smoothly from top of plug -->
-              <path d="M80 288 C-110 296, -460 374, -1350 454" fill="none" stroke="#191816" stroke-width="15" stroke-linecap="round"/>
-              <path d="M80 285 C-110 293, -460 371, -1350 451" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="2.2" stroke-linecap="round"/>
-              <circle cx="80" cy="288" r="7.5" fill="#191816" stroke="#3c3932" stroke-width="1.2"/>
+              <circle cx="91.8" cy="293.6" r="21" fill="#32302c" stroke="#5d584e" stroke-width="1.4"/>
+              <line x1="91.8" y1="293.6" x2="74" y2="286" stroke="#141311" stroke-width="38" stroke-linecap="round"/>
+              <line x1="91.8" y1="293.6" x2="74" y2="286" stroke="#24221f" stroke-width="33" stroke-linecap="round"/>
+              <!-- Clean matte top cap + strain-relief boot of vertical plug -->
+              <circle cx="74" cy="286" r="19" fill="#1e1d1b" stroke="#524e45" stroke-width="1.6"/>
+              <circle cx="74" cy="286" r="13.5" fill="#151412" stroke="#3c3932" stroke-width="1.3"/>
+              <!-- Substantial solid matte patch cable emerging smoothly from top of plug -->
+              <path d="M74 286 C-110 294, -460 374, -1350 454" fill="none" stroke="#191816" stroke-width="21" stroke-linecap="round"/>
+              <path d="M74 282 C-110 290, -460 370, -1350 450" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="74" cy="286" r="10.5" fill="#191816" stroke="#3f3c35" stroke-width="1.3"/>
             </g>
           </svg>
 
@@ -338,35 +342,49 @@
         <div class="pad-field" id="pad-field">
           <div id="pad-svg-mount" class="pad-svg-mount"></div>
 
-          <!-- Physical 3-way chrome bat-handle toggle switches (synced 2-way with front-panel SW A & SW B) -->
-          <button id="panel-toggle-a" class="panel-toggle panel-toggle-a" type="button" data-pos="center" data-tip="SW A — Rnd / Saw / Sin" aria-label="Switch A: OSC Waveform">
+          <!-- Physical 3-way chrome bat-handle toggle switches (3D bushing + perspective bat, synced 2-way with SW A & SW B) -->
+          <button id="panel-toggle-a" class="panel-toggle panel-toggle-a" type="button" data-pos="center" data-tip="SW A — Rnd / Saw / Sin (click or flick)" aria-label="Switch A: OSC Waveform">
             <svg class="toggle-svg" viewBox="0 0 64 40" aria-hidden="true">
-              <rect x="13" y="9" width="38" height="22" rx="3" fill="rgba(0,0,0,0.45)" transform="translate(1.5 2.5)"/>
-              <rect x="14" y="10" width="36" height="20" rx="2.5" fill="#7c7972" stroke="#36342f" stroke-width="1.2"/>
-              <rect x="16" y="12" width="32" height="16" rx="1.8" fill="#5e5b55" stroke="#99958d" stroke-width="0.7"/>
-              <circle cx="32" cy="20" r="8.2" fill="#2d2b28" stroke="#9b978e" stroke-width="1.3"/>
-              <circle cx="32" cy="20" r="5.4" fill="#171614" stroke="#6d6a63" stroke-width="0.9"/>
+              <!-- Grounded 3D housing base + metal plate -->
+              <rect x="13" y="10" width="38" height="22" rx="3" fill="rgba(0,0,0,0.55)" transform="translate(1 3.5)"/>
+              <rect x="14" y="11" width="36" height="20" rx="2.5" fill="#46443f" stroke="#262522" stroke-width="1.2"/>
+              <rect x="14" y="9" width="36" height="20" rx="2.5" fill="#7c7972" stroke="#383631" stroke-width="1.1"/>
+              <rect x="16.5" y="11" width="31" height="15.5" rx="1.6" fill="#605d57" stroke="#9e9a92" stroke-width="0.7"/>
+              <!-- 3D extruded hex nut & threaded bushing collar -->
+              <circle cx="32" cy="21" r="8.8" fill="#1f1e1c" stroke="#4c4a44" stroke-width="1"/>
+              <circle cx="32" cy="19" r="8.4" fill="#3a3834" stroke="#a6a298" stroke-width="1.3"/>
+              <circle cx="32" cy="19" r="5.5" fill="#151412" stroke="#75726a" stroke-width="1"/>
+              <!-- 3D chrome bat handle (foreshortened downward in center mode; extends left/right when thrown) -->
               <g class="toggle-bat">
-                <line class="bat-shadow" x1="32" y1="22" x2="32" y2="22" stroke="rgba(0,0,0,0.55)" stroke-width="8.5" stroke-linecap="round"/>
-                <line class="bat-shaft" x1="32" y1="20" x2="32" y2="20" stroke="#949088" stroke-width="6.5" stroke-linecap="round"/>
-                <circle class="bat-tip" cx="32" cy="20" r="5.2" fill="#d8d4cb" stroke="#4c4943" stroke-width="1.1"/>
-                <circle class="bat-spec" cx="30.6" cy="18.6" r="1.7" fill="#ffffff" opacity="0.72"/>
+                <line class="bat-shadow" x1="32" y1="21.5" x2="32" y2="29" stroke="rgba(0,0,0,0.62)" stroke-width="9.5" stroke-linecap="round"/>
+                <line class="bat-shaft-dark" x1="32" y1="19" x2="32" y2="25.5" stroke="#5b5852" stroke-width="8.2" stroke-linecap="round"/>
+                <line class="bat-shaft" x1="32" y1="19" x2="32" y2="25.5" stroke="#aba79e" stroke-width="5.6" stroke-linecap="round"/>
+                <line class="bat-hi" x1="31.5" y1="18.2" x2="31.5" y2="24.5" stroke="#ebe7de" stroke-width="1.8" stroke-linecap="round"/>
+                <circle class="bat-tip" cx="32" cy="25.5" r="6.2" fill="#d8d4cb" stroke="#4a4741" stroke-width="1.2"/>
+                <circle class="bat-spec" cx="30.2" cy="23.5" r="2.1" fill="#ffffff" opacity="0.85"/>
               </g>
             </svg>
           </button>
 
-          <button id="panel-toggle-b" class="panel-toggle panel-toggle-b" type="button" data-pos="center" data-tip="SW B — Latch / Live / Freeze" aria-label="Switch B: Play Mode">
+          <button id="panel-toggle-b" class="panel-toggle panel-toggle-b" type="button" data-pos="center" data-tip="SW B — Latch / Live / Freeze (click or flick)" aria-label="Switch B: Play Mode">
             <svg class="toggle-svg" viewBox="0 0 64 40" aria-hidden="true">
-              <rect x="13" y="9" width="38" height="22" rx="3" fill="rgba(0,0,0,0.45)" transform="translate(1.5 2.5)"/>
-              <rect x="14" y="10" width="36" height="20" rx="2.5" fill="#7c7972" stroke="#36342f" stroke-width="1.2"/>
-              <rect x="16" y="12" width="32" height="16" rx="1.8" fill="#5e5b55" stroke="#99958d" stroke-width="0.7"/>
-              <circle cx="32" cy="20" r="8.2" fill="#2d2b28" stroke="#9b978e" stroke-width="1.3"/>
-              <circle cx="32" cy="20" r="5.4" fill="#171614" stroke="#6d6a63" stroke-width="0.9"/>
+              <!-- Grounded 3D housing base + metal plate -->
+              <rect x="13" y="10" width="38" height="22" rx="3" fill="rgba(0,0,0,0.55)" transform="translate(1 3.5)"/>
+              <rect x="14" y="11" width="36" height="20" rx="2.5" fill="#46443f" stroke="#262522" stroke-width="1.2"/>
+              <rect x="14" y="9" width="36" height="20" rx="2.5" fill="#7c7972" stroke="#383631" stroke-width="1.1"/>
+              <rect x="16.5" y="11" width="31" height="15.5" rx="1.6" fill="#605d57" stroke="#9e9a92" stroke-width="0.7"/>
+              <!-- 3D extruded hex nut & threaded bushing collar -->
+              <circle cx="32" cy="21" r="8.8" fill="#1f1e1c" stroke="#4c4a44" stroke-width="1"/>
+              <circle cx="32" cy="19" r="8.4" fill="#3a3834" stroke="#a6a298" stroke-width="1.3"/>
+              <circle cx="32" cy="19" r="5.5" fill="#151412" stroke="#75726a" stroke-width="1"/>
+              <!-- 3D chrome bat handle -->
               <g class="toggle-bat">
-                <line class="bat-shadow" x1="32" y1="22" x2="32" y2="22" stroke="rgba(0,0,0,0.55)" stroke-width="8.5" stroke-linecap="round"/>
-                <line class="bat-shaft" x1="32" y1="20" x2="32" y2="20" stroke="#949088" stroke-width="6.5" stroke-linecap="round"/>
-                <circle class="bat-tip" cx="32" cy="20" r="5.2" fill="#d8d4cb" stroke="#4c4943" stroke-width="1.1"/>
-                <circle class="bat-spec" cx="30.6" cy="18.6" r="1.7" fill="#ffffff" opacity="0.72"/>
+                <line class="bat-shadow" x1="32" y1="21.5" x2="32" y2="29" stroke="rgba(0,0,0,0.62)" stroke-width="9.5" stroke-linecap="round"/>
+                <line class="bat-shaft-dark" x1="32" y1="19" x2="32" y2="25.5" stroke="#5b5852" stroke-width="8.2" stroke-linecap="round"/>
+                <line class="bat-shaft" x1="32" y1="19" x2="32" y2="25.5" stroke="#aba79e" stroke-width="5.6" stroke-linecap="round"/>
+                <line class="bat-hi" x1="31.5" y1="18.2" x2="31.5" y2="24.5" stroke="#ebe7de" stroke-width="1.8" stroke-linecap="round"/>
+                <circle class="bat-tip" cx="32" cy="25.5" r="6.2" fill="#d8d4cb" stroke="#4a4741" stroke-width="1.2"/>
+                <circle class="bat-spec" cx="30.2" cy="23.5" r="2.1" fill="#ffffff" opacity="0.85"/>
               </g>
             </svg>
           </button>
@@ -533,6 +551,6 @@
     <div id="hover-tooltip" class="hover-tooltip" hidden aria-hidden="true"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=41"></script>
+  <script type="module" src="./js/app.js?v=42"></script>
 </body>
 </html>

@@ -1094,6 +1094,8 @@ function renderFaderEl(el, val) {
     // 1.0 = top (8%), 0.0 = bottom (92%)
     const pct = 92 - val * 84;
     thumb.style.top = `${pct.toFixed(1)}%`;
+    // Dynamic overhead vertical perspective: top leans upward (-3.5px), bottom leans downward (+3.5px)
+    thumb.style.setProperty('--fy', `${((0.5 - val) * 7.0).toFixed(2)}px`);
   }
 }
 
@@ -1202,41 +1204,73 @@ const panelToggleB = document.getElementById('panel-toggle-b');
 function updatePanelToggleVisual(el, pos) {
   if (!el) return;
   el.dataset.pos = pos;
-  const tipX = pos === 'left' ? 12 : (pos === 'right' ? 52 : 32);
+  // 3D perspective bat-handle geometry:
+  // Center mode rises straight toward camera (foreshortened slightly downward + larger ball tip)
+  const isCenter = (pos === 'center');
+  const tipX = pos === 'left' ? 11 : (pos === 'right' ? 53 : 32);
+  const tipY = isCenter ? 25.5 : 19;
+  const tipR = isCenter ? 6.2 : 5.3;
+  const shX = tipX + (pos === 'left' ? -1 : 1.5);
+  const shY = isCenter ? 29.0 : 22.8;
+
+  const shaftDark = el.querySelector('.bat-shaft-dark');
   const shaft = el.querySelector('.bat-shaft');
+  const hi = el.querySelector('.bat-hi');
   const shadow = el.querySelector('.bat-shadow');
   const tip = el.querySelector('.bat-tip');
   const spec = el.querySelector('.bat-spec');
-  if (shaft) shaft.setAttribute('x2', String(tipX));
-  if (shadow) shadow.setAttribute('x2', String(tipX + 1.5));
-  if (tip) tip.setAttribute('cx', String(tipX));
-  if (spec) spec.setAttribute('cx', String(tipX - 1.4));
+
+  if (shaftDark) { shaftDark.setAttribute('x2', String(tipX)); shaftDark.setAttribute('y2', String(tipY)); }
+  if (shaft) { shaft.setAttribute('x2', String(tipX)); shaft.setAttribute('y2', String(tipY)); }
+  if (hi) { hi.setAttribute('x2', String(tipX - 0.5)); hi.setAttribute('y2', String(tipY - 1.0)); }
+  if (shadow) { shadow.setAttribute('x2', String(shX)); shadow.setAttribute('y2', String(shY)); }
+  if (tip) { tip.setAttribute('cx', String(tipX)); tip.setAttribute('cy', String(tipY)); tip.setAttribute('r', String(tipR)); }
+  if (spec) { spec.setAttribute('cx', String(tipX - 1.8)); spec.setAttribute('cy', String(tipY - 2.0)); spec.setAttribute('r', isCenter ? '2.1' : '1.7'); }
 }
 
 function wirePanelToggle(el, orderedVals, getCurrent, applyVal, angleDeg) {
   if (!el) return;
-  const rad = (-angleDeg * Math.PI) / 180;
+  // In screen coordinates (+Y down), CSS rotate(angleDeg) places local +X at (cos(a), sin(a))
+  const rad = (angleDeg * Math.PI) / 180;
   const cosA = Math.cos(rad);
   const sinA = Math.sin(rad);
 
+  // Drag/flick along the switch axis to snap directly to left/center/right; simple click cycles cleanly!
   el.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     e.stopPropagation();
     ensureAudio();
-    const rect = el.getBoundingClientRect();
-    const dx = e.clientX - (rect.left + rect.width * 0.5);
-    const dy = e.clientY - (rect.top + rect.height * 0.5);
-    // Project pointer offset onto the toggle's local horizontal throw axis
-    const localX = dx * cosA - dy * sinA;
-    const halfSpan = Math.max(rect.width, rect.height) * 0.22;
-    let nextIdx = 1;
-    if (localX < -halfSpan) nextIdx = 0;
-    else if (localX > halfSpan) nextIdx = 2;
-    const curIdx = orderedVals.indexOf(getCurrent());
-    if (nextIdx === curIdx) {
-      nextIdx = (curIdx + 1) % orderedVals.length;
-    }
-    applyVal(orderedVals[nextIdx]);
+    el.setPointerCapture(e.pointerId);
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const startIdx = orderedVals.indexOf(getCurrent());
+    let dragged = false;
+
+    const onMove = (ev) => {
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      const proj = dx * cosA + dy * sinA;
+      if (Math.abs(proj) >= 10) {
+        dragged = true;
+        const deltaSteps = proj > 0 ? (proj >= 28 ? 2 : 1) : (proj <= -28 ? -2 : -1);
+        const nextIdx = Math.max(0, Math.min(orderedVals.length - 1, startIdx + deltaSteps));
+        if (orderedVals[nextIdx] !== getCurrent()) {
+          applyVal(orderedVals[nextIdx]);
+        }
+      }
+    };
+    const onUp = () => {
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerup', onUp);
+      el.removeEventListener('pointercancel', onUp);
+      if (!dragged) {
+        const curIdx = orderedVals.indexOf(getCurrent());
+        applyVal(orderedVals[(curIdx + 1) % orderedVals.length]);
+      }
+    };
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onUp);
   });
 
   el.addEventListener('wheel', (e) => {

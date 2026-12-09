@@ -436,9 +436,9 @@ html, body {
 
 .jack-ring-svg {
   position: absolute;
-  inset: -16%;
-  width: 132%;
-  height: 132%;
+  inset: -21%;
+  width: 142%;
+  height: 142%;
   transform: rotate(-90deg);
   pointer-events: none;
   filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.25));
@@ -660,6 +660,7 @@ html, body {
 }
 
 .fader-thumb {
+  --fy: 0px;
   position: absolute;
   left: 50%;
   top: 50%;
@@ -676,23 +677,23 @@ html, body {
     inset 0 -1px 0 rgba(0, 0, 0, 0.7);
 }
 
-/* Left/right single-point overhead perspective on fader caps */
+/* Dynamic 2D overhead perspective on fader caps (--fy updates live as fader moves top<->bottom) */
 .fader-left .fader-thumb {
-  transform: translate(calc(-50% - 3px), -50%);
+  transform: translate(calc(-50% - 3px), calc(-50% + var(--fy)));
   box-shadow:
-    2px 2px 0 #181715,
-    4px 4px 0 #0b0b0a,
-    6px 7px 12px rgba(0, 0, 0, 0.64),
+    2px calc(var(--fy) * -0.55 + 1.2px) 0 #1a1917,
+    4px calc(var(--fy) * -1.15 + 2.4px) 0 #0b0b0a,
+    6px calc(var(--fy) * -1.3 + 6px) 12px rgba(0, 0, 0, 0.64),
     inset 1px 1px 0 rgba(255, 255, 255, 0.20),
     inset -1px -1px 0 rgba(0, 0, 0, 0.70);
 }
 
 .fader-right .fader-thumb {
-  transform: translate(calc(-50% + 3px), -50%);
+  transform: translate(calc(-50% + 3px), calc(-50% + var(--fy)));
   box-shadow:
-    -2px 2px 0 #181715,
-    -4px 4px 0 #0b0b0a,
-    -6px 7px 12px rgba(0, 0, 0, 0.64),
+    -2px calc(var(--fy) * -0.55 + 1.2px) 0 #1a1917,
+    -4px calc(var(--fy) * -1.15 + 2.4px) 0 #0b0b0a,
+    -6px calc(var(--fy) * -1.3 + 6px) 12px rgba(0, 0, 0, 0.64),
     inset -1px 1px 0 rgba(255, 255, 255, 0.20),
     inset 1px -1px 0 rgba(0, 0, 0, 0.70);
 }
