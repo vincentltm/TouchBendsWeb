@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.json">
   <title>TOUCH BENDS</title>
-  <link rel="stylesheet" href="./styles.css?v=18">
+  <link rel="stylesheet" href="./styles.css?v=19">
 </head>
 <body>
   <div class="desk">
@@ -99,6 +99,69 @@
           </div>
 
           <!-- Interactive 3.5mm IN Jack (tap for source + input volume, scroll for input gain) -->
+          <!-- Subtle 2.5D reactive bench cables (IN/OUT 3.5mm plugs + right-side USB power cable) -->
+          <svg class="bench-cables" viewBox="-249.5 0 1497 848" aria-hidden="true">
+            <defs>
+              <linearGradient id="plug-body" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#35332f"/>
+                <stop offset="45%" stop-color="#1d1c1a"/>
+                <stop offset="100%" stop-color="#0e0d0c"/>
+              </linearGradient>
+              <linearGradient id="usb-metal" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4e4b44"/>
+                <stop offset="50%" stop-color="#282622"/>
+                <stop offset="100%" stop-color="#171614"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Right-side matte USB cable seated into Seed recess -->
+            <g id="cable-usb" class="bench-cable plugged">
+              <!-- Cast shadow -->
+              <path d="M956 234 C1045 234, 1110 250, 1265 292" fill="none" stroke="rgba(0,0,0,0.62)" stroke-width="20" stroke-linecap="round"/>
+              <!-- Dark braided cable -->
+              <path d="M956 220 C1045 220, 1110 236, 1265 278" fill="none" stroke="#181715" stroke-width="14" stroke-linecap="round"/>
+              <path d="M956 220 C1045 220, 1110 236, 1265 278" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="10" stroke-dasharray="5 7" stroke-linecap="round"/>
+              <!-- USB port housing + strain relief -->
+              <rect x="938" y="203" width="22" height="34" rx="3" fill="url(#usb-metal)" stroke="#5c564b" stroke-width="1.4"/>
+              <rect x="958" y="198" width="54" height="44" rx="6" fill="url(#plug-body)" stroke="#48443c" stroke-width="1.6"/>
+              <line x1="972" y1="205" x2="972" y2="235" stroke="#0b0b0a" stroke-width="2.2"/>
+              <line x1="980" y1="205" x2="980" y2="235" stroke="#0b0b0a" stroke-width="2.2"/>
+              <rect x="1012" y="210" width="24" height="20" rx="4" fill="#171614" stroke="#36332d" stroke-width="1.2"/>
+            </g>
+
+            <!-- Reactive 3.5mm IN patch cable (plugs in when any audio source is active) -->
+            <g id="cable-in" class="bench-cable cable-left">
+              <!-- Cast shadow -->
+              <path d="M62 128 C-40 128, -110 105, -265 72" fill="none" stroke="rgba(0,0,0,0.62)" stroke-width="20" stroke-linecap="round"/>
+              <!-- Dark braided patch cable -->
+              <path d="M62 114 C-40 114, -110 91, -265 58" fill="none" stroke="#1b1916" stroke-width="13" stroke-linecap="round"/>
+              <path d="M62 114 C-40 114, -110 91, -265 58" fill="none" stroke="rgba(240,199,94,0.10)" stroke-width="9" stroke-dasharray="5 7" stroke-linecap="round"/>
+              <!-- Right-angle 3.5mm plug barrel + strain relief -->
+              <rect x="-12" y="104" width="24" height="20" rx="4" fill="#171614" stroke="#36332d" stroke-width="1.2"/>
+              <rect x="10" y="96" width="58" height="36" rx="8" fill="url(#plug-body)" stroke="#4a453b" stroke-width="1.5"/>
+              <!-- Gold accent ring + circular plug head over jack center (91.8, 113.7) -->
+              <circle cx="91.8" cy="113.7" r="24" fill="rgba(0,0,0,0.55)" transform="translate(0 6)"/>
+              <circle cx="91.8" cy="113.7" r="23" fill="url(#plug-body)" stroke="#5b5447" stroke-width="1.8"/>
+              <circle cx="91.8" cy="113.7" r="15" fill="#151412" stroke="rgba(240,199,94,0.42)" stroke-width="1.6"/>
+            </g>
+
+            <!-- Reactive 3.5mm OUT patch cable (unplugs when muted) -->
+            <g id="cable-out" class="bench-cable cable-left plugged">
+              <!-- Cast shadow -->
+              <path d="M62 308 C-48 308, -120 345, -265 405" fill="none" stroke="rgba(0,0,0,0.62)" stroke-width="20" stroke-linecap="round"/>
+              <!-- Dark braided patch cable -->
+              <path d="M62 294 C-48 294, -120 331, -265 391" fill="none" stroke="#1b1916" stroke-width="13" stroke-linecap="round"/>
+              <path d="M62 294 C-48 294, -120 331, -265 391" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="9" stroke-dasharray="5 7" stroke-linecap="round"/>
+              <!-- Right-angle 3.5mm plug barrel + strain relief -->
+              <rect x="-12" y="284" width="24" height="20" rx="4" fill="#171614" stroke="#36332d" stroke-width="1.2"/>
+              <rect x="10" y="276" width="58" height="36" rx="8" fill="url(#plug-body)" stroke="#4a453b" stroke-width="1.5"/>
+              <!-- Circular plug head over jack center (91.8, 293.6) -->
+              <circle cx="91.8" cy="293.6" r="24" fill="rgba(0,0,0,0.55)" transform="translate(0 6)"/>
+              <circle cx="91.8" cy="293.6" r="23" fill="url(#plug-body)" stroke="#5b5447" stroke-width="1.8"/>
+              <circle cx="91.8" cy="293.6" r="15" fill="#151412" stroke="rgba(242,240,234,0.34)" stroke-width="1.6"/>
+            </g>
+          </svg>
+
           <button id="jack-in" class="jack jack-in" type="button" data-tip="IN — audio source / gain">
             <svg class="jack-ring-svg" viewBox="0 0 40 40" aria-hidden="true">
               <circle id="in-vol-arc" cx="20" cy="20" r="15" fill="none" stroke="#f2f0ea" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="94.2" stroke-dashoffset="14"/>
@@ -340,6 +403,6 @@
     <div id="hover-tooltip" class="hover-tooltip" hidden aria-hidden="true"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=11"></script>
+  <script type="module" src="./js/app.js?v=12"></script>
 </body>
 </html>

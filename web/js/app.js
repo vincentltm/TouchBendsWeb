@@ -64,6 +64,8 @@ const recBtn = document.getElementById('btn-rec');
 const shareBtn = document.getElementById('btn-share');
 const clearWiresBtn = document.getElementById('btn-clear-wires');
 const jackInBtn = document.getElementById('jack-in');
+const cableInEl = document.getElementById('cable-in');
+const cableOutEl = document.getElementById('cable-out');
 const jackInBadge = document.getElementById('jack-in-badge');
 const inVolArc = document.getElementById('in-vol-arc');
 const inVolSlider = document.getElementById('in-vol-slider');
@@ -165,6 +167,7 @@ function setSourceSelectUI(sources) {
     jackInBtn.classList.remove('has-source');
     jackInBadge.hidden = true;
   }
+  if (cableInEl) cableInEl.classList.toggle('plugged', list.length > 0);
 }
 
 function setInputVolUI(val) {
@@ -283,6 +286,7 @@ function setMasterVolUI(val) {
     outVolArc.setAttribute('stroke-dashoffset', (circ * (1 - masterVol)).toFixed(1));
     outVolArc.setAttribute('stroke-opacity', masterVol < 0.01 ? '0.2' : '0.85');
   }
+  if (cableOutEl) cableOutEl.classList.toggle('plugged', masterVol >= 0.01);
 }
 setMasterVolUI(masterVol, false);
 

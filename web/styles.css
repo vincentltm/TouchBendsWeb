@@ -57,13 +57,56 @@ html, body {
   aspect-ratio: 1000 / 1605;
   height: auto;
   background: var(--pcb-black);
-  border: 1px solid var(--pcb-edge);
+  border: 1px solid #35312a;
   border-radius: 14px;
-  box-shadow: 0 26px 64px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(240, 199, 94, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  box-shadow:
+    0 4px 0 #1f1d19,
+    0 6px 0 #0d0c0b,
+    0 28px 66px rgba(0, 0, 0, 0.84),
+    0 0 0 1px rgba(240, 199, 94, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: visible;
   touch-action: none;
+}
+
+.top-strip {
+  border-radius: 13px 13px 0 0;
+}
+
+.pad-field {
+  border-radius: 0 0 13px 13px;
+}
+
+/* Reactive 2.5D bench cables (IN/OUT 3.5mm + right USB power) */
+.bench-cables {
+  position: absolute;
+  left: -25%;
+  width: 150%;
+  top: 0;
+  height: 100%;
+  pointer-events: none;
+  z-index: 8;
+  overflow: visible;
+}
+
+.bench-cable {
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bench-cable.cable-left {
+  transform: translateX(-16px);
+}
+
+.bench-cable.plugged {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@media (max-width: 720px), (orientation: landscape) and (max-height: 560px) {
+  .bench-cables { display: none; }
 }
 
 /* ---------- Top Mounting Strip & P10/P11 Logo Pads ---------- */
@@ -452,25 +495,36 @@ html, body {
   width: 94%;
   height: 94%;
   border-radius: 50%;
-  background: radial-gradient(circle at 38% 28%, #34322e 0%, #1c1b19 52%, #0c0c0b 100%);
-  border: 1.5px solid #48443c;
-  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.14);
+  background: radial-gradient(circle at 42% 24%, #3c3934 0%, #1d1c1a 52%, #0a0a09 100%);
+  border: 1.5px solid #4c483f;
+  box-shadow:
+    0 3px 0 #090908,
+    0 8px 14px rgba(0, 0, 0, 0.90),
+    0 12px 22px rgba(0, 0, 0, 0.45),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.20),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.75);
   position: relative;
 }
 
-.knob-body::before {
+/* Fixed overhead-lit top cap (studio light stays stationary while knurls & pointer rotate) */
+.knob-body::after {
   content: '';
   position: absolute;
-  inset: 14%;
+  inset: 16%;
   border-radius: 50%;
-  background: linear-gradient(180deg, #2a2825 0%, #181715 100%);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.08), 0 1px 3px rgba(0, 0, 0, 0.7);
+  background: radial-gradient(circle at 44% 26%, #312f2b 0%, #1d1c1a 58%, #121110 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.14),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.65),
+    0 2px 5px rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .knob-slot:hover .knob-body,
 .knob-slot.dragging .knob-body {
-  border-color: rgba(242, 240, 234, 0.75);
+  border-color: rgba(242, 240, 234, 0.78);
 }
 
 .knob-rotor {
@@ -479,18 +533,36 @@ html, body {
   border-radius: 50%;
   transform: rotate(0deg);
   pointer-events: none;
+  z-index: 2;
+}
+
+/* Subtle machined fluted/knurled outer grip that physically rotates with the knob */
+.knob-rotor::before {
+  content: '';
+  position: absolute;
+  inset: 2%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from -3deg,
+    rgba(255, 255, 255, 0.11) 0deg 5deg,
+    rgba(0, 0, 0, 0.32) 5deg 15deg
+  );
+  -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%);
+          mask: radial-gradient(circle, transparent 58%, #000 60%);
+  pointer-events: none;
 }
 
 .knob-pointer {
   position: absolute;
-  top: 5%;
+  top: 6%;
   left: 50%;
   width: 3.5px;
-  height: 43%;
+  height: 41%;
   transform: translateX(-50%);
-  background: #f7f5f0;
+  background: linear-gradient(180deg, #ffffff 0%, #e8e4da 100%);
   border-radius: 2px;
-  box-shadow: 0 0 3px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 1px rgba(0, 0, 0, 0.9);
+  z-index: 3;
 }
 
 /* ---------- Vertical Faders (exact CAD slots) ---------- */
@@ -534,10 +606,14 @@ html, body {
   width: 155%;
   height: 22px;
   transform: translate(-50%, -50%);
-  background: linear-gradient(180deg, #32302b 0%, #191816 100%);
-  border: 1px solid #595348;
+  background: linear-gradient(180deg, #3c3a34 0%, #242320 35%, #161513 65%, #23221f 100%);
+  border: 1px solid #5e584c;
   border-radius: 3px;
-  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 3px 0 #0a0a09,
+    0 7px 12px rgba(0, 0, 0, 0.88),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.7);
 }
 
 .fader-thumb::after {
