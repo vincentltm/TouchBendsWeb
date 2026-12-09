@@ -625,90 +625,86 @@ function highlightBoardSelector(selector, dimOthers = false) {
 }
 
 let activeGuideStep = null;
+let preHoverPads = null;
+let preHoverVcc = null;
 const manualGuideEl = document.querySelector('.m-guide');
 
-function clearGuideStep() {
+function restoreGuideHover() {
   if (!activeGuideStep) return;
   const prev = activeGuideStep;
   activeGuideStep = null;
   if (manualGuideEl) manualGuideEl.classList.remove('has-active');
   document.querySelectorAll('.m-guide li.active').forEach((li) => li.classList.remove('active'));
   clearManualHighlight();
-  placedPads.clear();
-  if (prev === 'voltage') {
-    setKnobValue(7, 0.50, false);
+  if (preHoverPads) {
+    placedPads.clear();
+    for (const [k, v] of preHoverPads.entries()) placedPads.set(k, v);
+    preHoverPads = null;
+  }
+  if (prev === 'voltage' && preHoverVcc !== null) {
+    setKnobValue(7, preHoverVcc, false);
+    preHoverVcc = null;
+  }
+  pushPadsToEngine();
+  renderTraces();
+}
+
+function previewGuideStep(item) {
+  const step = item.dataset.step;
+  if (item.dataset.hl) highlightBoardSelector(item.dataset.hl, true);
+  if (!step || step === 'audio') return;
+  if (activeGuideStep === step) return;
+  restoreGuideHover();
+  if (!engine.running) return; // AudioContext needs a prior click first; clicking the card unlocks it
+  preHoverPads = new Map(placedPads);
+  activeGuideStep = step;
+  item.classList.add('active');
+  if (manualGuideEl) manualGuideEl.classList.add('has-active');
+
+  if (step === 'osc') {
+    placedPads.set(3, 0.85);
+    placedPads.set(8, 0.85);
+  } else if (step === 'delay') {
+    placedPads.set(2, 0.85);
+    placedPads.set(5, 0.85);
+  } else if (step === 'voltage') {
+    preHoverVcc = knobs[7];
+    setKnobValue(7, 0.88, false);
+  } else if (step === 'reverse') {
+    placedPads.set(1, 0.85);
+    placedPads.set(2, 0.85);
   }
   pushPadsToEngine();
   renderTraces();
 }
 
 document.querySelectorAll('.m-guide li[data-hl]').forEach((item) => {
-  item.addEventListener('pointerenter', () => highlightBoardSelector(item.dataset.hl, true));
+  item.addEventListener('pointerenter', () => previewGuideStep(item));
   item.addEventListener('pointerleave', () => {
-    const activeLi = document.querySelector('.m-guide li.active[data-hl]');
-    if (activeLi) highlightBoardSelector(activeLi.dataset.hl, true);
-    else clearManualHighlight();
+    restoreGuideHover();
+    clearManualHighlight();
   });
 });
 
 document.querySelectorAll('.m-guide li[data-step]').forEach((item) => {
   item.addEventListener('click', async () => {
     const step = item.dataset.step;
-    if (activeGuideStep === step) {
-      clearGuideStep();
-      showToast('CLEARED');
+    await ensureAudio();
+    if (step === 'audio') {
+      const res = await engine.toggleSource('drums');
+      setSourceSelectUI(res);
+      if (res.length > 0) {
+        setKnobValue(2, 0.55, false);
+        setKnobValue(4, 0.35, false);
+        setKnobValue(5, 0.72, false);
+        showToast('IN: DRUMS + DELAY');
+      } else {
+        showToast('IN: OFF');
+      }
       return;
     }
-    clearGuideStep();
-    await ensureAudio();
-    activeGuideStep = step;
-    item.classList.add('active');
-    if (manualGuideEl) manualGuideEl.classList.add('has-active');
-    if (item.dataset.hl) highlightBoardSelector(item.dataset.hl, true);
-
-    if (step === 'osc') {
-      placedPads.set(3, 0.85);
-      placedPads.set(8, 0.85);
-      showToast('OSC + AMP');
-    } else if (step === 'audio') {
-      if (prevSources.length === 0) {
-        const res = await engine.toggleSource('drums');
-        setSourceSelectUI(res);
-      }
-      setKnobValue(2, 0.55, false);
-      setKnobValue(4, 0.52, false);
-      setKnobValue(5, 0.72, false);
-      showToast('IN: DRUMS + DELAY');
-    } else if (step === 'delay') {
-      if (prevSources.length === 0) {
-        const res = await engine.toggleSource('drums');
-        setSourceSelectUI(res);
-      }
-      setKnobValue(2, 0.62, false);
-      setKnobValue(5, 0.74, false);
-      placedPads.set(2, 0.85);
-      placedPads.set(5, 0.85);
-      showToast('CLK + GND');
-    } else if (step === 'voltage') {
-      if (prevSources.length === 0) {
-        const res = await engine.toggleSource('drums');
-        setSourceSelectUI(res);
-      }
-      setKnobValue(7, 0.88, false);
-      showToast('VCC OVERVOLT');
-    } else if (step === 'reverse') {
-      if (prevSources.length === 0) {
-        const res = await engine.toggleSource('drums');
-        setSourceSelectUI(res);
-      }
-      setKnobValue(2, 0.65, false);
-      setKnobValue(5, 0.74, false);
-      placedPads.set(1, 0.85);
-      placedPads.set(2, 0.85);
-      showToast('CLK + RST (REVERSE)');
-    }
-    pushPadsToEngine();
-    renderTraces();
+    // Clicking any other step unlocks audio if needed and starts its hover preview
+    previewGuideStep(item);
   });
 });
 
