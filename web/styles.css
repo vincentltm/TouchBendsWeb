@@ -1145,6 +1145,172 @@ html, body {
   padding-top: 14px;
 }
 
+.m-top-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.m-glance-btn.active {
+  background: rgba(209, 173, 106, 0.20);
+  border-color: var(--gold);
+  color: #f5f3ee;
+}
+
+.m-card-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.m-mini-card {
+  background: #161513;
+  border: 1px solid #2b2822;
+  border-radius: 5px;
+  padding: 7px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.m-mc-k {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--gold);
+}
+
+.m-mc-v {
+  font-size: 9.5px;
+  line-height: 1.4;
+  color: #b8b2a5;
+}
+
+.m-inspect-tip {
+  margin: 0 0 10px;
+  font-size: 10px;
+  color: var(--bench-muted);
+}
+
+.m-bend-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+
+.m-bend.m-bend-card {
+  width: 100%;
+  background: #161513;
+  border: 1px solid #282620;
+  border-radius: 4px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  transition: border-color 0.08s, background 0.08s;
+}
+
+.m-bend.m-bend-card:hover {
+  border-color: var(--gold-dim);
+  background: rgba(209, 173, 106, 0.08);
+}
+
+.m-bend.m-bend-card .m-bend-pair {
+  font-size: 10px;
+}
+
+.m-bend.m-bend-card .m-bend-desc {
+  font-size: 9.5px;
+}
+
+/* On-board "At a Glance" callout tags overlay */
+.glance-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 26;
+}
+
+.glance-overlay[hidden] { display: none; }
+
+.g-tag {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: rgba(16, 15, 13, 0.92);
+  border: 1px solid rgba(209, 173, 106, 0.58);
+  color: #d8d2c4;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+  padding: 2px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.72);
+}
+
+.g-tag b {
+  color: var(--gold);
+  font-weight: 700;
+  margin-right: 3px;
+}
+
+.g-tag-l { transform: translate(-25%, -50%); }
+.g-tag-r { transform: translate(-75%, -50%); }
+
+/* Floating hardware inspector card hovering next to knobs/faders/switches/pads */
+.inspect-card {
+  position: absolute;
+  z-index: 32;
+  max-width: 210px;
+  background: rgba(17, 16, 14, 0.96);
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  padding: 7px 9px;
+  pointer-events: none;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.85);
+  transform: translate(-50%, calc(-100% - 12px));
+}
+
+.inspect-card[hidden] { display: none; }
+
+.ic-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.ic-code {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.ic-title {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #f5f3ee;
+}
+
+.ic-desc {
+  font-size: 10px;
+  line-height: 1.4;
+  color: #c2bcb0;
+}
+
+.ic-sub {
+  margin-top: 3px;
+  font-size: 9px;
+  color: var(--gold-dim);
+}
+
 .m-hint {
   margin: 0 0 8px;
   font-size: 10px;

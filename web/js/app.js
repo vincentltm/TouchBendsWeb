@@ -654,7 +654,104 @@ if (nodeTryBtn) {
   });
 }
 
-document.getElementById('btn-close-manual').addEventListener('click', clearManualHighlight);
+document.getElementById('btn-close-manual').addEventListener('click', () => {
+  clearManualHighlight();
+  hideInspectCard();
+});
+
+// "At a Glance" callout tags + rich floating hardware inspector cards on hover
+const glanceBtn = document.getElementById('btn-glance');
+const glanceOverlay = document.getElementById('glance-overlay');
+const inspectCard = document.getElementById('inspect-card');
+const icCode = document.getElementById('ic-code');
+const icTitle = document.getElementById('ic-title');
+const icDesc = document.getElementById('ic-desc');
+const icSub = document.getElementById('ic-sub');
+
+const INSPECT_MAP = {
+  'knob-0': { code: 'S30', title: 'AMP', desc: 'Input gain & preamp drive.', sub: 'Bridge +OSC for tone · +VCC to wavefold' },
+  'knob-1': { code: 'S31', title: 'FLT', desc: 'Resonant filter: LP left · flat noon · HP right.', sub: 'Bridge +OSC for vocal FM or pings' },
+  'knob-2': { code: 'S32', title: 'MIX', desc: 'Dry / wet balance.', sub: 'Bridge +OSC for 48 kHz ring mod' },
+  'knob-3': { code: 'S33', title: 'CLK', desc: 'Delay sample rate: 3.8 kHz crunch → 2× speed.', sub: 'Bridge +GND crunch · +VCC +1 oct shimmer' },
+  'knob-4': { code: 'S34', title: 'DLY', desc: 'Delay length: string comb left → 20s echo right.', sub: 'Bridge +VCC stereo cloud · +OSC scrub' },
+  'knob-5': { code: 'S35', title: 'FBK', desc: 'Off at noon · dual-mono left · ping-pong right.', sub: 'Bridge +DLY for micro-loops' },
+  'knob-6': { code: 'S36', title: 'OSC', desc: 'Probe pitch from slow LFO to audio rate.', sub: 'Silent until bridged to AMP, FLT, CLK, DLY' },
+  'knob-7': { code: 'S37', title: 'VCC', desc: 'Down = battery brownout · noon = 9V · up = 18V.', sub: 'Outer zones add random self-bends' },
+  'sw-a':   { code: 'SW A', title: 'WAVEFORM', desc: 'Stepped random · Sawtooth · Sine.', sub: 'Synced with left chrome toggle' },
+  'sw-b':   { code: 'SW B', title: 'PLAY MODE', desc: 'Latch (solder) · Live (momentary) · Freeze.', sub: 'Synced with right chrome toggle' },
+  'seed':   { code: 'SEED 3', title: 'DAISY LEDs', desc: 'Top red = VCC / overvolt / clock beat.', sub: 'Bottom red = 3V3 power' },
+  'jack-in':{ code: 'IN', title: 'AUDIO INPUT', desc: 'Tap for mic, stems, or file · scroll for gain.', sub: 'P10 IN pad also acts as a contact mic' },
+  'jack-out':{ code: 'OUT', title: 'MASTER OUT', desc: 'Tap for volume / mute · scroll for level.', sub: 'Bridge IN + OUT for no-input feedback' },
+};
+
+function hideInspectCard() {
+  if (inspectCard) inspectCard.hidden = true;
+}
+
+function showInspectCardFor(el, info) {
+  if (!inspectCard || !info) return;
+  hideTooltip();
+  const boardRect = boardEl.getBoundingClientRect();
+  const rect = el.getBoundingClientRect();
+  const cx = rect.left - boardRect.left + rect.width * 0.5;
+  const cy = rect.top - boardRect.top;
+  const clampedX = Math.max(108, Math.min(boardRect.width - 108, cx));
+  const clampedY = Math.max(76, cy);
+  icCode.textContent = info.code;
+  icTitle.textContent = info.title;
+  icDesc.textContent = info.desc;
+  icSub.textContent = info.sub || '';
+  inspectCard.style.left = `${clampedX}px`;
+  inspectCard.style.top = `${clampedY}px`;
+  inspectCard.hidden = false;
+}
+
+function isInspectActive() {
+  return (!manualDrawer.hidden) || (glanceOverlay && !glanceOverlay.hidden);
+}
+
+if (glanceBtn && glanceOverlay) {
+  glanceBtn.addEventListener('click', () => {
+    const show = glanceOverlay.hidden;
+    glanceOverlay.hidden = !show;
+    glanceBtn.classList.toggle('active', show);
+  });
+}
+
+boardEl.addEventListener('pointermove', (e) => {
+  if (!isInspectActive()) {
+    hideInspectCard();
+    return;
+  }
+  const t = e.target;
+  const knobEl = t.closest('.knob-slot, .fader-slot');
+  if (knobEl && knobEl.dataset.knob !== undefined) {
+    showInspectCardFor(knobEl, INSPECT_MAP[`knob-${knobEl.dataset.knob}`]);
+    return;
+  }
+  const swA = t.closest('#switch-a, #panel-toggle-a');
+  if (swA) { showInspectCardFor(swA, INSPECT_MAP['sw-a']); return; }
+  const swB = t.closest('#switch-b, #panel-toggle-b');
+  if (swB) { showInspectCardFor(swB, INSPECT_MAP['sw-b']); return; }
+  const jackIn = t.closest('#jack-in');
+  if (jackIn) { showInspectCardFor(jackIn, INSPECT_MAP['jack-in']); return; }
+  const jackOut = t.closest('#jack-out');
+  if (jackOut) { showInspectCardFor(jackOut, INSPECT_MAP['jack-out']); return; }
+  const padEl = t.closest('.copper-pad[data-pad]');
+  if (padEl) {
+    const pid = padEl.dataset.pad;
+    const pill = document.querySelector(`#manual-node-grid .m-node-pill[data-node="${pid}"]`);
+    if (pill) {
+      const [code, ...nameParts] = pill.textContent.split(' ');
+      showInspectCardFor(padEl, { code, title: nameParts.join(' '), desc: pill.dataset.desc || '', sub: 'Touch or bridge with another pad' });
+      return;
+    }
+  }
+  hideInspectCard();
+});
+
+boardEl.addEventListener('pointerleave', hideInspectCard);
+boardEl.addEventListener('pointerdown', hideInspectCard);
 
 // Delayed floating hover tooltips (350ms hover intent; instantly dismissed on pointerdown/drag)
 function hideTooltip() {
@@ -689,6 +786,7 @@ function bindHoverTips(root = document) {
     el.dataset.tipBound = '1';
     el.addEventListener('pointerenter', (e) => {
       if (e.pointerType !== 'mouse') return;
+      if (isInspectActive() && boardEl.contains(el)) return;
       hoveredTip = el.dataset.tip || '';
       if (hoveredTip) {
         clearTimeout(tipTimer);
