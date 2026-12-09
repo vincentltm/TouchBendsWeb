@@ -188,6 +188,35 @@ html, body {
   display: block;
   pointer-events: none;
   z-index: 2;
+  transition: opacity 0.16s ease;
+}
+
+.signal-arrows-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.sig-arrow {
+  fill: none;
+  stroke: #f5d98a;
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(245, 217, 138, 0.92));
+  transition: opacity 0.16s ease;
+}
+
+.sig-arrow.lit {
+  opacity: 1;
+}
+
+.touch2-board.sig-focus .faceplate-svg {
+  opacity: 0.28;
 }
 
 /* ---------- Top-Right Cutout Bay (Hand-Drawn Gold Icons) ---------- */

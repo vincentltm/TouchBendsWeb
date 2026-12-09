@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.json">
   <title>TOUCH BENDS</title>
-  <link rel="stylesheet" href="./styles.css?v=46">
+  <link rel="stylesheet" href="./styles.css?v=47">
 </head>
 <body>
   <div class="desk">
@@ -95,6 +95,33 @@
             <button id="btn-seed-reset" class="seed-rst-btn" type="button" data-tip="Daisy Seed RESET — reboot &amp; flush delay" aria-label="Daisy Seed Reset"></button>
           </div>
           <img class="faceplate-svg" src="./assets/faceplate.svg?v=3" alt="TouchBends Faceplate" draggable="false">
+
+          <!-- Glowing signal-flow arrow overlay (lit when hovering SIGNAL PATH nodes in the Manual) -->
+          <svg id="signal-arrows-svg" class="signal-arrows-svg" viewBox="0 0 998 848" aria-hidden="true">
+            <defs>
+              <marker id="sig-ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 8.5 5 L 1 8.5" fill="none" stroke="#f5d98a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </marker>
+            </defs>
+            <!-- IN -> AMP -->
+            <path class="sig-arrow" data-stages="in amp all" d="M 132 162 C 165 250, 148 485, 178 638" marker-end="url(#sig-ah)"/>
+            <!-- AMP -> FLT -->
+            <path class="sig-arrow" data-stages="amp flt all" d="M 186 606 C 170 562, 172 528, 194 498" marker-end="url(#sig-ah)"/>
+            <!-- FLT -> MIX -->
+            <path class="sig-arrow" data-stages="flt mix all" d="M 294 462 L 354 462" marker-end="url(#sig-ah)"/>
+            <!-- FLT/AMP -> CLK (delay send) -->
+            <path class="sig-arrow" data-stages="amp flt dly all" d="M 278 666 C 378 666, 488 614, 558 518" marker-end="url(#sig-ah)"/>
+            <!-- CLK -> DLY -->
+            <path class="sig-arrow" data-stages="dly all" d="M 662 462 L 722 462" marker-end="url(#sig-ah)"/>
+            <!-- DLY -> FBK -->
+            <path class="sig-arrow" data-stages="dly all" d="M 840 498 C 874 544, 874 598, 842 638" marker-end="url(#sig-ah)"/>
+            <!-- FBK -> CLK (feedback return) -->
+            <path class="sig-arrow" data-stages="dly all" d="M 728 666 C 646 650, 602 595, 598 524" marker-end="url(#sig-ah)"/>
+            <!-- CLK/DELAY -> MIX -->
+            <path class="sig-arrow" data-stages="dly mix all" d="M 542 462 L 480 462" marker-end="url(#sig-ah)"/>
+            <!-- MIX -> OUT -->
+            <path class="sig-arrow" data-stages="mix out all" d="M 468 400 C 520 342, 472 288, 354 288 C 266 288, 198 292, 148 293" marker-end="url(#sig-ah)"/>
+          </svg>
 
           <!-- Top-right cutout bay: hand-drawn gold icons (? on left ... Power + LED on far right) -->
           <div class="cutout-bay">
@@ -450,25 +477,25 @@
         <p class="m-hover-note m-hover-note-row">Hover any knob or pad to inspect it.</p>
 
         <!-- Compact Signal Path Schematic -->
-        <div class="m-signal-box" aria-label="Signal path">
+        <div class="m-signal-box" aria-label="Signal path" data-sig="all">
           <div class="m-sig-lbl">SIGNAL PATH</div>
           <div class="m-sig-row">
-            <span class="m-sig-node" data-hl="#jack-in, .copper-pad[data-pad='10']">IN</span>
+            <span class="m-sig-node" data-sig="in" data-hl="#jack-in, .copper-pad[data-pad='10']">IN</span>
             <span class="m-sig-arr">→</span>
-            <span class="m-sig-node" data-hl=".knob-slot[data-knob='0'], .copper-pad[data-pad='8']">AMP</span>
+            <span class="m-sig-node" data-sig="amp" data-hl=".knob-slot[data-knob='0'], .copper-pad[data-pad='8']">AMP</span>
             <span class="m-sig-arr">→</span>
-            <span class="m-sig-node" data-hl=".knob-slot[data-knob='1'], .copper-pad[data-pad='4']">FLT</span>
+            <span class="m-sig-node" data-sig="flt" data-hl=".knob-slot[data-knob='1'], .copper-pad[data-pad='4']">FLT</span>
             <span class="m-sig-arr">→</span>
-            <span class="m-sig-node m-sig-dly" data-hl=".knob-slot[data-knob='3'], .knob-slot[data-knob='4'], .knob-slot[data-knob='5'], .copper-pad[data-pad='2'], .copper-pad[data-pad='6'], .copper-pad[data-pad='9']">DELAY</span>
+            <span class="m-sig-node m-sig-dly" data-sig="dly" data-hl=".knob-slot[data-knob='3'], .knob-slot[data-knob='4'], .knob-slot[data-knob='5'], .copper-pad[data-pad='2'], .copper-pad[data-pad='6'], .copper-pad[data-pad='9']">DELAY</span>
             <span class="m-sig-arr">→</span>
-            <span class="m-sig-node" data-hl=".knob-slot[data-knob='2'], .copper-pad[data-pad='0']">MIX</span>
+            <span class="m-sig-node" data-sig="mix" data-hl=".knob-slot[data-knob='2'], .copper-pad[data-pad='0']">MIX</span>
             <span class="m-sig-arr">→</span>
-            <span class="m-sig-node" data-hl="#jack-out, .copper-pad[data-pad='11']">OUT</span>
+            <span class="m-sig-node" data-sig="out" data-hl="#jack-out, .copper-pad[data-pad='11']">OUT</span>
           </div>
           <div class="m-sig-sub">
-            <span class="m-sig-tap" data-hl=".fader-left, .copper-pad[data-pad='3']"><b>OSC</b> probe</span>
-            <span class="m-sig-tap" data-hl=".copper-pad[data-pad='5']"><b>GND</b> 0V</span>
-            <span class="m-sig-tap" data-hl=".fader-right, .copper-pad[data-pad='7']"><b>VCC</b> 0-18V rail</span>
+            <span class="m-sig-tap" data-sig="all" data-hl=".fader-left, .copper-pad[data-pad='3']"><b>OSC</b> probe</span>
+            <span class="m-sig-tap" data-sig="all" data-hl=".copper-pad[data-pad='5']"><b>GND</b> 0V</span>
+            <span class="m-sig-tap" data-sig="all" data-hl=".fader-right, .copper-pad[data-pad='7']"><b>VCC</b> 0-18V rail</span>
           </div>
         </div>
 
@@ -553,6 +580,6 @@
     <div id="hover-tooltip" class="hover-tooltip" hidden aria-hidden="true"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=47"></script>
+  <script type="module" src="./js/app.js?v=48"></script>
 </body>
 </html>

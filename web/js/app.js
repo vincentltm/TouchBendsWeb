@@ -567,11 +567,31 @@ document.getElementById('btn-close-manual').addEventListener('click', () => {
 });
 
 // Interactive Manual: highlight physical controls & circuit nodes on the board
+const signalArrowsSvg = document.getElementById('signal-arrows-svg');
 let activeManualHl = [];
+
+function clearSignalArrows() {
+  boardEl.classList.remove('sig-focus');
+  if (signalArrowsSvg) {
+    signalArrowsSvg.querySelectorAll('.sig-arrow.lit').forEach((p) => p.classList.remove('lit'));
+  }
+}
+
+function showSignalArrows(stage) {
+  clearSignalArrows();
+  if (!stage || !signalArrowsSvg) return;
+  boardEl.classList.add('sig-focus');
+  signalArrowsSvg.querySelectorAll('.sig-arrow').forEach((p) => {
+    const stages = (p.dataset.stages || '').split(' ');
+    if (stages.includes(stage)) p.classList.add('lit');
+  });
+}
+
 function clearManualHighlight() {
   for (const el of activeManualHl) el.classList.remove('manual-hl');
   activeManualHl = [];
   boardEl.classList.remove('step-focus');
+  clearSignalArrows();
 }
 
 function highlightBoardSelector(selector, dimOthers = false) {
@@ -708,7 +728,7 @@ async function previewGuideStep(item) {
     await ensureTempStem('drums');
     if (activeGuideStep !== step) return;
     setKnobValue(1, 0.20, false); // ~9 o'clock (low-pass)
-    setKnobValue(2, 0.25, false);
+    setKnobValue(2, 0.50, false); // MIX at center
     const fltFrames = [
       { pads: [4, 5], fader: 0.44, wave: 0, hl: '.copper-pad[data-pad="4"], .copper-pad[data-pad="5"], .knob-slot[data-knob="1"]' }, // GND pulls down
       { pads: [4, 7], fader: 0.44, wave: 0, hl: '.copper-pad[data-pad="4"], .copper-pad[data-pad="7"], .knob-slot[data-knob="1"]' }, // VCC pulls up
@@ -844,9 +864,28 @@ async function previewGuideStep(item) {
   }
 }
 
+const signalBoxEl = document.querySelector('.m-signal-box');
+if (signalBoxEl) {
+  signalBoxEl.addEventListener('pointerenter', () => {
+    showSignalArrows('all');
+  });
+  signalBoxEl.addEventListener('pointerleave', () => {
+    clearManualHighlight();
+  });
+}
+
 document.querySelectorAll('.m-signal-box [data-hl]').forEach((node) => {
-  node.addEventListener('pointerenter', () => highlightBoardSelector(node.dataset.hl, true));
-  node.addEventListener('pointerleave', () => clearManualHighlight());
+  node.addEventListener('pointerenter', (e) => {
+    e.stopPropagation();
+    highlightBoardSelector(node.dataset.hl, true);
+    showSignalArrows(node.dataset.sig || 'all');
+  });
+  node.addEventListener('pointerleave', () => {
+    clearManualHighlight();
+    if (signalBoxEl && signalBoxEl.matches(':hover')) {
+      showSignalArrows('all');
+    }
+  });
 });
 
 document.querySelectorAll('.m-guide li[data-hl]').forEach((item) => {
