@@ -712,7 +712,7 @@ async function previewGuideStep(item) {
       idx++;
     };
     tick();
-    guideDemoTimer = setInterval(tick, 1200);
+    guideDemoTimer = setInterval(tick, 2200);
     return;
   }
 
@@ -738,7 +738,7 @@ async function previewGuideStep(item) {
       idx++;
     };
     tick();
-    guideDemoTimer = setInterval(tick, 1000);
+    guideDemoTimer = setInterval(tick, 1800);
     return;
   }
 
@@ -809,7 +809,7 @@ async function previewGuideStep(item) {
       idx++;
     };
     tick();
-    guideDemoTimer = setInterval(tick, 750);
+    guideDemoTimer = setInterval(tick, 1450);
     return;
   }
 
@@ -827,7 +827,7 @@ async function previewGuideStep(item) {
       idx++;
     };
     tick();
-    guideDemoTimer = setInterval(tick, 1150);
+    guideDemoTimer = setInterval(tick, 2400);
     return;
   }
 
@@ -854,7 +854,7 @@ async function previewGuideStep(item) {
       idx++;
     };
     tick();
-    guideDemoTimer = setInterval(tick, 1100);
+    guideDemoTimer = setInterval(tick, 2200);
     return;
   }
 }
