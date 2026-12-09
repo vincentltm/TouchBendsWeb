@@ -47,7 +47,6 @@ let liveBridges = [];
 const boardEl = document.getElementById('hardware');
 const wireSvg = document.getElementById('wire-layer');
 const paramToast = document.getElementById('param-toast');
-const vccReadout = document.getElementById('vcc-readout');
 const vccLed = document.getElementById('vcc-led');
 const powerBtn = document.getElementById('btn-power');
 const powerLabel = document.getElementById('power-label');
@@ -550,62 +549,6 @@ document.getElementById('btn-close-manual').addEventListener('click', () => {
   syncDrawerState();
 });
 
-// Clickable bend cards & Random Bend dice inside Manual
-const randomBendBtn = document.getElementById('btn-random-bend');
-if (randomBendBtn) {
-  const explorePairs = [
-    [3, 8], [3, 4], [3, 2], [3, 6], [7, 8], [2, 5],
-    [2, 6], [6, 7], [6, 9], [5, 6], [1, 2], [10, 11],
-    [11, 2], [4, 8], [0, 3], [5, 7],
-  ];
-  randomBendBtn.addEventListener('click', () => {
-    const pick = explorePairs[Math.floor(Math.random() * explorePairs.length)];
-    placedPads.clear();
-    const strength = (pick[0] === 6 && pick[1] === 7) ? 0.60 : 0.85;
-    placedPads.set(pick[0], strength);
-    placedPads.set(pick[1], strength);
-    if (Math.random() < 0.30) {
-      const third = Math.floor(Math.random() * 10);
-      if (!placedPads.has(third) && third !== 1) placedPads.set(third, 0.72);
-    }
-    pushPadsToEngine();
-    renderTraces();
-    ensureAudio();
-    const label = Array.from(placedPads.keys()).map((id) => PADS[id].name).join(' + ');
-    showToast(label);
-  });
-}
-
-document.querySelectorAll('.m-bend').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const spec = btn.dataset.tryPads || '';
-    if (btn.dataset.tryOsc !== undefined) {
-      setOscModeUI(parseInt(btn.dataset.tryOsc, 10));
-    }
-    if (btn.dataset.tryDly !== undefined) {
-      setKnobValue(4, parseFloat(btn.dataset.tryDly), false);
-    }
-    if (btn.dataset.tryFbk !== undefined) {
-      setKnobValue(5, parseFloat(btn.dataset.tryFbk), false);
-    }
-    if (btn.dataset.tryVcc !== undefined) {
-      setKnobValue(7, parseFloat(btn.dataset.tryVcc), false);
-    }
-    placedPads.clear();
-    for (const pair of spec.split(',')) {
-      const [a, b] = pair.split('-').map((n) => parseInt(n, 10));
-      const str = (a === 6 && b === 7) ? 0.60 : 0.88;
-      if (!Number.isNaN(a)) placedPads.set(a, str);
-      if (!Number.isNaN(b)) placedPads.set(b, str);
-    }
-    pushPadsToEngine();
-    renderTraces();
-    ensureAudio();
-    const label = btn.querySelector('.m-bend-pair')?.textContent || 'BEND';
-    showToast(label);
-  });
-});
-
 // Interactive Manual: highlight physical controls & circuit nodes on the board
 let activeManualHl = [];
 function clearManualHighlight() {
@@ -894,46 +837,6 @@ document.querySelectorAll('.m-guide li[data-step]').forEach((item) => {
     previewGuideStep(item);
   });
 });
-
-const nodeReadoutText = document.querySelector('#manual-node-readout .m-node-text');
-const nodeTryBtn = document.getElementById('manual-node-try');
-let selectedNodeTrySpec = '';
-
-document.querySelectorAll('#manual-node-grid .m-node-pill').forEach((pill) => {
-  const pid = pill.dataset.node;
-  const selectNode = () => {
-    document.querySelectorAll('#manual-node-grid .m-node-pill.active').forEach((p) => p.classList.remove('active'));
-    pill.classList.add('active');
-    if (nodeReadoutText) nodeReadoutText.textContent = pill.dataset.desc || '';
-    selectedNodeTrySpec = pill.dataset.try || '';
-    if (nodeTryBtn) nodeTryBtn.hidden = !selectedNodeTrySpec;
-    highlightBoardSelector(`.copper-pad[data-pad="${pid}"]`);
-  };
-  pill.addEventListener('pointerenter', () => highlightBoardSelector(`.copper-pad[data-pad="${pid}"]`));
-  pill.addEventListener('pointerleave', () => {
-    const activePill = document.querySelector('#manual-node-grid .m-node-pill.active');
-    highlightBoardSelector(activePill ? `.copper-pad[data-pad="${activePill.dataset.node}"]` : '');
-  });
-  pill.addEventListener('click', selectNode);
-});
-
-if (nodeTryBtn) {
-  nodeTryBtn.addEventListener('click', () => {
-    if (!selectedNodeTrySpec) return;
-    placedPads.clear();
-    for (const pair of selectedNodeTrySpec.split(',')) {
-      const [a, b] = pair.split('-').map((n) => parseInt(n, 10));
-      const str = (a === 6 && b === 7) ? 0.60 : 0.88;
-      if (!Number.isNaN(a)) placedPads.set(a, str);
-      if (!Number.isNaN(b)) placedPads.set(b, str);
-    }
-    pushPadsToEngine();
-    renderTraces();
-    ensureAudio();
-    const label = Array.from(placedPads.keys()).map((id) => PADS[id].name).join(' + ');
-    showToast(label);
-  });
-}
 
 document.getElementById('btn-close-manual').addEventListener('click', () => {
   clearManualHighlight();

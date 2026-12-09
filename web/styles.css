@@ -338,15 +338,6 @@ html, body {
   background: rgba(255, 70, 50, 0.25);
 }
 
-.vcc-val {
-  font-family: var(--font-mono);
-  font-size: 9px;
-  color: #9c813c;
-  font-variant-numeric: tabular-nums;
-}
-
-.vcc-val:empty { display: none; }
-
 .rec-btn.recording {
   color: #ff6b5e;
   border-color: rgba(255, 107, 94, 0.55);
@@ -1129,8 +1120,7 @@ html, body {
   color: #9c9689;
 }
 
-.m-signal-box,
-.m-philosophy {
+.m-signal-box {
   background: #161513;
   border: 1px solid #282620;
   border-radius: 6px;
@@ -1204,13 +1194,6 @@ html, body {
 .m-sig-tap:hover,
 .m-sig-tap:hover b {
   color: var(--gold);
-}
-
-.m-philosophy p {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.55;
-  color: #c2bcb0;
 }
 
 .m-guide {
@@ -1354,98 +1337,13 @@ html, body {
   font-weight: 600;
 }
 
-.m-footer-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 16px;
-  padding-top: 14px;
-}
-
-.m-top-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
 .m-glance-btn.active {
   background: rgba(209, 173, 106, 0.20);
   border-color: var(--gold);
   color: #f5f3ee;
 }
 
-.m-card-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.m-mini-card {
-  background: #161513;
-  border: 1px solid #2b2822;
-  border-radius: 5px;
-  padding: 7px 7px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.m-mc-k {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  color: var(--gold);
-}
-
-.m-mc-v {
-  font-size: 9.5px;
-  line-height: 1.4;
-  color: #b8b2a5;
-}
-
-.m-inspect-tip {
-  margin: 0 0 10px;
-  font-size: 10px;
-  color: var(--bench-muted);
-}
-
-.m-bend-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 5px;
-}
-
-.m-bend.m-bend-card {
-  width: 100%;
-  background: #161513;
-  border: 1px solid #282620;
-  border-radius: 4px;
-  padding: 6px 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  text-align: left;
-  cursor: pointer;
-  font-family: var(--font-mono);
-  transition: border-color 0.08s, background 0.08s;
-}
-
-.m-bend.m-bend-card:hover {
-  border-color: var(--gold-dim);
-  background: rgba(209, 173, 106, 0.08);
-}
-
-.m-bend.m-bend-card .m-bend-pair {
-  font-size: 10px;
-}
-
-.m-bend.m-bend-card .m-bend-desc {
-  font-size: 9.5px;
-}
-
-/* On-board "At a Glance" callout tags overlay */
+/* On-board "Controls" callout tags overlay */
 .glance-overlay {
   position: absolute;
   inset: 0;
@@ -1532,111 +1430,15 @@ html, body {
 .ic-sub:empty { display: none; }
 
 .m-hint {
-  margin: 0 0 8px;
-  font-size: 10px;
-  color: var(--bench-muted);
-}
-
-.m-dl-interactive > div {
-  padding: 4px 5px;
-  margin: 0 -5px;
-  border-radius: 3px;
-  cursor: pointer;
-  transition: background 0.08s;
-}
-
-.m-dl-interactive > div:hover,
-.m-dl-interactive > div.active {
-  background: rgba(209, 173, 106, 0.10);
-}
-
-.m-group-lbl {
-  margin: 10px 0 4px;
-  font-size: 9.5px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--bench-muted);
-}
-
-.m-group-lbl:first-child { margin-top: 0; }
-
-.m-node-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5px;
-  margin-bottom: 8px;
-}
-
-.m-node-pill {
-  appearance: none;
-  background: #171614;
-  border: 1px solid #302d26;
-  color: #d6d0c2;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.04em;
-  padding: 5px 4px;
-  border-radius: 3px;
-  cursor: pointer;
-  transition: border-color 0.08s, color 0.08s, background 0.08s;
-}
-
-.m-node-pill:hover,
-.m-node-pill.active {
-  border-color: var(--gold);
-  color: var(--gold);
-  background: rgba(209, 173, 106, 0.10);
-}
-
-.m-node-readout {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 9px;
-  background: #151412;
-  border: 1px solid #2b2822;
-  border-radius: 4px;
-  min-height: 44px;
-}
-
-.m-node-text {
-  font-size: 10.5px;
-  line-height: 1.45;
-  color: #c2bcb0;
-}
-
-.m-node-try {
-  appearance: none;
-  flex-shrink: 0;
-  background: rgba(209, 173, 106, 0.14);
-  border: 1px solid var(--gold-dim);
-  color: var(--gold);
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  padding: 4px 7px;
-  border-radius: 3px;
-  cursor: pointer;
-}
-
-.m-node-try:hover {
-  border-color: var(--gold);
-  color: #f5f3ee;
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: #9c9689;
 }
 
 .m-inline-link {
   color: var(--gold);
   text-decoration: underline;
   text-underline-offset: 2px;
-}
-
-.m-tips code {
-  background: #1c1b18;
-  border: 1px solid #2d2a24;
-  padding: 0 4px;
-  border-radius: 2px;
-  color: #e6dfd0;
-  font-size: 10px;
 }
 
 /* Spotlight dim: gently dims unrelated board controls while inspecting a Manual step */
@@ -1675,87 +1477,6 @@ html, body {
   fill: #3d3119 !important;
   stroke: #f5df9c !important;
   stroke-width: 5 !important;
-}
-
-.m-list {
-  display: flex;
-  flex-direction: column;
-}
-
-.m-bend {
-  appearance: none;
-  width: 100%;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid #1c1b18;
-  padding: 6px 2px;
-  display: grid;
-  grid-template-columns: 122px 1fr;
-  align-items: baseline;
-  gap: 8px;
-  text-align: left;
-  cursor: pointer;
-  font-family: var(--font-mono);
-  transition: background 0.06s;
-}
-
-.m-bend:hover {
-  background: rgba(242, 240, 234, 0.04);
-}
-
-.m-bend:hover .m-bend-pair { color: #f2f0ea; }
-
-.m-bend-pair {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--gold);
-  letter-spacing: 0.03em;
-}
-
-.m-bend-desc {
-  font-size: 11px;
-  color: #b5afa2;
-}
-
-.m-dl {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.m-dl > div {
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  align-items: baseline;
-  gap: 8px;
-  padding: 5px 0;
-  border-bottom: 1px solid #1c1b18;
-  font-size: 11px;
-}
-
-.m-dl dt {
-  color: var(--gold);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.m-dl dd {
-  margin: 0;
-  color: #b5afa2;
-}
-
-.m-sw-inline {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.m-ico {
-  width: 15px;
-  height: 11px;
-  color: var(--gold);
-  vertical-align: middle;
 }
 
 .m-actions {
