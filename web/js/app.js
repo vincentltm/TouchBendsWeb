@@ -743,30 +743,39 @@ async function previewGuideStep(item) {
   }
 
   if (step === 'filter') {
-    // Show core circuit-voltage rule on FLT: GND pulls down, VCC pulls up, OSC modulates
+    // Show core circuit-voltage rule on FLT: GND pulls down, VCC pulls up, OSC modulates (smooth & unhurried)
     await ensureTempStem('synth');
     if (activeGuideStep !== step) return;
     setKnobValue(1, 0.36, false);
     setKnobValue(2, 0.25, false);
     const fltFrames = [
-      { pads: [4, 5], fader: 0.42, wave: 0, hl: '.copper-pad[data-pad="4"], .copper-pad[data-pad="5"], .knob-slot[data-knob="1"]' }, // GND pulls down
-      { pads: [4, 7], fader: 0.42, wave: 0, hl: '.copper-pad[data-pad="4"], .copper-pad[data-pad="7"], .knob-slot[data-knob="1"]' }, // VCC pulls up
+      { pads: [4, 5], fader: 0.44, wave: 0, hl: '.copper-pad[data-pad="4"], .copper-pad[data-pad="5"], .knob-slot[data-knob="1"]' }, // GND pulls down
+      { pads: [4, 7], fader: 0.44, wave: 0, hl: '.copper-pad[data-pad="4"], .copper-pad[data-pad="7"], .knob-slot[data-knob="1"]' }, // VCC pulls up
       { pads: [3, 4], fader: 0.46, wave: 0, hl: '.copper-pad[data-pad="3"], .copper-pad[data-pad="4"], .fader-left, .knob-slot[data-knob="1"]' }, // OSC modulates
     ];
     let idx = 0;
     const tick = () => {
       const f = fltFrames[idx % fltFrames.length];
-      placedPads.clear();
-      for (const p of f.pads) placedPads.set(p, 0.88);
       setKnobValue(6, f.fader, false);
       setOscModeUI(f.wave);
       highlightBoardSelector(f.hl, true);
-      pushPadsToEngine();
-      renderTraces();
+      // Smoothly ramp pressure in over ~240ms instead of an abrupt jump
+      let stepNum = 0;
+      const rampSteps = 6;
+      const ramp = setInterval(() => {
+        if (activeGuideStep !== step) { clearInterval(ramp); return; }
+        stepNum++;
+        const p = 0.85 * (stepNum / rampSteps);
+        placedPads.clear();
+        for (const pid of f.pads) placedPads.set(pid, p);
+        pushPadsToEngine();
+        renderTraces();
+        if (stepNum >= rampSteps) clearInterval(ramp);
+      }, 40);
       idx++;
     };
     tick();
-    guideDemoTimer = setInterval(tick, 1150);
+    guideDemoTimer = setInterval(tick, 2200);
     return;
   }
 
