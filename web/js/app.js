@@ -695,16 +695,16 @@ async function previewGuideStep(item) {
   };
 
   if (step === 'osc') {
-    // Hold OSC + AMP while sweeping OSC fader and stepping SW A through all 3 waveforms
+    // Hold OSC + AMP at clear audio-rate pitches while stepping SW A through Sine, Saw, and Stepped Random noise
     placedPads.clear();
     placedPads.set(3, 0.85);
     placedPads.set(8, 0.85);
     highlightBoardSelector('.copper-pad[data-pad="3"], .copper-pad[data-pad="8"], .fader-left, #switch-a, #panel-toggle-a', true);
     const oscFrames = [
-      { fader: 0.35, wave: 2 }, // Stepped Random
-      { fader: 0.62, wave: 1 }, // Sawtooth
-      { fader: 0.48, wave: 0 }, // Sine
-      { fader: 0.72, wave: 1 }, // Higher Saw
+      { fader: 0.78, wave: 0 }, // Pure audible Sine
+      { fader: 0.72, wave: 1 }, // Buzzing Sawtooth
+      { fader: 0.88, wave: 2 }, // Audio-rate Stepped Random noise
+      { fader: 0.85, wave: 0 }, // Higher Sine
     ];
     let idx = 0;
     const tick = () => {
@@ -716,7 +716,35 @@ async function previewGuideStep(item) {
       idx++;
     };
     tick();
-    guideDemoTimer = setInterval(tick, 950);
+    guideDemoTimer = setInterval(tick, 1000);
+    return;
+  }
+
+  if (step === 'filter') {
+    // Show core circuit-voltage rule on FLT: GND pulls down, VCC pulls up, OSC modulates
+    await ensureTempStem('synth');
+    if (activeGuideStep !== step) return;
+    setKnobValue(1, 0.36, false);
+    setKnobValue(2, 0.25, false);
+    const fltFrames = [
+      { pads: [4, 5], fader: 0.42, wave: 0, hl: '.copper-pad[data-pad="4"], .copper-pad[data-pad="5"], .knob-slot[data-knob="1"]' }, // GND pulls down
+      { pads: [4, 7], fader: 0.42, wave: 0, hl: '.copper-pad[data-pad="4"], .copper-pad[data-pad="7"], .knob-slot[data-knob="1"]' }, // VCC pulls up
+      { pads: [3, 4], fader: 0.46, wave: 0, hl: '.copper-pad[data-pad="3"], .copper-pad[data-pad="4"], .fader-left, .knob-slot[data-knob="1"]' }, // OSC modulates
+    ];
+    let idx = 0;
+    const tick = () => {
+      const f = fltFrames[idx % fltFrames.length];
+      placedPads.clear();
+      for (const p of f.pads) placedPads.set(p, 0.88);
+      setKnobValue(6, f.fader, false);
+      setOscModeUI(f.wave);
+      highlightBoardSelector(f.hl, true);
+      pushPadsToEngine();
+      renderTraces();
+      idx++;
+    };
+    tick();
+    guideDemoTimer = setInterval(tick, 1150);
     return;
   }
 
