@@ -1084,6 +1084,13 @@ html, body {
   margin-bottom: 14px;
 }
 
+.manual-byline {
+  margin: 0 0 5px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--gold);
+}
+
 .manual-intro {
   margin: 0;
   color: #ccc6b8;
@@ -1100,8 +1107,18 @@ html, body {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 14px;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+
+.m-top-link {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.m-hover-note-row {
+  margin: 0 0 12px;
 }
 
 .m-hover-note {
