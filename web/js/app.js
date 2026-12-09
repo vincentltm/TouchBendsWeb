@@ -628,9 +628,18 @@ function highlightBoardSelector(selector, dimOthers = false) {
 let activeGuideStep = null;
 let preHoverPads = null;
 let preHoverVcc = null;
+let guideDemoTimer = null;
 const manualGuideEl = document.querySelector('.m-guide');
 
+function stopGuideDemoTimer() {
+  if (guideDemoTimer) {
+    clearInterval(guideDemoTimer);
+    guideDemoTimer = null;
+  }
+}
+
 function restoreGuideHover() {
+  stopGuideDemoTimer();
   if (!activeGuideStep) return;
   const prev = activeGuideStep;
   activeGuideStep = null;
@@ -666,8 +675,30 @@ function previewGuideStep(item) {
     placedPads.set(3, 0.85);
     placedPads.set(8, 0.85);
   } else if (step === 'delay') {
-    placedPads.set(2, 0.85);
-    placedPads.set(5, 0.85);
+    // Animate pulsing CLK+DLY and DLY+GND on and off so fresh audio keeps feeding the delay
+    const frames = [
+      [2, 6], // CLK + DLY stutter
+      null,   // release to let fresh delay audio in
+      [5, 6], // DLY + GND bitcrush/skips
+      null,   // release
+      [2, 7], // CLK + VCC shimmer
+      null,   // release
+    ];
+    let idx = 0;
+    const applyFrame = () => {
+      placedPads.clear();
+      const pair = frames[idx % frames.length];
+      if (pair) {
+        placedPads.set(pair[0], 0.82);
+        placedPads.set(pair[1], 0.82);
+      }
+      pushPadsToEngine();
+      renderTraces();
+      idx++;
+    };
+    applyFrame();
+    guideDemoTimer = setInterval(applyFrame, 750);
+    return;
   } else if (step === 'voltage') {
     preHoverVcc = knobs[7];
     setKnobValue(7, 0.88, false);
