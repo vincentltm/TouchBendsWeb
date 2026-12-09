@@ -1271,13 +1271,22 @@ function wirePanelToggle(el, orderedVals, getCurrent, applyVal, angleDeg) {
         }
       }
     };
-    const onUp = () => {
+    const onUp = (ev) => {
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('pointerup', onUp);
       el.removeEventListener('pointercancel', onUp);
       if (!dragged) {
-        const curIdx = orderedVals.indexOf(getCurrent());
-        applyVal(orderedVals[(curIdx + 1) % orderedVals.length]);
+        // Direct positional click along the switch's exact screen-space throw axis:
+        // left/bottom-left -> index 0 (Rnd / Latch), center -> index 1 (Saw / Live), right/top-right -> index 2 (Sin / Freeze)
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.5;
+        const localX = (ev.clientX - cx) * cosA + (ev.clientY - cy) * sinA;
+        const zone = Math.max(rect.width, rect.height) * 0.16;
+        let targetIdx = 1;
+        if (localX < -zone) targetIdx = 0;
+        else if (localX > zone) targetIdx = 2;
+        applyVal(orderedVals[targetIdx]);
       }
     };
     el.addEventListener('pointermove', onMove);
