@@ -498,20 +498,24 @@
                 <span class="m-step-title">3. Shape the filter</span>
                 <p>Touch <b>FLT</b> and <b>GND</b> to pull the filter dark, <b>FLT</b> and <b>VCC</b> to open it bright, or <b>FLT</b> and <b>OSC</b> to modulate it with the oscillator.</p>
               </li>
+              <li data-hl=".copper-pad[data-pad='3'], .copper-pad[data-pad='2'], .fader-left, #panel-toggle-a" data-step="chorus">
+                <span class="m-step-title">4. Analog chorus</span>
+                <p>Bends can be subtle too. Set <b>DLY</b> short, pull <b>OSC</b> slow on <b>Sine</b>, and lightly bridge <b>OSC</b> and <b>CLK</b> for warm pitch vibrato and stereo chorus.</p>
+              </li>
               <li data-hl=".copper-pad[data-pad='2'], .copper-pad[data-pad='6'], .copper-pad[data-pad='5']" data-step="delay">
-                <span class="m-step-title">4. Bend the delay</span>
+                <span class="m-step-title">5. Bend the delay</span>
                 <p>Touch <b>CLK</b> and <b>GND</b> to slow the delay into lo-fi grit. Try <b>CLK</b> and <b>DLY</b> for stutters, <b>CLK</b> and <b>VCC</b> for octave shimmer, or <b>DLY</b> and <b>VCC</b> for a stereo cloud.</p>
               </li>
               <li data-hl=".fader-right, .seed-recess" data-step="voltage">
-                <span class="m-step-title">5. Starve or push the voltage</span>
+                <span class="m-step-title">6. Starve or push the voltage</span>
                 <p><b>VCC</b> is normal 9V in the middle. Pull it down to starve the battery: the preamp drives earlier, repeats get crunchy, and touching more pads drags the voltage down further. Push it up to overvolt the circuit so held bends drift and random shorts pop in. The top red LED on the Daisy shows the rail.</p>
               </li>
               <li data-hl="#panel-toggle-b, .copper-pad[data-pad='1']" data-step="reverse">
-                <span class="m-step-title">6. Latch, freeze &amp; reset</span>
+                <span class="m-step-title">7. Latch, freeze &amp; reset</span>
                 <p>Use the right switch to <b>Latch</b> bends hands-free or <b>Freeze</b> the delay buffer. Touch <b>RST</b> and <b>GND</b> to clear the delay, or <b>CLK</b> and <b>RST</b> to play backward.</p>
               </li>
               <li>
-                <span class="m-step-title">7. Explore</span>
+                <span class="m-step-title">8. Explore</span>
                 <p>Bridge as many pads as you can reach. Stack three or four at once, turn knobs while holding a bend, or open the <b>Bends</b> list for ideas.</p>
               </li>
             </ol>
@@ -549,6 +553,6 @@
     <div id="hover-tooltip" class="hover-tooltip" hidden aria-hidden="true"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=45"></script>
+  <script type="module" src="./js/app.js?v=46"></script>
 </body>
 </html>

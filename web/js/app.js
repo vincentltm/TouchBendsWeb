@@ -740,6 +740,30 @@ async function previewGuideStep(item) {
     return;
   }
 
+  if (step === 'chorus') {
+    // Subtle musical analog chorus: KEYS + short DLY + slow Sine OSC lightly touching CLK
+    await ensureTempStem('keys');
+    if (activeGuideStep !== step) return;
+    const chorusKnobs = [0.50, 0.32, 0.57, 0.50, 0.24, 0.74, 0.15, 0.48];
+    chorusKnobs.forEach((v, i) => setKnobValue(i, v, false));
+    setOscModeUI(0); // Sine
+    setPlayModeUI('live');
+    highlightBoardSelector('.copper-pad[data-pad="3"], .copper-pad[data-pad="2"], .fader-left, #switch-a, #panel-toggle-a, .knob-slot[data-knob="4"]', true);
+    const clkDepths = [0.51, 0.36, 0.58];
+    let idx = 0;
+    const tick = () => {
+      placedPads.clear();
+      placedPads.set(3, 0.85);
+      placedPads.set(2, clkDepths[idx % clkDepths.length]);
+      pushPadsToEngine();
+      renderTraces();
+      idx++;
+    };
+    tick();
+    guideDemoTimer = setInterval(tick, 2200);
+    return;
+  }
+
   if (step === 'delay') {
     await ensureTempStem('drums');
     if (activeGuideStep !== step) return;
