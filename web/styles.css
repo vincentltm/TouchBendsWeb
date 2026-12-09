@@ -721,6 +721,53 @@ html, body {
   display: block;
 }
 
+/* Physical 3-way chrome bat-handle toggle switches on the lower Touch 2 pad panel */
+.panel-toggle {
+  position: absolute;
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 0;
+  width: 12.8%;
+  aspect-ratio: 64 / 40;
+  cursor: pointer;
+  z-index: 12;
+  touch-action: none;
+  outline: none;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.72));
+  transition: filter 0.1s ease;
+}
+
+.panel-toggle:hover {
+  filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.85)) brightness(1.08);
+}
+
+.panel-toggle-a {
+  left: 39.8%;
+  top: 18.2%;
+  transform: translate(-50%, -50%) rotate(-12deg);
+}
+
+.panel-toggle-b {
+  left: 55.8%;
+  top: 28.2%;
+  transform: translate(-50%, -50%) rotate(-58deg);
+}
+
+.toggle-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.panel-toggle .bat-shaft,
+.panel-toggle .bat-shadow,
+.panel-toggle .bat-tip,
+.panel-toggle .bat-spec {
+  transition: transform 0.11s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .copper-pad { cursor: pointer; }
 
 .pad-shape {

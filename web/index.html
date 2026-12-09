@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.json">
   <title>TOUCH BENDS</title>
-  <link rel="stylesheet" href="./styles.css?v=27">
+  <link rel="stylesheet" href="./styles.css?v=29">
 </head>
 <body>
   <div class="desk">
@@ -297,6 +297,39 @@
         <!-- Lower Capacitive Touch Pad Field -->
         <div class="pad-field" id="pad-field">
           <div id="pad-svg-mount" class="pad-svg-mount"></div>
+
+          <!-- Physical 3-way chrome bat-handle toggle switches (synced 2-way with front-panel SW A & SW B) -->
+          <button id="panel-toggle-a" class="panel-toggle panel-toggle-a" type="button" data-pos="center" data-tip="SW A — Rnd / Saw / Sin" aria-label="Switch A: OSC Waveform">
+            <svg class="toggle-svg" viewBox="0 0 64 40" aria-hidden="true">
+              <rect x="13" y="9" width="38" height="22" rx="3" fill="rgba(0,0,0,0.45)" transform="translate(1.5 2.5)"/>
+              <rect x="14" y="10" width="36" height="20" rx="2.5" fill="#7c7972" stroke="#36342f" stroke-width="1.2"/>
+              <rect x="16" y="12" width="32" height="16" rx="1.8" fill="#5e5b55" stroke="#99958d" stroke-width="0.7"/>
+              <circle cx="32" cy="20" r="8.2" fill="#2d2b28" stroke="#9b978e" stroke-width="1.3"/>
+              <circle cx="32" cy="20" r="5.4" fill="#171614" stroke="#6d6a63" stroke-width="0.9"/>
+              <g class="toggle-bat">
+                <line class="bat-shadow" x1="32" y1="22" x2="32" y2="22" stroke="rgba(0,0,0,0.55)" stroke-width="8.5" stroke-linecap="round"/>
+                <line class="bat-shaft" x1="32" y1="20" x2="32" y2="20" stroke="#949088" stroke-width="6.5" stroke-linecap="round"/>
+                <circle class="bat-tip" cx="32" cy="20" r="5.2" fill="#d8d4cb" stroke="#4c4943" stroke-width="1.1"/>
+                <circle class="bat-spec" cx="30.6" cy="18.6" r="1.7" fill="#ffffff" opacity="0.72"/>
+              </g>
+            </svg>
+          </button>
+
+          <button id="panel-toggle-b" class="panel-toggle panel-toggle-b" type="button" data-pos="center" data-tip="SW B — Latch / Live / Freeze" aria-label="Switch B: Play Mode">
+            <svg class="toggle-svg" viewBox="0 0 64 40" aria-hidden="true">
+              <rect x="13" y="9" width="38" height="22" rx="3" fill="rgba(0,0,0,0.45)" transform="translate(1.5 2.5)"/>
+              <rect x="14" y="10" width="36" height="20" rx="2.5" fill="#7c7972" stroke="#36342f" stroke-width="1.2"/>
+              <rect x="16" y="12" width="32" height="16" rx="1.8" fill="#5e5b55" stroke="#99958d" stroke-width="0.7"/>
+              <circle cx="32" cy="20" r="8.2" fill="#2d2b28" stroke="#9b978e" stroke-width="1.3"/>
+              <circle cx="32" cy="20" r="5.4" fill="#171614" stroke="#6d6a63" stroke-width="0.9"/>
+              <g class="toggle-bat">
+                <line class="bat-shadow" x1="32" y1="22" x2="32" y2="22" stroke="rgba(0,0,0,0.55)" stroke-width="8.5" stroke-linecap="round"/>
+                <line class="bat-shaft" x1="32" y1="20" x2="32" y2="20" stroke="#949088" stroke-width="6.5" stroke-linecap="round"/>
+                <circle class="bat-tip" cx="32" cy="20" r="5.2" fill="#d8d4cb" stroke="#4c4943" stroke-width="1.1"/>
+                <circle class="bat-spec" cx="30.6" cy="18.6" r="1.7" fill="#ffffff" opacity="0.72"/>
+              </g>
+            </svg>
+          </button>
         </div>
 
         <!-- Full-board SVG overlay for jumper wires -->
@@ -443,6 +476,6 @@
     <div id="hover-tooltip" class="hover-tooltip" hidden aria-hidden="true"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=13"></script>
+  <script type="module" src="./js/app.js?v=14"></script>
 </body>
 </html>

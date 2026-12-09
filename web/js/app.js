@@ -767,7 +767,61 @@ document.querySelectorAll('.fader-slot').forEach((el) => {
   }, { passive: false });
 });
 
-// ---------- 3-Way Hardware Switches ----------
+// ---------- 3-Way Hardware Switches (Front-panel legends + physical Touch 2 panel toggles) ----------
+
+const panelToggleA = document.getElementById('panel-toggle-a');
+const panelToggleB = document.getElementById('panel-toggle-b');
+
+function updatePanelToggleVisual(el, pos) {
+  if (!el) return;
+  el.dataset.pos = pos;
+  const tipX = pos === 'left' ? 12 : (pos === 'right' ? 52 : 32);
+  const shaft = el.querySelector('.bat-shaft');
+  const shadow = el.querySelector('.bat-shadow');
+  const tip = el.querySelector('.bat-tip');
+  const spec = el.querySelector('.bat-spec');
+  if (shaft) shaft.setAttribute('x2', String(tipX));
+  if (shadow) shadow.setAttribute('x2', String(tipX + 1.5));
+  if (tip) tip.setAttribute('cx', String(tipX));
+  if (spec) spec.setAttribute('cx', String(tipX - 1.4));
+}
+
+function wirePanelToggle(el, orderedVals, getCurrent, applyVal, angleDeg) {
+  if (!el) return;
+  const rad = (-angleDeg * Math.PI) / 180;
+  const cosA = Math.cos(rad);
+  const sinA = Math.sin(rad);
+
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    ensureAudio();
+    const rect = el.getBoundingClientRect();
+    const dx = e.clientX - (rect.left + rect.width * 0.5);
+    const dy = e.clientY - (rect.top + rect.height * 0.5);
+    // Project pointer offset onto the toggle's local horizontal throw axis
+    const localX = dx * cosA - dy * sinA;
+    const halfSpan = Math.max(rect.width, rect.height) * 0.22;
+    let nextIdx = 1;
+    if (localX < -halfSpan) nextIdx = 0;
+    else if (localX > halfSpan) nextIdx = 2;
+    const curIdx = orderedVals.indexOf(getCurrent());
+    if (nextIdx === curIdx) {
+      nextIdx = (curIdx + 1) % orderedVals.length;
+    }
+    applyVal(orderedVals[nextIdx]);
+  });
+
+  el.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    ensureAudio();
+    const curIdx = orderedVals.indexOf(getCurrent());
+    const dir = e.deltaY < 0 ? 1 : -1;
+    const nextIdx = Math.max(0, Math.min(orderedVals.length - 1, curIdx + dir));
+    if (nextIdx !== curIdx) applyVal(orderedVals[nextIdx]);
+  }, { passive: false });
+}
 
 function setOscModeUI(mode) {
   oscMode = mode;
@@ -775,6 +829,7 @@ function setOscModeUI(mode) {
   document.querySelectorAll('#switch-a .sw-pos').forEach((b) => {
     b.classList.toggle('active', parseInt(b.dataset.val, 10) === mode);
   });
+  updatePanelToggleVisual(panelToggleA, mode === 2 ? 'left' : (mode === 0 ? 'right' : 'center'));
 }
 
 function setPlayModeUI(mode) {
@@ -806,8 +861,12 @@ function setPlayModeUI(mode) {
   document.querySelectorAll('#switch-b .sw-pos').forEach((b) => {
     b.classList.toggle('active', b.dataset.val === mode);
   });
+  updatePanelToggleVisual(panelToggleB, mode === 'latch' ? 'left' : (mode === 'freeze' ? 'right' : 'center'));
   pushPadsToEngine();
 }
+
+wirePanelToggle(panelToggleA, [2, 1, 0], () => oscMode, setOscModeUI, -12);
+wirePanelToggle(panelToggleB, ['latch', 'live', 'freeze'], () => playMode, setPlayModeUI, -58);
 
 // Use pointerdown (not click) so switches work while other fingers are holding pads on mobile!
 document.querySelectorAll('#switch-a .sw-pos').forEach((btn) => {
