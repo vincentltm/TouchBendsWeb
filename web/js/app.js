@@ -1201,31 +1201,43 @@ document.querySelectorAll('.fader-slot').forEach((el) => {
 const panelToggleA = document.getElementById('panel-toggle-a');
 const panelToggleB = document.getElementById('panel-toggle-b');
 
-function updatePanelToggleVisual(el, pos) {
+function updatePanelToggleVisual(el, pos, angleDeg = 0, worldLeanX = 0) {
   if (!el) return;
   el.dataset.pos = pos;
-  // 3D perspective bat-handle geometry:
-  // Center mode rises straight toward camera (foreshortened slightly downward + larger ball tip)
+  // Convert world-space camera perspective lean (pointing slightly downward/outward from board center)
+  // into the switch's local rotated SVG space so BOTH switches share the exact same camera lens!
+  const rad = (angleDeg * Math.PI) / 180;
+  const cosA = Math.cos(rad);
+  const sinA = Math.sin(rad);
+  const toLocal = (wx, wy) => ({
+    x: wx * cosA + wy * sinA,
+    y: -wx * sinA + wy * cosA,
+  });
+
   const isCenter = (pos === 'center');
-  const tipX = pos === 'left' ? 11 : (pos === 'right' ? 53 : 32);
-  const tipY = isCenter ? 25.5 : 19;
-  const tipR = isCenter ? 6.2 : 5.3;
-  const shX = tipX + (pos === 'left' ? -1 : 1.5);
-  const shY = isCenter ? 29.0 : 22.8;
+  // World-space lean for a tall vertical bat on the lower pad panel
+  const centerLean = toLocal(worldLeanX, 5.8);
+  const sideLean = toLocal(worldLeanX * 0.5, 2.2);
+  const shVec = toLocal(0.8, 3.4);
+
+  const tipX = isCenter ? (32 + centerLean.x) : ((pos === 'left' ? 12 : 52) + sideLean.x);
+  const tipY = isCenter ? (19 + centerLean.y) : (19 + sideLean.y);
+  const tipR = isCenter ? 6.0 : 5.2;
+  const shX = tipX + shVec.x;
+  const shY = tipY + shVec.y;
+  const specOff = toLocal(-1.6, -1.8);
 
   const shaftDark = el.querySelector('.bat-shaft-dark');
   const shaft = el.querySelector('.bat-shaft');
-  const hi = el.querySelector('.bat-hi');
   const shadow = el.querySelector('.bat-shadow');
   const tip = el.querySelector('.bat-tip');
   const spec = el.querySelector('.bat-spec');
 
-  if (shaftDark) { shaftDark.setAttribute('x2', String(tipX)); shaftDark.setAttribute('y2', String(tipY)); }
-  if (shaft) { shaft.setAttribute('x2', String(tipX)); shaft.setAttribute('y2', String(tipY)); }
-  if (hi) { hi.setAttribute('x2', String(tipX - 0.5)); hi.setAttribute('y2', String(tipY - 1.0)); }
-  if (shadow) { shadow.setAttribute('x2', String(shX)); shadow.setAttribute('y2', String(shY)); }
-  if (tip) { tip.setAttribute('cx', String(tipX)); tip.setAttribute('cy', String(tipY)); tip.setAttribute('r', String(tipR)); }
-  if (spec) { spec.setAttribute('cx', String(tipX - 1.8)); spec.setAttribute('cy', String(tipY - 2.0)); spec.setAttribute('r', isCenter ? '2.1' : '1.7'); }
+  if (shaftDark) { shaftDark.setAttribute('x2', tipX.toFixed(1)); shaftDark.setAttribute('y2', tipY.toFixed(1)); }
+  if (shaft) { shaft.setAttribute('x2', tipX.toFixed(1)); shaft.setAttribute('y2', tipY.toFixed(1)); }
+  if (shadow) { shadow.setAttribute('x2', shX.toFixed(1)); shadow.setAttribute('y2', shY.toFixed(1)); }
+  if (tip) { tip.setAttribute('cx', tipX.toFixed(1)); tip.setAttribute('cy', tipY.toFixed(1)); tip.setAttribute('r', String(tipR)); }
+  if (spec) { spec.setAttribute('cx', (tipX + specOff.x).toFixed(1)); spec.setAttribute('cy', (tipY + specOff.y).toFixed(1)); spec.setAttribute('r', isCenter ? '2.0' : '1.6'); }
 }
 
 function wirePanelToggle(el, orderedVals, getCurrent, applyVal, angleDeg) {
@@ -1290,7 +1302,7 @@ function setOscModeUI(mode) {
   document.querySelectorAll('#switch-a .sw-pos').forEach((b) => {
     b.classList.toggle('active', parseInt(b.dataset.val, 10) === mode);
   });
-  updatePanelToggleVisual(panelToggleA, mode === 2 ? 'left' : (mode === 0 ? 'right' : 'center'));
+  updatePanelToggleVisual(panelToggleA, mode === 2 ? 'left' : (mode === 0 ? 'right' : 'center'), -12, -1.2);
 }
 
 function setPlayModeUI(mode) {
@@ -1322,12 +1334,14 @@ function setPlayModeUI(mode) {
   document.querySelectorAll('#switch-b .sw-pos').forEach((b) => {
     b.classList.toggle('active', b.dataset.val === mode);
   });
-  updatePanelToggleVisual(panelToggleB, mode === 'latch' ? 'left' : (mode === 'freeze' ? 'right' : 'center'));
+  updatePanelToggleVisual(panelToggleB, mode === 'latch' ? 'left' : (mode === 'freeze' ? 'right' : 'center'), -64, 1.2);
   pushPadsToEngine();
 }
 
 wirePanelToggle(panelToggleA, [2, 1, 0], () => oscMode, setOscModeUI, -12);
 wirePanelToggle(panelToggleB, ['latch', 'live', 'freeze'], () => playMode, setPlayModeUI, -64);
+updatePanelToggleVisual(panelToggleA, 'center', -12, -1.2);
+updatePanelToggleVisual(panelToggleB, 'center', -64, 1.2);
 
 // Use pointerdown (not click) so switches work while other fingers are holding pads on mobile!
 document.querySelectorAll('#switch-a .sw-pos').forEach((btn) => {
