@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.json">
   <title>TOUCH BENDS</title>
-  <link rel="stylesheet" href="./styles.css?v=36">
+  <link rel="stylesheet" href="./styles.css?v=37">
 </head>
 <body>
   <div class="desk">
@@ -416,25 +416,25 @@
           <span class="m-hover-note">Hover any control on the board to inspect it.</span>
         </div>
 
-        <!-- Step-by-step Getting Started Guide -->
+        <!-- Step-by-step Getting Started Guide (click any card to audition; click again to clear) -->
         <ol class="m-guide">
-          <li data-hl=".copper-pad[data-pad='3'], .copper-pad[data-pad='8']">
+          <li data-hl=".copper-pad[data-pad='3'], .copper-pad[data-pad='8']" data-step="osc">
             <span class="m-step-title">1. Hear the oscillator</span>
             <p>The internal oscillator is silent until you connect it. Touch <b>OSC</b> and <b>AMP</b> together, slide the <b>OSC</b> fader, and flip the left switch between random, saw, and sine.</p>
           </li>
-          <li data-hl="#jack-in, .copper-pad[data-pad='10']">
+          <li data-hl="#jack-in, .copper-pad[data-pad='10']" data-step="audio">
             <span class="m-step-title">2. Feed it audio</span>
             <p>Plug audio into <b>IN</b>, or tap and rub the top <b>IN</b> pad — like touching the tip of a plugged-in cable. In the browser, tap the top mic icon to layer loops or use your microphone. Turn up <b>MIX</b>, <b>DLY</b>, and <b>FBK</b>.</p>
           </li>
-          <li data-hl=".copper-pad[data-pad='2'], .copper-pad[data-pad='6'], .copper-pad[data-pad='5']">
+          <li data-hl=".copper-pad[data-pad='2'], .copper-pad[data-pad='6'], .copper-pad[data-pad='5']" data-step="delay">
             <span class="m-step-title">3. Bend the delay</span>
             <p>Touch <b>CLK</b> and <b>GND</b> to slow the delay into lo-fi grit. Try <b>CLK</b> and <b>DLY</b> for stutters, <b>CLK</b> and <b>VCC</b> for octave shimmer, or <b>DLY</b> and <b>VCC</b> for a stereo cloud.</p>
           </li>
-          <li data-hl=".fader-right, .seed-recess">
+          <li data-hl=".fader-right, .seed-recess" data-step="voltage">
             <span class="m-step-title">4. Starve or push the voltage</span>
             <p><b>VCC</b> is clean 9V at the middle. Pull it down to starve the battery until the circuit sags, or push it up to overvolt it and spark random bends. The top red LED on the Daisy tracks the rail.</p>
           </li>
-          <li data-hl="#panel-toggle-b, .copper-pad[data-pad='1']">
+          <li data-hl="#panel-toggle-b, .copper-pad[data-pad='1']" data-step="reverse">
             <span class="m-step-title">5. Latch, freeze &amp; reset</span>
             <p>Flip the right switch to <b>Latch</b> bends hands-free or <b>Freeze</b> the delay buffer. Touch <b>RST</b> and <b>GND</b> together to clear the delay memory, or <b>CLK</b> and <b>RST</b> to play backward.</p>
           </li>
@@ -479,6 +479,6 @@
     <div id="hover-tooltip" class="hover-tooltip" hidden aria-hidden="true"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=21"></script>
+  <script type="module" src="./js/app.js?v=22"></script>
 </body>
 </html>

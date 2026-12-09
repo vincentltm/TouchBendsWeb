@@ -1127,9 +1127,18 @@ html, body {
   transition: border-color 0.1s, background 0.1s;
 }
 
+.m-guide li[data-step] {
+  cursor: pointer;
+}
+
 .m-guide li:hover {
   border-color: var(--gold-dim);
   background: rgba(209, 173, 106, 0.06);
+}
+
+.m-guide li.active {
+  border-color: var(--gold);
+  background: rgba(209, 173, 106, 0.14);
 }
 
 .m-step-title {

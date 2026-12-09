@@ -620,9 +620,83 @@ function highlightBoardSelector(selector) {
   });
 }
 
+let activeGuideStep = null;
+
+function clearGuideStep() {
+  if (!activeGuideStep) return;
+  const prev = activeGuideStep;
+  activeGuideStep = null;
+  document.querySelectorAll('.m-guide li.active').forEach((li) => li.classList.remove('active'));
+  placedPads.clear();
+  if (prev === 'voltage') {
+    setKnobValue(7, 0.50, false);
+  }
+  pushPadsToEngine();
+  renderTraces();
+}
+
 document.querySelectorAll('.m-guide li[data-hl]').forEach((item) => {
   item.addEventListener('pointerenter', () => highlightBoardSelector(item.dataset.hl));
   item.addEventListener('pointerleave', () => clearManualHighlight());
+});
+
+document.querySelectorAll('.m-guide li[data-step]').forEach((item) => {
+  item.addEventListener('click', async () => {
+    const step = item.dataset.step;
+    if (activeGuideStep === step) {
+      clearGuideStep();
+      showToast('CLEARED');
+      return;
+    }
+    clearGuideStep();
+    await ensureAudio();
+    activeGuideStep = step;
+    item.classList.add('active');
+
+    if (step === 'osc') {
+      placedPads.set(3, 0.85);
+      placedPads.set(8, 0.85);
+      showToast('OSC + AMP');
+    } else if (step === 'audio') {
+      if (prevSources.length === 0) {
+        const res = await engine.toggleSource('drums');
+        setSourceSelectUI(res);
+      }
+      setKnobValue(2, 0.55, false);
+      setKnobValue(4, 0.52, false);
+      setKnobValue(5, 0.72, false);
+      showToast('IN: DRUMS + DELAY');
+    } else if (step === 'delay') {
+      if (prevSources.length === 0) {
+        const res = await engine.toggleSource('drums');
+        setSourceSelectUI(res);
+      }
+      setKnobValue(2, 0.62, false);
+      setKnobValue(5, 0.74, false);
+      placedPads.set(2, 0.85);
+      placedPads.set(5, 0.85);
+      showToast('CLK + GND');
+    } else if (step === 'voltage') {
+      if (prevSources.length === 0) {
+        const res = await engine.toggleSource('drums');
+        setSourceSelectUI(res);
+      }
+      setKnobValue(7, 0.88, false);
+      showToast('VCC OVERVOLT');
+    } else if (step === 'reverse') {
+      if (prevSources.length === 0) {
+        const res = await engine.toggleSource('drums');
+        setSourceSelectUI(res);
+      }
+      setKnobValue(2, 0.65, false);
+      setKnobValue(5, 0.74, false);
+      placedPads.set(1, 0.85);
+      placedPads.set(2, 0.85);
+      showToast('CLK + RST (REVERSE)');
+    }
+    pushPadsToEngine();
+    renderTraces();
+  });
 });
 
 const nodeReadoutText = document.querySelector('#manual-node-readout .m-node-text');
