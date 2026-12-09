@@ -539,6 +539,7 @@ document.getElementById('btn-close-patches').addEventListener('click', () => {
 });
 
 document.getElementById('btn-manual').addEventListener('click', () => {
+  ensureAudio();
   patchDrawer.hidden = true;
   manualDrawer.hidden = !manualDrawer.hidden;
   syncDrawerState();
@@ -655,7 +656,7 @@ function previewGuideStep(item) {
   if (!step || step === 'audio') return;
   if (activeGuideStep === step) return;
   restoreGuideHover();
-  if (!engine.running) return; // AudioContext needs a prior click first; clicking the card unlocks it
+  if (!engine.started) return;
   preHoverPads = new Map(placedPads);
   activeGuideStep = step;
   item.classList.add('active');
