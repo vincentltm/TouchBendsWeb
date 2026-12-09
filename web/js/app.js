@@ -543,6 +543,7 @@ document.getElementById('btn-manual').addEventListener('click', () => {
   patchDrawer.hidden = true;
   manualDrawer.hidden = !manualDrawer.hidden;
   syncDrawerState();
+  syncKeyHintsVisibility();
 });
 document.getElementById('btn-close-manual').addEventListener('click', () => {
   manualDrawer.hidden = true;
@@ -937,6 +938,8 @@ if (nodeTryBtn) {
 document.getElementById('btn-close-manual').addEventListener('click', () => {
   clearManualHighlight();
   hideInspectCard();
+  restoreGuideHover();
+  syncKeyHintsVisibility();
 });
 
 // "At a Glance" callout tags + rich floating hardware inspector cards on hover
@@ -1130,11 +1133,25 @@ function renderKeyHints() {
   }
 }
 
+let keyHintsPinned = false;
+const manualBrowserAcc = document.getElementById('manual-browser-acc');
+
+function syncKeyHintsVisibility() {
+  const autoShow = !manualDrawer.hidden && manualBrowserAcc && manualBrowserAcc.open;
+  const show = keyHintsPinned || autoShow;
+  keyHintsEl.hidden = !show;
+  keysBtn.classList.toggle('active', keyHintsPinned);
+  if (show) renderKeyHints();
+}
+
 keysBtn.addEventListener('click', () => {
-  keyHintsEl.hidden = !keyHintsEl.hidden;
-  keysBtn.classList.toggle('active', !keyHintsEl.hidden);
-  renderKeyHints();
+  keyHintsPinned = !keyHintsPinned;
+  syncKeyHintsVisibility();
 });
+
+if (manualBrowserAcc) {
+  manualBrowserAcc.addEventListener('toggle', syncKeyHintsVisibility);
+}
 
 function showToast(text) {
   paramToast.textContent = text;

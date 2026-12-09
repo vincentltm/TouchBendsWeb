@@ -489,16 +489,17 @@
           </div>
         </details>
 
-        <details class="m-acc">
+        <details class="m-acc" id="manual-browser-acc">
           <summary class="m-acc-sum">USING IN THE BROWSER</summary>
           <div class="m-acc-body">
             <ul class="m-tips">
-              <li><b>Mouse:</b> click a pad to toggle, hold for momentary, scroll on any pad to adjust pressure, or hold <b>Ctrl/Cmd</b> while dragging to skip pads.</li>
-              <li><b>Keyboard:</b> <b>3 4 / W E R / A S D F / Y X C</b> play the pads; <b>Esc</b> clears them.</li>
-              <li><b>Touch 2 MIDI:</b> plug in a Touch 2 running USB MIDI firmware to play this from the real pads.</li>
+              <li><b>Audio &amp; mic:</b> click the top mic icon or the <b>IN</b> jack to layer built-in loops, turn on your live microphone, or load a local audio file. Scroll the <b>IN</b> or <b>OUT</b> jack to set volume.</li>
+              <li><b>Bend notebook, share &amp; record:</b> open the notebook (<b>≡</b>) to load presets, save your own bends, or export a PNG sheet. Use the top bar to copy a share link or record a stereo WAV.</li>
+              <li><b>Mouse &amp; touch:</b> click a pad to toggle, hold for momentary, scroll on any pad for pressure, or hold <b>Ctrl/Cmd</b> while dragging to skip pads.</li>
+              <li><b>Keyboard &amp; MIDI:</b> <b>3 4 / W E R / A S D F / Y X C</b> play the pads (<b>Esc</b> clears). Plug in a Touch 2 running USB MIDI firmware to play this from the real pads.</li>
             </ul>
             <div class="m-actions">
-              <button id="btn-keys" class="m-link-btn" type="button">Show key labels</button>
+              <button id="btn-keys" class="m-link-btn" type="button">Pin key labels</button>
               <button id="btn-flush" class="m-link-btn" type="button">Flush delay</button>
             </div>
           </div>
@@ -519,6 +520,6 @@
     <div id="hover-tooltip" class="hover-tooltip" hidden aria-hidden="true"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=35"></script>
+  <script type="module" src="./js/app.js?v=36"></script>
 </body>
 </html>
