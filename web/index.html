@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.json">
   <title>TOUCH BENDS</title>
-  <link rel="stylesheet" href="./styles.css?v=34">
+  <link rel="stylesheet" href="./styles.css?v=35">
 </head>
 <body>
   <div class="desk">
@@ -346,19 +346,19 @@
         <div id="key-hints" class="key-hints" hidden aria-hidden="true"></div>
         <!-- Optional "At a Glance" hardware callout tags overlay -->
         <div id="glance-overlay" class="glance-overlay" hidden aria-hidden="true">
-          <span class="g-tag" style="left:23.5%;top:43%;"><b>FLT</b> LP · HP</span>
-          <span class="g-tag" style="left:41.9%;top:43%;"><b>MIX</b> dry/wet</span>
-          <span class="g-tag" style="left:60.3%;top:43%;"><b>CLK</b> rate</span>
-          <span class="g-tag" style="left:78.6%;top:43%;"><b>DLY</b> comb→20s</span>
+          <span class="g-tag" style="left:23.5%;top:43%;"><b>FLT</b> filter</span>
+          <span class="g-tag" style="left:41.9%;top:43%;"><b>MIX</b> dry / wet</span>
+          <span class="g-tag" style="left:60.3%;top:43%;"><b>CLK</b> speed</span>
+          <span class="g-tag" style="left:78.6%;top:43%;"><b>DLY</b> time</span>
           <span class="g-tag" style="left:23.5%;top:57.5%;"><b>AMP</b> drive</span>
-          <span class="g-tag" style="left:78.6%;top:57.5%;"><b>FBK</b> mono/pp</span>
+          <span class="g-tag" style="left:78.6%;top:57.5%;"><b>FBK</b> feedback</span>
           <span class="g-tag g-tag-l" style="left:11.5%;top:48%;"><b>OSC</b> pitch</span>
-          <span class="g-tag g-tag-r" style="left:88.5%;top:48%;"><b>VCC</b> 0·9·18V</span>
+          <span class="g-tag g-tag-r" style="left:88.5%;top:48%;"><b>VCC</b> voltage</span>
           <span class="g-tag" style="left:34.4%;top:62.5%;"><b>SW A</b> wave</span>
           <span class="g-tag" style="left:66.8%;top:62.5%;"><b>SW B</b> mode</span>
-          <span class="g-tag" style="left:73%;top:22%;"><b>SEED</b> red LED = VCC</span>
-          <span class="g-tag g-tag-l" style="left:13%;top:11%;"><b>IN</b> mic/stems</span>
-          <span class="g-tag g-tag-l" style="left:13%;top:24%;"><b>OUT</b> vol/mute</span>
+          <span class="g-tag" style="left:73%;top:22%;"><b>LED</b> voltage</span>
+          <span class="g-tag g-tag-l" style="left:13%;top:11%;"><b>IN</b> audio</span>
+          <span class="g-tag g-tag-l" style="left:13%;top:24%;"><b>OUT</b> volume</span>
         </div>
         <!-- Rich hover inspector card (shown while Manual or At-a-Glance is active) -->
         <div id="inspect-card" class="inspect-card" hidden aria-hidden="true">
@@ -403,103 +403,67 @@
       <div class="manual-body">
         <div class="manual-top-row">
           <p class="manual-intro">
-            <b>Touch 2</b> lo-fi delay with 12 exposed circuit nodes. Bridge any two pads to bend.
+            A lo-fi delay for the <b>Synthux Touch 2</b> that you bend with your fingers. Each copper pad is an exposed point in the circuit — touch two or more together to short them. Press lighter for subtle wobble, firmer for harder bends.
           </p>
-          <div class="m-top-actions">
-            <button id="btn-glance" class="m-dice-btn m-glance-btn" type="button">At a glance</button>
-            <button id="btn-random-bend" class="m-dice-btn" type="button">Random ↻</button>
-          </div>
         </div>
 
-        <!-- 3 At-a-Glance Hardware Concept Cards (zero wall of text) -->
-        <div class="m-card-row">
-          <div class="m-mini-card">
-            <span class="m-mc-k">PRESSURE</span>
-            <span class="m-mc-v">Graze = wobble<br>Flat = hard short</span>
-          </div>
-          <div class="m-mini-card">
-            <span class="m-mc-k">VCC RAIL</span>
-            <span class="m-mc-v">Down = brownout<br>9V noon · 18V up</span>
-          </div>
-          <div class="m-mini-card">
-            <span class="m-mc-k">OSC &amp; IN</span>
-            <span class="m-mc-v">OSC silent till bent<br>IN pad = contact mic</span>
-          </div>
+        <div class="m-bar-actions">
+          <button id="btn-glance" class="m-dice-btn m-glance-btn" type="button">At a glance</button>
+          <button id="btn-random-bend" class="m-dice-btn" type="button">Random bend ↻</button>
+          <span class="m-hover-note">Hover any control on the board to inspect it.</span>
         </div>
 
-        <p class="m-inspect-tip">Hover any knob, fader, switch, or pad on the board for live hardware cards.</p>
-
-        <details class="m-acc" open>
-          <summary class="m-acc-sum">12 CIRCUIT NODES</summary>
-          <div class="m-acc-body">
-            <div class="m-node-grid" id="manual-node-grid">
-              <button class="m-node-pill" type="button" data-node="10" data-desc="Audio input &amp; contact mic · tap/rub or bridge with OUT" data-try="10-11">P10 IN</button>
-              <button class="m-node-pill" type="button" data-node="11" data-desc="Output test point · bridge to IN/AMP for feedback" data-try="10-11">P11 OUT</button>
-              <button class="m-node-pill" type="button" data-node="0" data-desc="Dry/wet sum · bridge with OSC for ring mod" data-try="0-3">P00 MIX</button>
-              <button class="m-node-pill" type="button" data-node="1" data-desc="Memory reset · +CLK reverses · +GND flushes" data-try="1-2">P01 RST</button>
-              <button class="m-node-pill" type="button" data-node="2" data-desc="Delay clock · +GND crunch · +VCC +1 oct shimmer" data-try="2-7">P02 CLK</button>
-              <button class="m-node-pill" type="button" data-node="3" data-desc="Probe osc · patch into AMP, FLT, CLK, DLY, MIX" data-try="3-8">P03 OSC</button>
-              <button class="m-node-pill" type="button" data-node="4" data-desc="Resonant filter · +OSC vocal FM &amp; random pings" data-try="3-4">P04 FLT</button>
-              <button class="m-node-pill" type="button" data-node="5" data-desc="Ground (0V) · downclocks CLK, bitcrushes DLY" data-try="2-5">P05 GND</button>
-              <button class="m-node-pill" type="button" data-node="6" data-desc="Delay read head · +VCC stereo cloud · +OSC scrub" data-try="6-7">P06 DLY</button>
-              <button class="m-node-pill" type="button" data-node="7" data-desc="Power rail · +AMP wavefold · +GND voltage sag" data-try="7-8">P07 VCC</button>
-              <button class="m-node-pill" type="button" data-node="8" data-desc="Preamp drive · +OSC direct tone · +VCC fold" data-try="7-8">P08 AMP</button>
-              <button class="m-node-pill" type="button" data-node="9" data-desc="Feedback loop · +DLY micro-loops · +MIX bloom" data-try="6-9">P09 FBK</button>
-            </div>
-            <div class="m-node-readout" id="manual-node-readout">
-              <span class="m-node-text">Tap a node to highlight it on the panel.</span>
-              <button class="m-node-try" id="manual-node-try" type="button" hidden>Try</button>
-            </div>
-          </div>
-        </details>
-
-        <details class="m-acc" open>
-          <summary class="m-acc-sum">STARTER BENDS (CLICK TO TRY)</summary>
-          <div class="m-acc-body">
-            <div class="m-bend-grid">
-              <button class="m-bend-card m-bend" data-try-pads="3-8" type="button"><span class="m-bend-pair">OSC + AMP</span><span class="m-bend-desc">direct probe tone</span></button>
-              <button class="m-bend-card m-bend" data-try-pads="3-4" type="button"><span class="m-bend-pair">OSC + FLT</span><span class="m-bend-desc">vocal filter FM</span></button>
-              <button class="m-bend-card m-bend" data-try-pads="3-8,3-4" data-try-osc="2" type="button"><span class="m-bend-pair">OSC+AMP+FLT</span><span class="m-bend-desc">random pings</span></button>
-              <button class="m-bend-card m-bend" data-try-pads="0-3" type="button"><span class="m-bend-pair">OSC + MIX</span><span class="m-bend-desc">48 kHz ring mod</span></button>
-              <button class="m-bend-card m-bend" data-try-pads="7-8" type="button"><span class="m-bend-pair">VCC + AMP</span><span class="m-bend-desc">wavefold drive</span></button>
-              <button class="m-bend-card m-bend" data-try-pads="3-2" type="button"><span class="m-bend-pair">OSC + CLK</span><span class="m-bend-desc">vibrato &amp; FM</span></button>
-              <button class="m-bend-card m-bend" data-try-pads="3-6" data-try-osc="1" type="button"><span class="m-bend-pair">OSC + DLY</span><span class="m-bend-desc">grain scrub</span></button>
-              <button class="m-bend-card m-bend" data-try-pads="3-2" data-try-dly="0.10" data-try-fbk="0.82" type="button"><span class="m-bend-pair">STRING COMB</span><span class="m-bend-desc">plucked resonator</span></button>
-              <button class="m-bend-card m-bend" data-try-pads="2-5" type="button"><span class="m-bend-pair">CLK + GND</span><span class="m-bend-desc">lo-fi downclock</span></button>
-              <button class="m-bend-card m-bend" data-try-pads="2-6" type="button"><span class="m-bend-pair">CLK + DLY</span><span class="m-bend-desc">clock stutters</span></button>
-              <button class="m-bend-card m-bend" data-try-pads="2-7" type="button"><span class="m-bend-pair">CLK + VCC</span><span class="m-bend-desc">+1 oct shimmer</span></button>
-              <button class="m-bend-card m-bend" data-try-pads="6-7" type="button"><span class="m-bend-pair">DLY + VCC</span><span class="m-bend-desc">stereo cloud</span></button>
-              <button class="m-bend-card m-bend" data-try-pads="6-9" type="button"><span class="m-bend-pair">DLY + FBK</span><span class="m-bend-desc">micro-loops</span></button>
-              <button class="m-bend-card m-bend" data-try-pads="5-6" type="button"><span class="m-bend-pair">DLY + GND</span><span class="m-bend-desc">bitcrush skips</span></button>
-              <button class="m-bend-card m-bend" data-try-pads="1-2" type="button"><span class="m-bend-pair">CLK + RST</span><span class="m-bend-desc">reverse memory</span></button>
-              <button class="m-bend-card m-bend" data-try-pads="1-5" type="button"><span class="m-bend-pair">RST + GND</span><span class="m-bend-desc">flush buffer</span></button>
-              <button class="m-bend-card m-bend" data-try-pads="5-7" type="button"><span class="m-bend-pair">VCC + GND</span><span class="m-bend-desc">rail sag &amp; pops</span></button>
-              <button class="m-bend-card m-bend" data-try-pads="10-11" type="button"><span class="m-bend-pair">IN + OUT</span><span class="m-bend-desc">no-input squeal</span></button>
-            </div>
-          </div>
-        </details>
+        <!-- Step-by-step Getting Started Guide -->
+        <ol class="m-guide">
+          <li data-hl=".copper-pad[data-pad='3'], .copper-pad[data-pad='8']">
+            <span class="m-step-title">1. Hear the oscillator</span>
+            <p>The internal oscillator is silent until you connect it. Touch <b>OSC</b> and <b>AMP</b> together, slide the <b>OSC</b> fader, and flip the left switch between random, saw, and sine.</p>
+          </li>
+          <li data-hl="#jack-in, .copper-pad[data-pad='10']">
+            <span class="m-step-title">2. Feed it audio</span>
+            <p>Plug audio into <b>IN</b>, or tap and rub the top <b>IN</b> pad like a contact mic. In the browser, tap the top mic icon to layer loops or use your microphone. Turn up <b>MIX</b>, <b>DLY</b>, and <b>FBK</b>.</p>
+          </li>
+          <li data-hl=".copper-pad[data-pad='2'], .copper-pad[data-pad='6'], .copper-pad[data-pad='5']">
+            <span class="m-step-title">3. Bend the delay</span>
+            <p>Touch <b>CLK</b> and <b>GND</b> to slow the delay into lo-fi grit. Try <b>CLK</b> and <b>DLY</b> for stutters, <b>CLK</b> and <b>VCC</b> for octave shimmer, or <b>DLY</b> and <b>VCC</b> for a stereo cloud.</p>
+          </li>
+          <li data-hl=".fader-right, .seed-recess">
+            <span class="m-step-title">4. Starve or push the voltage</span>
+            <p><b>VCC</b> is clean 9V at the middle. Pull it down to starve the battery until the circuit sags, or push it up to overvolt it and spark random bends. The top red LED on the Daisy tracks the rail.</p>
+          </li>
+          <li data-hl="#panel-toggle-b, .copper-pad[data-pad='1']">
+            <span class="m-step-title">5. Latch, freeze &amp; reset</span>
+            <p>Flip the right switch to <b>Latch</b> bends hands-free or <b>Freeze</b> the delay buffer. Touch <b>RST</b> and <b>GND</b> together to clear the delay memory, or <b>CLK</b> and <b>RST</b> to play backward.</p>
+          </li>
+        </ol>
 
         <details class="m-acc">
-          <summary class="m-acc-sum">WEB LAB &amp; FLASHING HARDWARE</summary>
+          <summary class="m-acc-sum">USING IN THE BROWSER</summary>
           <div class="m-acc-body">
-            <dl class="m-dl">
-              <div><dt>AUDIO</dt><dd>mic icon or IN jack layers stems · scroll jacks for vol</dd></div>
-              <div><dt>MOUSE</dt><dd>click toggles · hold = momentary · scroll pad = pressure · Ctrl-drag skips</dd></div>
-              <div><dt>KEYS</dt><dd>34 / WER / ASDF / YXC pads · G–' piano · Esc clears</dd></div>
-              <div><dt>MIDI</dt><dd>plug Touch 2 USB MIDI firmware for real hardware touch</dd></div>
-              <div><dt>FLASH</dt><dd>hold <b>BOOT</b> + tap <b>RESET</b> → <a class="m-inline-link" href="https://flash.daisy.audio/" target="_blank" rel="noopener">flash.daisy.audio ↗</a></dd></div>
-            </dl>
+            <ul class="m-tips">
+              <li><b>Mouse:</b> click a pad to toggle, hold for momentary, scroll on any pad to adjust pressure, or hold <b>Ctrl/Cmd</b> while dragging to skip pads.</li>
+              <li><b>Keyboard:</b> <b>3 4 / W E R / A S D F / Y X C</b> play the pads; <b>Esc</b> clears them.</li>
+              <li><b>Touch 2 MIDI:</b> plug in a Touch 2 running USB MIDI firmware to play this from the real pads.</li>
+            </ul>
             <div class="m-actions">
-              <button id="btn-keys" class="m-link-btn" type="button">Key labels</button>
+              <button id="btn-keys" class="m-link-btn" type="button">Show key labels</button>
               <button id="btn-flush" class="m-link-btn" type="button">Flush delay</button>
             </div>
           </div>
         </details>
 
+        <details class="m-acc">
+          <summary class="m-acc-sum">FLASHING THE DAISY SEED</summary>
+          <div class="m-acc-body">
+            <p class="m-plain">
+              Grab <b>touchbends.bin</b> from GitHub Releases, plug the Daisy Seed into USB, hold <b>BOOT</b>, tap <b>RESET</b>, release <b>BOOT</b>, and flash at <a class="m-inline-link" href="https://flash.daisy.audio/" target="_blank" rel="noopener">flash.daisy.audio ↗</a>.
+            </p>
+          </div>
+        </details>
+
         <div class="m-footer-links">
           <a class="m-link-btn" href="https://youtu.be/HYf-jqImdlk" target="_blank" rel="noopener">Video manual ↗</a>
-          <a class="m-link-btn" href="https://github.com/vincentltm/TouchBends" target="_blank" rel="noopener">README ↗</a>
-          <a class="m-link-btn" href="https://flash.daisy.audio/" target="_blank" rel="noopener">Web Flasher ↗</a>
+          <a class="m-link-btn" href="https://github.com/vincentltm/TouchBends" target="_blank" rel="noopener">GitHub / README ↗</a>
         </div>
       </div>
     </aside>
@@ -508,6 +472,6 @@
     <div id="hover-tooltip" class="hover-tooltip" hidden aria-hidden="true"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=18"></script>
+  <script type="module" src="./js/app.js?v=19"></script>
 </body>
 </html>

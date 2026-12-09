@@ -599,19 +599,9 @@ function highlightBoardSelector(selector) {
   });
 }
 
-document.querySelectorAll('.m-dl-interactive > div[data-hl]').forEach((row) => {
-  row.addEventListener('pointerenter', () => highlightBoardSelector(row.dataset.hl));
-  row.addEventListener('pointerleave', () => clearManualHighlight());
-  row.addEventListener('click', () => {
-    const wasActive = row.classList.contains('active');
-    document.querySelectorAll('.m-dl-interactive > div.active').forEach((r) => r.classList.remove('active'));
-    if (!wasActive) {
-      row.classList.add('active');
-      highlightBoardSelector(row.dataset.hl);
-    } else {
-      clearManualHighlight();
-    }
-  });
+document.querySelectorAll('.m-guide li[data-hl]').forEach((item) => {
+  item.addEventListener('pointerenter', () => highlightBoardSelector(item.dataset.hl));
+  item.addEventListener('pointerleave', () => clearManualHighlight());
 });
 
 const nodeReadoutText = document.querySelector('#manual-node-readout .m-node-text');
@@ -669,19 +659,34 @@ const icDesc = document.getElementById('ic-desc');
 const icSub = document.getElementById('ic-sub');
 
 const INSPECT_MAP = {
-  'knob-0': { code: 'S30', title: 'AMP', desc: 'Input gain & preamp drive.', sub: 'Bridge +OSC for tone · +VCC to wavefold' },
-  'knob-1': { code: 'S31', title: 'FLT', desc: 'Resonant filter: LP left · flat noon · HP right.', sub: 'Bridge +OSC for vocal FM or pings' },
-  'knob-2': { code: 'S32', title: 'MIX', desc: 'Dry / wet balance.', sub: 'Bridge +OSC for 48 kHz ring mod' },
-  'knob-3': { code: 'S33', title: 'CLK', desc: 'Delay sample rate: 3.8 kHz crunch → 2× speed.', sub: 'Bridge +GND crunch · +VCC +1 oct shimmer' },
-  'knob-4': { code: 'S34', title: 'DLY', desc: 'Delay length: string comb left → 20s echo right.', sub: 'Bridge +VCC stereo cloud · +OSC scrub' },
-  'knob-5': { code: 'S35', title: 'FBK', desc: 'Off at noon · dual-mono left · ping-pong right.', sub: 'Bridge +DLY for micro-loops' },
-  'knob-6': { code: 'S36', title: 'OSC', desc: 'Probe pitch from slow LFO to audio rate.', sub: 'Silent until bridged to AMP, FLT, CLK, DLY' },
-  'knob-7': { code: 'S37', title: 'VCC', desc: 'Down = battery brownout · noon = 9V · up = 18V.', sub: 'Outer zones add random self-bends' },
-  'sw-a':   { code: 'SW A', title: 'WAVEFORM', desc: 'Stepped random · Sawtooth · Sine.', sub: 'Synced with left chrome toggle' },
-  'sw-b':   { code: 'SW B', title: 'PLAY MODE', desc: 'Latch (solder) · Live (momentary) · Freeze.', sub: 'Synced with right chrome toggle' },
-  'seed':   { code: 'SEED 3', title: 'DAISY LEDs', desc: 'Top red = VCC / overvolt / clock beat.', sub: 'Bottom red = 3V3 power' },
-  'jack-in':{ code: 'IN', title: 'AUDIO INPUT', desc: 'Tap for mic, stems, or file · scroll for gain.', sub: 'P10 IN pad also acts as a contact mic' },
-  'jack-out':{ code: 'OUT', title: 'MASTER OUT', desc: 'Tap for volume / mute · scroll for level.', sub: 'Bridge IN + OUT for no-input feedback' },
+  'knob-0': { code: 'AMP', title: 'Preamp', desc: 'Input gain and warm overdrive.' },
+  'knob-1': { code: 'FLT', title: 'Filter', desc: 'Low-pass on the left, open in the middle, high-pass on the right.' },
+  'knob-2': { code: 'MIX', title: 'Dry / Wet', desc: 'Blends between the dry signal and the bent delay.' },
+  'knob-3': { code: 'CLK', title: 'Delay Speed', desc: 'Downclocks into crunchy lo-fi on the left, speeds up to 2× on the right.' },
+  'knob-4': { code: 'DLY', title: 'Delay Time', desc: 'Tight string comb on the left, long echoes up to 20s on the right.' },
+  'knob-5': { code: 'FBK', title: 'Feedback', desc: 'Off at noon, dual-mono on the left, ping-pong on the right.' },
+  'knob-6': { code: 'OSC', title: 'Oscillator', desc: 'Sweeps from slow clicks to audio rate. Silent until you bend it in.' },
+  'knob-7': { code: 'VCC', title: 'Voltage', desc: 'Clean 9V in the middle. Pull down to starve the battery, push up to overvolt.' },
+  'sw-a':   { code: 'SW A', title: 'Waveform', desc: 'Random, sawtooth, or sine for the oscillator.' },
+  'sw-b':   { code: 'SW B', title: 'Play Mode', desc: 'Latch bends hands-free, play live, or freeze the delay buffer.' },
+  'seed':   { code: 'DAISY', title: 'Status LEDs', desc: 'Top red LED shows rail voltage and clock beat. Bottom red LED is power.' },
+  'jack-in':{ code: 'IN', title: 'Audio Input', desc: 'Click to pick loops, mic, or a file. Scroll for input gain.' },
+  'jack-out':{ code: 'OUT', title: 'Output', desc: 'Click to mute or set volume. Scroll for level.' },
+};
+
+const PAD_INSPECT = {
+  0:  { code: 'MIX', title: 'Dry / Wet Node', desc: 'The summing point between dry and wet.' },
+  1:  { code: 'RST', title: 'Reset Bus', desc: 'Reverses playback with CLK, or clears the delay with GND.' },
+  2:  { code: 'CLK', title: 'Delay Clock', desc: 'Controls the delay chip speed and sample rate.' },
+  3:  { code: 'OSC', title: 'Oscillator Out', desc: 'Patch this into AMP, FLT, CLK, DLY, or MIX.' },
+  4:  { code: 'FLT', title: 'Filter Cutoff', desc: 'Modulate with OSC for vocal sweeps or resonant pings.' },
+  5:  { code: 'GND', title: 'Ground (0V)', desc: 'Pulls other nodes down toward zero.' },
+  6:  { code: 'DLY', title: 'Delay Read Head', desc: 'Scrub, stutter, or split into a stereo cloud.' },
+  7:  { code: 'VCC', title: 'Power Rail', desc: 'High voltage source for overdrive, shimmer, and clouds.' },
+  8:  { code: 'AMP', title: 'Preamp Stage', desc: 'Input gain and wavefolding overdrive.' },
+  9:  { code: 'FBK', title: 'Feedback Return', desc: 'Loops repeats back through the delay.' },
+  10: { code: 'IN',  title: 'Input & Contact Mic', desc: 'Tap or rub this pad directly, or bridge it to OUT.' },
+  11: { code: 'OUT', title: 'Output Probe', desc: 'Bridge to IN or AMP for no-input feedback.' },
 };
 
 function hideInspectCard() {
@@ -739,11 +744,9 @@ boardEl.addEventListener('pointermove', (e) => {
   if (jackOut) { showInspectCardFor(jackOut, INSPECT_MAP['jack-out']); return; }
   const padEl = t.closest('.copper-pad[data-pad]');
   if (padEl) {
-    const pid = padEl.dataset.pad;
-    const pill = document.querySelector(`#manual-node-grid .m-node-pill[data-node="${pid}"]`);
-    if (pill) {
-      const [code, ...nameParts] = pill.textContent.split(' ');
-      showInspectCardFor(padEl, { code, title: nameParts.join(' '), desc: pill.dataset.desc || '', sub: 'Touch or bridge with another pad' });
+    const info = PAD_INSPECT[parseInt(padEl.dataset.pad, 10)];
+    if (info) {
+      showInspectCardFor(padEl, info);
       return;
     }
   }

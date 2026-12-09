@@ -1057,9 +1057,72 @@ html, body {
 
 .manual-intro {
   margin: 0;
-  color: #a6a094;
+  color: #ccc6b8;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.manual-intro b {
+  color: #f5f3ee;
+  font-weight: 600;
+}
+
+.m-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.m-hover-note {
   font-size: 11px;
-  line-height: 1.5;
+  color: var(--bench-muted);
+}
+
+.m-guide {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.m-guide li {
+  background: #161513;
+  border: 1px solid #282620;
+  border-radius: 6px;
+  padding: 10px 12px;
+  cursor: default;
+  transition: border-color 0.1s, background 0.1s;
+}
+
+.m-guide li:hover {
+  border-color: var(--gold-dim);
+  background: rgba(209, 173, 106, 0.06);
+}
+
+.m-step-title {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 4px;
+}
+
+.m-guide p,
+.m-plain {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #c2bcb0;
+}
+
+.m-guide b,
+.m-plain b {
+  color: #f5f3ee;
+  font-weight: 600;
 }
 
 .m-dice-btn {
@@ -1095,10 +1158,10 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 11px 0;
-  font-size: 10.5px;
+  padding: 12px 0;
+  font-size: 11.5px;
   font-weight: 700;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.1em;
   color: var(--gold);
   cursor: pointer;
   user-select: none;
@@ -1124,13 +1187,13 @@ html, body {
 
 .m-tips {
   margin: 0;
-  padding: 0 0 0 14px;
+  padding: 0 0 0 15px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  color: #b5afa2;
-  font-size: 11px;
-  line-height: 1.5;
+  color: #c2bcb0;
+  font-size: 12px;
+  line-height: 1.55;
 }
 
 .m-tips b {
@@ -1242,22 +1305,22 @@ html, body {
 .g-tag {
   position: absolute;
   transform: translate(-50%, -50%);
-  background: rgba(16, 15, 13, 0.92);
-  border: 1px solid rgba(209, 173, 106, 0.58);
-  color: #d8d2c4;
+  background: rgba(16, 15, 13, 0.94);
+  border: 1px solid rgba(209, 173, 106, 0.62);
+  color: #e4dfd2;
   font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.04em;
-  padding: 2px 5px;
-  border-radius: 3px;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  padding: 3px 6px;
+  border-radius: 4px;
   white-space: nowrap;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.72);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
 }
 
 .g-tag b {
   color: var(--gold);
   font-weight: 700;
-  margin-right: 3px;
+  margin-right: 4px;
 }
 
 .g-tag-l { transform: translate(-25%, -50%); }
@@ -1267,13 +1330,13 @@ html, body {
 .inspect-card {
   position: absolute;
   z-index: 32;
-  max-width: 210px;
-  background: rgba(17, 16, 14, 0.96);
+  max-width: 240px;
+  background: rgba(17, 16, 14, 0.97);
   border: 1px solid var(--gold);
   border-radius: 6px;
-  padding: 7px 9px;
+  padding: 9px 11px;
   pointer-events: none;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.88);
   transform: translate(-50%, calc(-100% - 12px));
 }
 
@@ -1282,34 +1345,36 @@ html, body {
 .ic-head {
   display: flex;
   align-items: baseline;
-  gap: 6px;
-  margin-bottom: 3px;
+  gap: 7px;
+  margin-bottom: 4px;
 }
 
 .ic-code {
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--gold);
 }
 
 .ic-title {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   color: #f5f3ee;
 }
 
 .ic-desc {
-  font-size: 10px;
-  line-height: 1.4;
-  color: #c2bcb0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #d0cabd;
 }
 
 .ic-sub {
-  margin-top: 3px;
-  font-size: 9px;
-  color: var(--gold-dim);
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: #9e9687;
 }
+
+.ic-sub:empty { display: none; }
 
 .m-hint {
   margin: 0 0 8px;
