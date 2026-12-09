@@ -744,9 +744,9 @@ async function previewGuideStep(item) {
 
   if (step === 'filter') {
     // Show core circuit-voltage rule on FLT: GND pulls down, VCC pulls up, OSC modulates (smooth & unhurried)
-    await ensureTempStem('synth');
+    await ensureTempStem('drums');
     if (activeGuideStep !== step) return;
-    setKnobValue(1, 0.36, false);
+    setKnobValue(1, 0.75, false);
     setKnobValue(2, 0.25, false);
     const fltFrames = [
       { pads: [4, 5], fader: 0.44, wave: 0, hl: '.copper-pad[data-pad="4"], .copper-pad[data-pad="5"], .knob-slot[data-knob="1"]' }, // GND pulls down
