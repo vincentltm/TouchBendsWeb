@@ -1,9 +1,9 @@
 // TouchBends PWA Service Worker — network-first so updates show immediately, offline-capable once loaded.
-const CACHE = 'touchbends-v106';
+const CACHE = 'touchbends-v108';
 const PRECACHE = [
   './',
   './index.html',
-  './styles.css?v=47',
+  './styles.css?v=48',
   './manifest.json',
   './js/app.js?v=48',
   './js/audio-engine.js?v=8',

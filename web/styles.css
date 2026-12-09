@@ -201,13 +201,10 @@ html, body {
 }
 
 .sig-arrow {
-  fill: none;
-  stroke: #f5d98a;
-  stroke-width: 5.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  fill: #f6de98;
+  stroke: none;
   opacity: 0;
-  filter: drop-shadow(0 0 6px rgba(245, 217, 138, 0.92));
+  filter: drop-shadow(0 0 2px rgba(246, 222, 152, 0.95));
   transition: opacity 0.16s ease;
 }
 
