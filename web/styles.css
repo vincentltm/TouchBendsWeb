@@ -87,7 +87,7 @@ html, body {
   top: 0;
   height: 100%;
   pointer-events: none;
-  z-index: 8;
+  z-index: 10;
   overflow: visible;
 }
 
@@ -97,7 +97,7 @@ html, body {
 }
 
 .bench-cable.cable-left {
-  transform: translateX(-16px);
+  transform: translate(-12px, -10px);
 }
 
 .bench-cable.plugged {
@@ -474,7 +474,7 @@ html, body {
   color: var(--gold);
 }
 
-/* ---------- Rotary Knobs (top-down 3D cylindrical pot caps, Touch 2 style) ---------- */
+/* ---------- Rotary Knobs (single-point overhead perspective, Touch 2 cylindrical caps) ---------- */
 
 .knob-slot {
   position: absolute;
@@ -487,7 +487,17 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
+  --px: 0px;
+  --py: -2.2px;
 }
+
+/* Radial perspective lean away from center of the faceplate */
+.knob-slot[data-knob="1"] { --px: -3.5px; --py: -2.2px; } /* FLT (top-left) */
+.knob-slot[data-knob="2"] { --px: -1.2px; --py: -2.2px; } /* MIX (top-mid-left) */
+.knob-slot[data-knob="3"] { --px:  1.2px; --py: -2.2px; } /* CLK (top-mid-right) */
+.knob-slot[data-knob="4"] { --px:  3.5px; --py: -2.2px; } /* DLY (top-right) */
+.knob-slot[data-knob="0"] { --px: -3.5px; --py:  1.2px; } /* AMP (bottom-left) */
+.knob-slot[data-knob="5"] { --px:  3.5px; --py:  1.2px; } /* FBK (bottom-right) */
 
 /* Grounded cylindrical base skirt + soft directional cast shadow on the PCB */
 .knob-slot::before {
@@ -498,9 +508,9 @@ html, body {
   background: linear-gradient(180deg, #1b1a18 0%, #100f0e 58%, #070706 100%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow:
-    0 5px 10px rgba(0, 0, 0, 0.62),
-    0 11px 18px rgba(0, 0, 0, 0.40);
-  transform: translateY(3px);
+    calc(var(--px) * -0.7) 5px 10px rgba(0, 0, 0, 0.56),
+    calc(var(--px) * -1.2) 10px 16px rgba(0, 0, 0, 0.34);
+  transform: translate(calc(var(--px) * -0.25), 2px);
   pointer-events: none;
 }
 
@@ -511,18 +521,18 @@ html, body {
   border-radius: 50%;
 }
 
-/* Elevated matte-black cylindrical top cap shifted slightly upward for perspective depth */
+/* Elevated matte-black cylindrical top cap shifted radially for perspective depth */
 .knob-body {
   width: 82%;
   height: 82%;
   border-radius: 50%;
-  transform: translateY(-3px);
+  transform: translate(var(--px), var(--py));
   background: radial-gradient(circle at 44% 28%, #34322e 0%, #1c1b19 56%, #11100f 100%);
   border: 1.2px solid #48453e;
   box-shadow:
-    0 3px 0 #141312,
-    0 5px 0 #0b0b0a,
-    0 8px 11px rgba(0, 0, 0, 0.65),
+    calc(var(--px) * -0.55) calc(var(--py) * -0.55 + 1.5px) 0 #151412,
+    calc(var(--px) * -1.05) calc(var(--py) * -1.05 + 2.8px) 0 #0b0b0a,
+    calc(var(--px) * -1.2) 7px 11px rgba(0, 0, 0, 0.58),
     inset 0 1.2px 1.2px rgba(255, 255, 255, 0.22),
     inset 0 -1.5px 3px rgba(0, 0, 0, 0.70);
   position: relative;
@@ -616,9 +626,30 @@ html, body {
   border-radius: 3px;
   box-shadow:
     0 3px 0 #0a0a09,
-    0 7px 12px rgba(0, 0, 0, 0.88),
+    0 7px 12px rgba(0, 0, 0, 0.72),
     inset 0 1px 0 rgba(255, 255, 255, 0.18),
     inset 0 -1px 0 rgba(0, 0, 0, 0.7);
+}
+
+/* Left/right single-point overhead perspective on fader caps */
+.fader-left .fader-thumb {
+  transform: translate(calc(-50% - 3px), -50%);
+  box-shadow:
+    2px 2px 0 #181715,
+    4px 4px 0 #0b0b0a,
+    6px 7px 12px rgba(0, 0, 0, 0.64),
+    inset 1px 1px 0 rgba(255, 255, 255, 0.20),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.70);
+}
+
+.fader-right .fader-thumb {
+  transform: translate(calc(-50% + 3px), -50%);
+  box-shadow:
+    -2px 2px 0 #181715,
+    -4px 4px 0 #0b0b0a,
+    -6px 7px 12px rgba(0, 0, 0, 0.64),
+    inset -1px 1px 0 rgba(255, 255, 255, 0.20),
+    inset 1px -1px 0 rgba(0, 0, 0, 0.70);
 }
 
 .fader-thumb::after {
