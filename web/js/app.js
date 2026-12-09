@@ -63,6 +63,7 @@ const keysBtn = document.getElementById('btn-keys');
 const recBtn = document.getElementById('btn-rec');
 const shareBtn = document.getElementById('btn-share');
 const clearWiresBtn = document.getElementById('btn-clear-wires');
+const sourceBtn = document.getElementById('btn-source');
 const jackInBtn = document.getElementById('jack-in');
 const cableInEl = document.getElementById('cable-in');
 const cableOutEl = document.getElementById('cable-out');
@@ -168,6 +169,7 @@ function setSourceSelectUI(sources) {
     jackInBadge.hidden = true;
   }
   if (cableInEl) cableInEl.classList.toggle('plugged', list.length > 0);
+  if (sourceBtn) sourceBtn.classList.toggle('has-source', list.length > 0);
 }
 
 function setInputVolUI(val) {
@@ -265,8 +267,17 @@ inMenu.querySelectorAll('.in-opt').forEach((btn) => {
   });
 });
 
+if (sourceBtn) {
+  sourceBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    ensureAudio();
+    outMenu.hidden = true;
+    inMenu.hidden = !inMenu.hidden;
+  });
+}
+
 window.addEventListener('pointerdown', (e) => {
-  if (!inMenu.hidden && !inMenu.contains(e.target) && e.target !== jackInBtn) {
+  if (!inMenu.hidden && !inMenu.contains(e.target) && e.target !== jackInBtn && (!sourceBtn || !sourceBtn.contains(e.target))) {
     inMenu.hidden = true;
   }
   if (!outMenu.hidden && !outMenu.contains(e.target) && !jackOutEl.contains(e.target)) {
@@ -548,6 +559,15 @@ document.querySelectorAll('.m-bend').forEach((btn) => {
     if (btn.dataset.tryOsc !== undefined) {
       setOscModeUI(parseInt(btn.dataset.tryOsc, 10));
     }
+    if (btn.dataset.tryDly !== undefined) {
+      setKnobValue(4, parseFloat(btn.dataset.tryDly), false);
+    }
+    if (btn.dataset.tryFbk !== undefined) {
+      setKnobValue(5, parseFloat(btn.dataset.tryFbk), false);
+    }
+    if (btn.dataset.tryVcc !== undefined) {
+      setKnobValue(7, parseFloat(btn.dataset.tryVcc), false);
+    }
     placedPads.clear();
     for (const pair of spec.split(',')) {
       const [a, b] = pair.split('-').map((n) => parseInt(n, 10));
@@ -562,6 +582,79 @@ document.querySelectorAll('.m-bend').forEach((btn) => {
     showToast(label);
   });
 });
+
+// Interactive Manual: highlight physical controls & circuit nodes on the board
+let activeManualHl = [];
+function clearManualHighlight() {
+  for (const el of activeManualHl) el.classList.remove('manual-hl');
+  activeManualHl = [];
+}
+
+function highlightBoardSelector(selector) {
+  clearManualHighlight();
+  if (!selector) return;
+  document.querySelectorAll(selector).forEach((el) => {
+    el.classList.add('manual-hl');
+    activeManualHl.push(el);
+  });
+}
+
+document.querySelectorAll('.m-dl-interactive > div[data-hl]').forEach((row) => {
+  row.addEventListener('pointerenter', () => highlightBoardSelector(row.dataset.hl));
+  row.addEventListener('pointerleave', () => clearManualHighlight());
+  row.addEventListener('click', () => {
+    const wasActive = row.classList.contains('active');
+    document.querySelectorAll('.m-dl-interactive > div.active').forEach((r) => r.classList.remove('active'));
+    if (!wasActive) {
+      row.classList.add('active');
+      highlightBoardSelector(row.dataset.hl);
+    } else {
+      clearManualHighlight();
+    }
+  });
+});
+
+const nodeReadoutText = document.querySelector('#manual-node-readout .m-node-text');
+const nodeTryBtn = document.getElementById('manual-node-try');
+let selectedNodeTrySpec = '';
+
+document.querySelectorAll('#manual-node-grid .m-node-pill').forEach((pill) => {
+  const pid = pill.dataset.node;
+  const selectNode = () => {
+    document.querySelectorAll('#manual-node-grid .m-node-pill.active').forEach((p) => p.classList.remove('active'));
+    pill.classList.add('active');
+    if (nodeReadoutText) nodeReadoutText.textContent = pill.dataset.desc || '';
+    selectedNodeTrySpec = pill.dataset.try || '';
+    if (nodeTryBtn) nodeTryBtn.hidden = !selectedNodeTrySpec;
+    highlightBoardSelector(`.copper-pad[data-pad="${pid}"]`);
+  };
+  pill.addEventListener('pointerenter', () => highlightBoardSelector(`.copper-pad[data-pad="${pid}"]`));
+  pill.addEventListener('pointerleave', () => {
+    const activePill = document.querySelector('#manual-node-grid .m-node-pill.active');
+    highlightBoardSelector(activePill ? `.copper-pad[data-pad="${activePill.dataset.node}"]` : '');
+  });
+  pill.addEventListener('click', selectNode);
+});
+
+if (nodeTryBtn) {
+  nodeTryBtn.addEventListener('click', () => {
+    if (!selectedNodeTrySpec) return;
+    placedPads.clear();
+    for (const pair of selectedNodeTrySpec.split(',')) {
+      const [a, b] = pair.split('-').map((n) => parseInt(n, 10));
+      const str = (a === 6 && b === 7) ? 0.60 : 0.88;
+      if (!Number.isNaN(a)) placedPads.set(a, str);
+      if (!Number.isNaN(b)) placedPads.set(b, str);
+    }
+    pushPadsToEngine();
+    renderTraces();
+    ensureAudio();
+    const label = Array.from(placedPads.keys()).map((id) => PADS[id].name).join(' + ');
+    showToast(label);
+  });
+}
+
+document.getElementById('btn-close-manual').addEventListener('click', clearManualHighlight);
 
 // Delayed floating hover tooltips (350ms hover intent; instantly dismissed on pointerdown/drag)
 function hideTooltip() {

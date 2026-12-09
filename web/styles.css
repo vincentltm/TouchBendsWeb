@@ -266,6 +266,12 @@ html, body {
   transform: scale(0.94);
 }
 
+.source-icon-btn.has-source {
+  color: #f5f3ee;
+  background: rgba(209, 173, 106, 0.16);
+  border-color: rgba(209, 173, 106, 0.45);
+}
+
 .hd-ico {
   width: clamp(23px, 5.2vw, 26px);
   height: clamp(23px, 5.2vw, 26px);
@@ -1134,8 +1140,135 @@ html, body {
 
 .m-footer-links {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 12px 16px;
   padding-top: 14px;
+}
+
+.m-hint {
+  margin: 0 0 8px;
+  font-size: 10px;
+  color: var(--bench-muted);
+}
+
+.m-dl-interactive > div {
+  padding: 4px 5px;
+  margin: 0 -5px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.08s;
+}
+
+.m-dl-interactive > div:hover,
+.m-dl-interactive > div.active {
+  background: rgba(209, 173, 106, 0.10);
+}
+
+.m-group-lbl {
+  margin: 10px 0 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--bench-muted);
+}
+
+.m-group-lbl:first-child { margin-top: 0; }
+
+.m-node-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.m-node-pill {
+  appearance: none;
+  background: #171614;
+  border: 1px solid #302d26;
+  color: #d6d0c2;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  padding: 5px 4px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: border-color 0.08s, color 0.08s, background 0.08s;
+}
+
+.m-node-pill:hover,
+.m-node-pill.active {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(209, 173, 106, 0.10);
+}
+
+.m-node-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 9px;
+  background: #151412;
+  border: 1px solid #2b2822;
+  border-radius: 4px;
+  min-height: 44px;
+}
+
+.m-node-text {
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: #c2bcb0;
+}
+
+.m-node-try {
+  appearance: none;
+  flex-shrink: 0;
+  background: rgba(209, 173, 106, 0.14);
+  border: 1px solid var(--gold-dim);
+  color: var(--gold);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  padding: 4px 7px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.m-node-try:hover {
+  border-color: var(--gold);
+  color: #f5f3ee;
+}
+
+.m-inline-link {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.m-tips code {
+  background: #1c1b18;
+  border: 1px solid #2d2a24;
+  padding: 0 4px;
+  border-radius: 2px;
+  color: #e6dfd0;
+  font-size: 10px;
+}
+
+/* Interactive board highlight pulse when hovering/tapping items in the Manual */
+.manual-hl {
+  filter: drop-shadow(0 0 8px rgba(245, 224, 150, 0.92)) !important;
+  outline: 1.5px solid rgba(245, 224, 150, 0.80);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.copper-pad.manual-hl {
+  outline: none;
+}
+
+.copper-pad.manual-hl .pad-shape {
+  fill: #3d3119 !important;
+  stroke: #f5df9c !important;
+  stroke-width: 5 !important;
 }
 
 .m-list {
