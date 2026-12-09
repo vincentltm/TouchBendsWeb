@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.json">
   <title>TOUCH BENDS</title>
-  <link rel="stylesheet" href="./styles.css?v=38">
+  <link rel="stylesheet" href="./styles.css?v=39">
 </head>
 <body>
   <div class="desk">
@@ -406,7 +406,7 @@
       <div class="manual-body">
         <div class="manual-top-row">
           <p class="manual-intro">
-            A lo-fi delay for the <b>Synthux Touch 2</b> that you bend with your fingers. Each copper pad is an exposed point in the circuit — touch two or more together to short them. Press lighter for subtle wobble, firmer for harder bends.
+            A lo-fi delay for the <b>Synthux Touch 2</b> built for virtual circuit bending — no soldering iron, no magic smoke.
           </p>
         </div>
 
@@ -414,6 +414,37 @@
           <button id="btn-glance" class="m-dice-btn m-glance-btn" type="button">At a glance</button>
           <button id="btn-random-bend" class="m-dice-btn" type="button">Random bend ↻</button>
           <span class="m-hover-note">Hover any control on the board to inspect it.</span>
+        </div>
+
+        <!-- Compact Signal Path Schematic -->
+        <div class="m-signal-box" aria-label="Signal path">
+          <div class="m-sig-lbl">SIGNAL PATH</div>
+          <div class="m-sig-row">
+            <span class="m-sig-node" data-hl="#jack-in, .copper-pad[data-pad='10']">IN</span>
+            <span class="m-sig-arr">→</span>
+            <span class="m-sig-node" data-hl=".knob-slot[data-knob='0'], .copper-pad[data-pad='8']">AMP</span>
+            <span class="m-sig-arr">→</span>
+            <span class="m-sig-node" data-hl=".knob-slot[data-knob='1'], .copper-pad[data-pad='4']">FLT</span>
+            <span class="m-sig-arr">→</span>
+            <span class="m-sig-node m-sig-dly" data-hl=".knob-slot[data-knob='3'], .knob-slot[data-knob='4'], .knob-slot[data-knob='5'], .copper-pad[data-pad='2'], .copper-pad[data-pad='6'], .copper-pad[data-pad='9']">DELAY</span>
+            <span class="m-sig-arr">→</span>
+            <span class="m-sig-node" data-hl=".knob-slot[data-knob='2'], .copper-pad[data-pad='0']">MIX</span>
+            <span class="m-sig-arr">→</span>
+            <span class="m-sig-node" data-hl="#jack-out, .copper-pad[data-pad='11']">OUT</span>
+          </div>
+          <div class="m-sig-sub">
+            <span class="m-sig-tap" data-hl=".fader-left, .copper-pad[data-pad='3']"><b>OSC</b> probe</span>
+            <span class="m-sig-tap" data-hl=".copper-pad[data-pad='5']"><b>GND</b> 0V</span>
+            <span class="m-sig-tap" data-hl=".fader-right, .copper-pad[data-pad='7']"><b>VCC</b> 0–18V rail</span>
+          </div>
+        </div>
+
+        <!-- Circuit Bending Philosophy Note -->
+        <div class="m-philosophy">
+          <div class="m-sig-lbl">CIRCUIT BENDING</div>
+          <p>
+            Pioneered by Reed Ghazala in the 1960s, circuit bending is the craft of shorting exposed electronics to stumble onto sounds the original circuit was never meant to make. Here, your fingers — or coins — act as variable resistors: a light graze adds wobble, a firm press forces hard shorts. Don't worry about memorizing what every pair does; half the instrument is following happy accidents.
+          </p>
         </div>
 
         <!-- Step-by-step Getting Started Guide (click any card to audition; click again to clear) -->
@@ -479,6 +510,6 @@
     <div id="hover-tooltip" class="hover-tooltip" hidden aria-hidden="true"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=25"></script>
+  <script type="module" src="./js/app.js?v=26"></script>
 </body>
 </html>

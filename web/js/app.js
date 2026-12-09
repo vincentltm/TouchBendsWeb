@@ -679,6 +679,11 @@ function previewGuideStep(item) {
   renderTraces();
 }
 
+document.querySelectorAll('.m-signal-box [data-hl]').forEach((node) => {
+  node.addEventListener('pointerenter', () => highlightBoardSelector(node.dataset.hl, true));
+  node.addEventListener('pointerleave', () => clearManualHighlight());
+});
+
 document.querySelectorAll('.m-guide li[data-hl]').forEach((item) => {
   item.addEventListener('pointerenter', () => previewGuideStep(item));
   item.addEventListener('pointerleave', () => {

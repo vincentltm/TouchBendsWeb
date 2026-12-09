@@ -1109,6 +1109,90 @@ html, body {
   color: var(--bench-muted);
 }
 
+.m-signal-box,
+.m-philosophy {
+  background: #161513;
+  border: 1px solid #282620;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.m-sig-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  margin-bottom: 7px;
+}
+
+.m-sig-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  margin-bottom: 7px;
+}
+
+.m-sig-node {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #ebe6da;
+  background: #1d1c19;
+  border: 1px solid #35322b;
+  border-radius: 4px;
+  padding: 3px 6px;
+  cursor: default;
+  transition: border-color 0.1s, color 0.1s;
+}
+
+.m-sig-node:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.m-sig-dly {
+  border-color: var(--gold-dim);
+  color: var(--gold);
+}
+
+.m-sig-arr {
+  font-size: 10px;
+  color: var(--bench-muted);
+}
+
+.m-sig-sub {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #22201c;
+}
+
+.m-sig-tap {
+  font-size: 10.5px;
+  color: #a6a094;
+  cursor: default;
+  transition: color 0.1s;
+}
+
+.m-sig-tap b {
+  color: #e4dfd2;
+  font-weight: 600;
+}
+
+.m-sig-tap:hover,
+.m-sig-tap:hover b {
+  color: var(--gold);
+}
+
+.m-philosophy p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #c2bcb0;
+}
+
 .m-guide {
   list-style: none;
   margin: 0 0 14px;
