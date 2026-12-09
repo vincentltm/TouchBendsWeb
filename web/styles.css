@@ -49,8 +49,6 @@ html, body {
   justify-content: center;
   padding: 14px;
   overflow: hidden;
-  perspective: 1350px;
-  perspective-origin: 50% 42%;
 }
 
 .touch2-board {
@@ -105,47 +103,6 @@ html, body {
 .bench-cable.plugged {
   opacity: 1;
   transform: translateX(0);
-}
-
-@media (min-width: 721px) and (min-height: 561px) {
-  .touch2-board {
-    transform: rotateX(10deg);
-    transform-style: preserve-3d;
-    box-shadow:
-      0 9px 0 #1f1d19,
-      0 12px 0 #0c0b0a,
-      0 42px 84px rgba(0, 0, 0, 0.88),
-      0 0 0 1px rgba(240, 199, 94, 0.08),
-      inset 0 1px 0 rgba(255, 255, 255, 0.10);
-  }
-  .faceplate-section {
-    transform: translateZ(7px);
-    transform-style: preserve-3d;
-    box-shadow: 0 14px 26px rgba(0, 0, 0, 0.78), 0 3px 0 #1b1916;
-  }
-  .knob-slot {
-    transform-style: preserve-3d;
-  }
-  .knob-slot::before {
-    content: '';
-    position: absolute;
-    inset: 3%;
-    border-radius: 50%;
-    background: #0a0a09;
-    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.88);
-    transform: translateZ(0px) translateY(3px);
-    pointer-events: none;
-  }
-  .knob-body {
-    transform: translateZ(10px);
-    transform-style: preserve-3d;
-  }
-  .fader-slot {
-    transform-style: preserve-3d;
-  }
-  .fader-thumb {
-    transform: translate(-50%, -50%) translateZ(8px);
-  }
 }
 
 @media (max-width: 720px), (orientation: landscape) and (max-height: 560px) {
@@ -234,18 +191,23 @@ html, body {
 
 /* ---------- Top-Right Cutout Bay (Hand-Drawn Gold Icons) ---------- */
 
-/* Subtle recessed bay tucked underneath the faceplate curve */
+/* Recessed matte-black Daisy Seed 3 tucked underneath the faceplate curve */
 .seed-recess {
   position: absolute;
   top: 15%;
   right: 4.6%;
   width: 50%;
   height: 22%;
-  background: #141412;
-  border: 1px solid #322f29;
-  border-radius: 3px;
   z-index: 1;
   pointer-events: none;
+  overflow: visible;
+}
+
+.seed3-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
 }
 
 .cutout-bay {
@@ -512,7 +474,7 @@ html, body {
   color: var(--gold);
 }
 
-/* ---------- Rotary Knobs (stationary lighting, rotating pointer) ---------- */
+/* ---------- Rotary Knobs (top-down 3D cylindrical pot caps, Touch 2 style) ---------- */
 
 .knob-slot {
   position: absolute;
@@ -527,6 +489,21 @@ html, body {
   justify-content: center;
 }
 
+/* Grounded cylindrical base skirt + soft directional cast shadow on the PCB */
+.knob-slot::before {
+  content: '';
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #1b1a18 0%, #100f0e 58%, #070706 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 5px 10px rgba(0, 0, 0, 0.62),
+    0 11px 18px rgba(0, 0, 0, 0.40);
+  transform: translateY(3px);
+  pointer-events: none;
+}
+
 .knob-slot::after {
   content: '';
   position: absolute;
@@ -534,40 +511,41 @@ html, body {
   border-radius: 50%;
 }
 
+/* Elevated matte-black cylindrical top cap shifted slightly upward for perspective depth */
 .knob-body {
-  width: 94%;
-  height: 94%;
+  width: 82%;
+  height: 82%;
   border-radius: 50%;
-  background: radial-gradient(circle at 42% 24%, #3c3934 0%, #1d1c1a 52%, #0a0a09 100%);
-  border: 1.5px solid #4c483f;
+  transform: translateY(-3px);
+  background: radial-gradient(circle at 44% 28%, #34322e 0%, #1c1b19 56%, #11100f 100%);
+  border: 1.2px solid #48453e;
   box-shadow:
-    0 3px 0 #090908,
-    0 8px 14px rgba(0, 0, 0, 0.90),
-    0 12px 22px rgba(0, 0, 0, 0.45),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.20),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.75);
+    0 3px 0 #141312,
+    0 5px 0 #0b0b0a,
+    0 8px 11px rgba(0, 0, 0, 0.65),
+    inset 0 1.2px 1.2px rgba(255, 255, 255, 0.22),
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.70);
   position: relative;
+  z-index: 1;
 }
 
-/* Fixed overhead-lit top cap (studio light stays stationary while knurls & pointer rotate) */
+/* Subtle recessed inner top face (stationary studio highlight) */
 .knob-body::after {
   content: '';
   position: absolute;
-  inset: 16%;
+  inset: 14%;
   border-radius: 50%;
-  background: radial-gradient(circle at 44% 26%, #312f2b 0%, #1d1c1a 58%, #121110 100%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: radial-gradient(circle at 42% 24%, #2c2a27 0%, #191816 62%, #111110 100%);
   box-shadow:
-    inset 0 1.5px 2px rgba(255, 255, 255, 0.14),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.65),
-    0 2px 5px rgba(0, 0, 0, 0.75);
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.14),
+    inset 0 -1.5px 2.5px rgba(0, 0, 0, 0.65);
   pointer-events: none;
   z-index: 1;
 }
 
 .knob-slot:hover .knob-body,
 .knob-slot.dragging .knob-body {
-  border-color: rgba(242, 240, 234, 0.78);
+  border-color: rgba(242, 240, 234, 0.75);
 }
 
 .knob-rotor {
@@ -579,32 +557,16 @@ html, body {
   z-index: 2;
 }
 
-/* Subtle machined fluted/knurled outer grip that physically rotates with the knob */
-.knob-rotor::before {
-  content: '';
-  position: absolute;
-  inset: 2%;
-  border-radius: 50%;
-  background: repeating-conic-gradient(
-    from -3deg,
-    rgba(255, 255, 255, 0.11) 0deg 5deg,
-    rgba(0, 0, 0, 0.32) 5deg 15deg
-  );
-  -webkit-mask: radial-gradient(circle, transparent 58%, #000 60%);
-          mask: radial-gradient(circle, transparent 58%, #000 60%);
-  pointer-events: none;
-}
-
 .knob-pointer {
   position: absolute;
-  top: 6%;
+  top: 7%;
   left: 50%;
-  width: 3.5px;
-  height: 41%;
+  width: 3px;
+  height: 40%;
   transform: translateX(-50%);
-  background: linear-gradient(180deg, #ffffff 0%, #e8e4da 100%);
-  border-radius: 2px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 1px rgba(0, 0, 0, 0.9);
+  background: linear-gradient(180deg, #ffffff 0%, #e4e0d6 100%);
+  border-radius: 1.5px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
   z-index: 3;
 }
 

@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.json">
   <title>TOUCH BENDS</title>
-  <link rel="stylesheet" href="./styles.css?v=20">
+  <link rel="stylesheet" href="./styles.css?v=21">
 </head>
 <body>
   <div class="desk">
@@ -44,8 +44,76 @@
 
         <!-- Upper Faceplate Section -->
         <div class="faceplate-section">
-          <!-- Subtle recessed bay behind the faceplate curve where the Seed sits -->
-          <div class="seed-recess" aria-hidden="true"></div>
+          <!-- Recessed matte-black Daisy Seed 3 bay tucked underneath the faceplate curve -->
+          <div class="seed-recess" aria-hidden="true">
+            <svg class="seed3-svg" viewBox="0 0 268 100" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="seed-usbc" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#8a8780"/>
+                  <stop offset="35%" stop-color="#585651"/>
+                  <stop offset="70%" stop-color="#3a3834"/>
+                  <stop offset="100%" stop-color="#22211e"/>
+                </linearGradient>
+                <linearGradient id="seed-mcu" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#232220"/>
+                  <stop offset="100%" stop-color="#141412"/>
+                </linearGradient>
+              </defs>
+              <!-- Matte black Seed 3 PCB -->
+              <rect x="0" y="0" width="266" height="100" rx="2.5" fill="#10100f" stroke="#2c2924" stroke-width="1.2"/>
+              <!-- Top & bottom header pin rows -->
+              <g fill="#262420" stroke="#524d42" stroke-width="0.7">
+                <circle cx="14" cy="7" r="2.6"/><circle cx="26" cy="7" r="2.6"/><circle cx="38" cy="7" r="2.6"/><circle cx="50" cy="7" r="2.6"/>
+                <circle cx="62" cy="7" r="2.6"/><circle cx="74" cy="7" r="2.6"/><circle cx="86" cy="7" r="2.6"/><circle cx="98" cy="7" r="2.6"/>
+                <circle cx="110" cy="7" r="2.6"/><circle cx="122" cy="7" r="2.6"/><circle cx="134" cy="7" r="2.6"/><circle cx="146" cy="7" r="2.6"/>
+                <circle cx="158" cy="7" r="2.6"/><circle cx="170" cy="7" r="2.6"/><circle cx="182" cy="7" r="2.6"/><circle cx="194" cy="7" r="2.6"/>
+                <circle cx="206" cy="7" r="2.6"/><circle cx="218" cy="7" r="2.6"/><circle cx="230" cy="7" r="2.6"/><circle cx="242" cy="7" r="2.6"/>
+                <circle cx="14" cy="93" r="2.6"/><circle cx="26" cy="93" r="2.6"/><circle cx="38" cy="93" r="2.6"/><circle cx="50" cy="93" r="2.6"/>
+                <circle cx="62" cy="93" r="2.6"/><circle cx="74" cy="93" r="2.6"/><circle cx="86" cy="93" r="2.6"/><circle cx="98" cy="93" r="2.6"/>
+                <circle cx="110" cy="93" r="2.6"/><circle cx="122" cy="93" r="2.6"/><circle cx="134" cy="93" r="2.6"/><circle cx="146" cy="93" r="2.6"/>
+                <circle cx="158" cy="93" r="2.6"/><circle cx="170" cy="93" r="2.6"/><circle cx="182" cy="93" r="2.6"/><circle cx="194" cy="93" r="2.6"/>
+                <circle cx="206" cy="93" r="2.6"/><circle cx="218" cy="93" r="2.6"/><circle cx="230" cy="93" r="2.6"/><circle cx="242" cy="93" r="2.6"/>
+              </g>
+              <!-- SDRAM IC (partially tucked under faceplate curve) -->
+              <rect x="64" y="18" width="42" height="64" rx="2" fill="#171715" stroke="#2a2926" stroke-width="1"/>
+              <!-- STM32 Processor IC with fine QFP lead frame -->
+              <g>
+                <g stroke="#565249" stroke-width="1">
+                  <line x1="126" y1="19" x2="126" y2="81"/><line x1="132" y1="19" x2="132" y2="81"/>
+                  <line x1="138" y1="19" x2="138" y2="81"/><line x1="144" y1="19" x2="144" y2="81"/>
+                  <line x1="150" y1="19" x2="150" y2="81"/><line x1="156" y1="19" x2="156" y2="81"/>
+                  <line x1="162" y1="19" x2="162" y2="81"/><line x1="168" y1="19" x2="168" y2="81"/>
+                  <line x1="117" y1="28" x2="177" y2="28"/><line x1="117" y1="34" x2="177" y2="34"/>
+                  <line x1="117" y1="40" x2="177" y2="40"/><line x1="117" y1="46" x2="177" y2="46"/>
+                  <line x1="117" y1="52" x2="177" y2="52"/><line x1="117" y1="58" x2="177" y2="58"/>
+                  <line x1="117" y1="64" x2="177" y2="64"/><line x1="117" y1="70" x2="177" y2="70"/>
+                </g>
+                <rect x="121" y="23" width="52" height="54" rx="2" fill="url(#seed-mcu)" stroke="#383631" stroke-width="1.1"/>
+                <circle cx="128" cy="30" r="1.8" fill="#3a3833"/>
+                <text x="147" y="48" text-anchor="middle" fill="rgba(220,214,198,0.22)" font-family="ui-monospace, monospace" font-size="7.5" letter-spacing="0.8">STM32</text>
+                <text x="147" y="58" text-anchor="middle" fill="rgba(220,214,198,0.14)" font-family="ui-monospace, monospace" font-size="5.8" letter-spacing="0.6">H750</text>
+              </g>
+              <!-- BOOT & RESET micro tactile switches -->
+              <g>
+                <rect x="184" y="26" width="16" height="16" rx="1.8" fill="#2c2b28" stroke="#5a564d" stroke-width="0.9"/>
+                <circle cx="192" cy="34" r="4.6" fill="#77746c" stroke="#3c3a35" stroke-width="0.8"/>
+                <rect x="184" y="58" width="16" height="16" rx="1.8" fill="#2c2b28" stroke="#5a564d" stroke-width="0.9"/>
+                <circle cx="192" cy="66" r="4.6" fill="#77746c" stroke="#3c3a35" stroke-width="0.8"/>
+              </g>
+              <!-- 2x5 muted-gold JTAG/SWD header pads -->
+              <g fill="#6d5d36">
+                <rect x="208" y="29" width="4" height="4" rx="0.6"/><rect x="215" y="29" width="4" height="4" rx="0.6"/>
+                <rect x="208" y="38" width="4" height="4" rx="0.6"/><rect x="215" y="38" width="4" height="4" rx="0.6"/>
+                <rect x="208" y="47" width="4" height="4" rx="0.6"/><rect x="215" y="47" width="4" height="4" rx="0.6"/>
+                <rect x="208" y="56" width="4" height="4" rx="0.6"/><rect x="215" y="56" width="4" height="4" rx="0.6"/>
+                <rect x="208" y="65" width="4" height="4" rx="0.6"/><rect x="215" y="65" width="4" height="4" rx="0.6"/>
+              </g>
+              <!-- Brushed-metal USB-C receptacle aligned to right edge (y center = 50) -->
+              <rect x="228" y="31" width="42" height="38" rx="3" fill="url(#seed-usbc)" stroke="#6d6a62" stroke-width="1.1"/>
+              <line x1="236" y1="35" x2="236" y2="65" stroke="rgba(0,0,0,0.4)" stroke-width="1.2"/>
+              <line x1="264" y1="32" x2="264" y2="68" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+            </svg>
+          </div>
           <img class="faceplate-svg" src="./assets/faceplate.svg?v=2" alt="TouchBends Faceplate" draggable="false">
 
           <!-- Top-right cutout bay: hand-drawn gold icons (? on left ... Power + LED on far right) -->
@@ -99,40 +167,43 @@
           </div>
 
           <!-- Interactive 3.5mm IN Jack (tap for source + input volume, scroll for input gain) -->
-          <!-- Subtle 2.5D reactive bench cables (IN/OUT 3.5mm plugs + right-side USB power cable) -->
+          <!-- Subtle 2.5D reactive bench cables (IN/OUT 3.5mm plugs + right-side USB-C power cable) -->
           <svg class="bench-cables" viewBox="-249.5 0 1497 848" aria-hidden="true">
             <defs>
+              <filter id="cable-shadow" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="10"/>
+              </filter>
               <linearGradient id="plug-body" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#35332f"/>
                 <stop offset="45%" stop-color="#1d1c1a"/>
                 <stop offset="100%" stop-color="#0e0d0c"/>
               </linearGradient>
               <linearGradient id="usb-metal" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#4e4b44"/>
-                <stop offset="50%" stop-color="#282622"/>
-                <stop offset="100%" stop-color="#171614"/>
+                <stop offset="0%" stop-color="#7a7770"/>
+                <stop offset="50%" stop-color="#484641"/>
+                <stop offset="100%" stop-color="#262522"/>
               </linearGradient>
             </defs>
 
-            <!-- Right-side matte USB cable seated into Seed recess -->
+            <!-- Right-side matte USB-C cable seated flush into Seed 3 USB-C port (center y=220.5) -->
             <g id="cable-usb" class="bench-cable plugged">
-              <!-- Cast shadow -->
-              <path d="M956 234 C1120 234, 1340 278, 2250 340" fill="none" stroke="rgba(0,0,0,0.62)" stroke-width="20" stroke-linecap="round"/>
+              <!-- Soft diffused cast shadow -->
+              <path d="M956 232 C1120 232, 1340 274, 2250 336" fill="none" stroke="rgba(0,0,0,0.34)" stroke-width="22" stroke-linecap="round" filter="url(#cable-shadow)"/>
               <!-- Dark braided cable -->
-              <path d="M956 220 C1120 220, 1340 264, 2250 326" fill="none" stroke="#181715" stroke-width="14" stroke-linecap="round"/>
-              <path d="M956 220 C1120 220, 1340 264, 2250 326" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="10" stroke-dasharray="5 7" stroke-linecap="round"/>
-              <!-- USB port housing + strain relief -->
-              <rect x="938" y="203" width="22" height="34" rx="3" fill="url(#usb-metal)" stroke="#5c564b" stroke-width="1.4"/>
-              <rect x="958" y="198" width="54" height="44" rx="6" fill="url(#plug-body)" stroke="#48443c" stroke-width="1.6"/>
-              <line x1="972" y1="205" x2="972" y2="235" stroke="#0b0b0a" stroke-width="2.2"/>
-              <line x1="980" y1="205" x2="980" y2="235" stroke="#0b0b0a" stroke-width="2.2"/>
-              <rect x="1012" y="210" width="24" height="20" rx="4" fill="#171614" stroke="#36332d" stroke-width="1.2"/>
+              <path d="M956 220.5 C1120 220.5, 1340 264, 2250 326" fill="none" stroke="#181715" stroke-width="14" stroke-linecap="round"/>
+              <path d="M956 220.5 C1120 220.5, 1340 264, 2250 326" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="10" stroke-dasharray="5 7" stroke-linecap="round"/>
+              <!-- USB-C plug collar + molded housing + strain relief -->
+              <rect x="954" y="206.5" width="9" height="28" rx="1.5" fill="url(#usb-metal)" stroke="#625e56" stroke-width="1"/>
+              <rect x="962" y="199.5" width="52" height="42" rx="6" fill="url(#plug-body)" stroke="#48443c" stroke-width="1.5"/>
+              <line x1="976" y1="206.5" x2="976" y2="234.5" stroke="#0b0b0a" stroke-width="2.2"/>
+              <line x1="984" y1="206.5" x2="984" y2="234.5" stroke="#0b0b0a" stroke-width="2.2"/>
+              <rect x="1014" y="210.5" width="24" height="20" rx="4" fill="#171614" stroke="#36332d" stroke-width="1.2"/>
             </g>
 
             <!-- Reactive 3.5mm IN patch cable (plugs in when any audio source is active) -->
             <g id="cable-in" class="bench-cable cable-left">
-              <!-- Cast shadow -->
-              <path d="M62 128 C-140 128, -420 96, -1350 40" fill="none" stroke="rgba(0,0,0,0.62)" stroke-width="20" stroke-linecap="round"/>
+              <!-- Soft diffused cast shadow -->
+              <path d="M62 126 C-140 126, -420 94, -1350 38" fill="none" stroke="rgba(0,0,0,0.34)" stroke-width="22" stroke-linecap="round" filter="url(#cable-shadow)"/>
               <!-- Dark braided patch cable -->
               <path d="M62 114 C-140 114, -420 82, -1350 26" fill="none" stroke="#1b1916" stroke-width="13" stroke-linecap="round"/>
               <path d="M62 114 C-140 114, -420 82, -1350 26" fill="none" stroke="rgba(240,199,94,0.10)" stroke-width="9" stroke-dasharray="5 7" stroke-linecap="round"/>
@@ -140,15 +211,15 @@
               <rect x="-12" y="104" width="24" height="20" rx="4" fill="#171614" stroke="#36332d" stroke-width="1.2"/>
               <rect x="10" y="96" width="58" height="36" rx="8" fill="url(#plug-body)" stroke="#4a453b" stroke-width="1.5"/>
               <!-- Gold accent ring + circular plug head over jack center (91.8, 113.7) -->
-              <circle cx="91.8" cy="113.7" r="24" fill="rgba(0,0,0,0.55)" transform="translate(0 6)"/>
+              <circle cx="91.8" cy="113.7" r="24" fill="rgba(0,0,0,0.32)" transform="translate(0 7)" filter="url(#cable-shadow)"/>
               <circle cx="91.8" cy="113.7" r="23" fill="url(#plug-body)" stroke="#5b5447" stroke-width="1.8"/>
               <circle cx="91.8" cy="113.7" r="15" fill="#151412" stroke="rgba(240,199,94,0.42)" stroke-width="1.6"/>
             </g>
 
             <!-- Reactive 3.5mm OUT patch cable (unplugs when muted) -->
             <g id="cable-out" class="bench-cable cable-left plugged">
-              <!-- Cast shadow -->
-              <path d="M62 308 C-160 308, -460 390, -1350 470" fill="none" stroke="rgba(0,0,0,0.62)" stroke-width="20" stroke-linecap="round"/>
+              <!-- Soft diffused cast shadow -->
+              <path d="M62 306 C-160 306, -460 388, -1350 468" fill="none" stroke="rgba(0,0,0,0.34)" stroke-width="22" stroke-linecap="round" filter="url(#cable-shadow)"/>
               <!-- Dark braided patch cable -->
               <path d="M62 294 C-160 294, -460 376, -1350 456" fill="none" stroke="#1b1916" stroke-width="13" stroke-linecap="round"/>
               <path d="M62 294 C-160 294, -460 376, -1350 456" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="9" stroke-dasharray="5 7" stroke-linecap="round"/>
@@ -156,7 +227,7 @@
               <rect x="-12" y="284" width="24" height="20" rx="4" fill="#171614" stroke="#36332d" stroke-width="1.2"/>
               <rect x="10" y="276" width="58" height="36" rx="8" fill="url(#plug-body)" stroke="#4a453b" stroke-width="1.5"/>
               <!-- Circular plug head over jack center (91.8, 293.6) -->
-              <circle cx="91.8" cy="293.6" r="24" fill="rgba(0,0,0,0.55)" transform="translate(0 6)"/>
+              <circle cx="91.8" cy="293.6" r="24" fill="rgba(0,0,0,0.32)" transform="translate(0 7)" filter="url(#cable-shadow)"/>
               <circle cx="91.8" cy="293.6" r="23" fill="url(#plug-body)" stroke="#5b5447" stroke-width="1.8"/>
               <circle cx="91.8" cy="293.6" r="15" fill="#151412" stroke="rgba(242,240,234,0.34)" stroke-width="1.6"/>
             </g>
