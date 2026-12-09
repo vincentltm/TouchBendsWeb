@@ -263,27 +263,26 @@ def poly_to_organic_path(pts, corner_radius=20.0):
     cmds.append("Z")
     return " ".join(cmds)
 
-# Full-bleed angular Touch 2 tessellation with two dedicated PCB switch pockets
-# carved cleanly around the physical 3-way chrome toggle switches:
-#   SW A: ~(374, 106), angle -12deg  (between MIX, RST, FLT)
-#   SW B: ~(553, 178), angle -64deg  (between RST, CLK, GND, DLY)
+# Full-bleed angular Touch 2 tessellation with tight, snug switch pockets (zero stray gaps):
+#   SW A: ~(374, 106), angle -12deg  (snug pocket framed by MIX, RST, FLT)
+#   SW B: ~(553, 178), angle -64deg  (snug pocket framed by RST, CLK, GND, DLY)
 # Outer frame: x in [12, 988], y in [10, 608]
 PAD_POLYS = [
-    # 0: MIX (upper-left — notched cleanly around Switch A on bottom-right)
+    # 0: MIX (upper-left — wraps snugly over & left of Switch A, meets RST cleanly at x=426)
     (0, "MIX",
-     [(12,10), (416,10), (416,58), (308,82), (318,154), (274,162), (174,210), (12,136)],
-     '<use href="#ico-mix" x="156" y="84" width="78" height="48"/>',
-     '<use href="#txt-mix" x="158" y="34" width="72" height="36"/>'),
+     [(12,10), (426,10), (426,64), (316,86), (324,152), (274,162), (174,210), (12,136)],
+     '<use href="#ico-mix" x="150" y="84" width="78" height="48"/>',
+     '<use href="#txt-mix" x="152" y="34" width="72" height="36"/>'),
 
-    # 1: RST (top center — curves cleanly between Switch A on left and Switch B on bottom-right)
+    # 1: RST (top center — meets MIX, FLT, GND, CLK cleanly with zero holes around switches)
     (1, "RST",
-     [(416,10), (584,10), (584,112), (530,126), (446,162), (434,58), (416,58)],
+     [(426,10), (578,10), (578,118), (534,126), (510,162), (438,162), (426,64)],
      '',
-     '<use href="#txt-rst" x="456" y="54" width="88" height="42"/>'),
+     '<use href="#txt-rst" x="458" y="54" width="88" height="42"/>'),
 
-    # 2: CLK (upper-right — notched cleanly around Switch B on bottom-left)
+    # 2: CLK (upper-right — meets RST at (578,118) and hugs top-right of Switch B)
     (2, "CLK",
-     [(584,10), (988,10), (988,136), (826,210), (726,162), (610,148), (584,112)],
+     [(578,10), (988,10), (988,136), (826,210), (726,162), (602,150), (578,118)],
      '<use href="#ico-clk" x="742" y="84" width="78" height="48"/>',
      '<use href="#txt-clk" x="748" y="34" width="68" height="38"/>'),
 
@@ -293,21 +292,21 @@ PAD_POLYS = [
      '<use href="#ico-osc" x="62" y="330" width="62" height="44"/>',
      '<use href="#txt-osc" x="58" y="382" width="70" height="38"/>'),
 
-    # 4: FLT (tall upright left-center tablet — sits cleanly below Switch A)
+    # 4: FLT (tall upright left-center tablet — hugs cleanly right under Switch A)
     (4, "FLT",
-     [(174,210), (274,162), (318,154), (438,168), (424,452), (336,474), (198,468)],
+     [(174,210), (274,162), (324,152), (438,162), (424,452), (336,474), (198,468)],
      '<use href="#ico-flt" x="272" y="284" width="78" height="44"/>',
      '<use href="#txt-flt" x="282" y="340" width="58" height="36"/>'),
 
-    # 5: GND (tall center spine — wraps cleanly below-left of Switch B)
+    # 5: GND (tall center spine — meets RST cleanly along (438,162)->(510,162), hugs bottom-left of Switch B)
     (5, "GND",
-     [(438,168), (496,174), (496,216), (566,248), (576,452), (554,608), (446,608), (424,452)],
-     '<use href="#ico-gnd" x="468" y="348" width="64" height="62"/>',
-     '<use href="#txt-gnd" x="464" y="418" width="72" height="42"/>'),
+     [(438,162), (510,162), (506,214), (566,244), (576,452), (554,608), (446,608), (424,452)],
+     '<use href="#ico-gnd" x="468" y="346" width="64" height="62"/>',
+     '<use href="#txt-gnd" x="464" y="416" width="72" height="42"/>'),
 
-    # 6: DLY (tall upright right-center tablet — wraps cleanly to the right of Switch B)
+    # 6: DLY (tall upright right-center tablet — hugs cleanly right of Switch B)
     (6, "DLY",
-     [(610,148), (726,162), (826,210), (802,468), (664,474), (576,452), (566,248), (610,164)],
+     [(602,150), (726,162), (826,210), (802,468), (664,474), (576,452), (566,244), (602,162)],
      '<use href="#ico-dly" x="656" y="284" width="82" height="48"/>',
      '<use href="#txt-dly" x="660" y="340" width="74" height="42"/>'),
 
@@ -333,7 +332,7 @@ PAD_POLYS = [
 pad_groups = []
 for pid, pname, poly, ico, txt in PAD_POLYS:
     organic_poly = expand_organic_poly(poly)
-    dpath = poly_to_organic_path(inset_polygon(organic_poly, 7.0), corner_radius=22.0)
+    dpath = poly_to_organic_path(inset_polygon(organic_poly, 6.5), corner_radius=15.0)
     pad_groups.append(f'''
             <!-- P{pid:02d}: {pname} -->
             <g class="copper-pad" data-pad="{pid}">
