@@ -664,7 +664,7 @@ async function restoreGuideHover() {
 async function previewGuideStep(item) {
   const step = item.dataset.step;
   if (item.dataset.hl) highlightBoardSelector(item.dataset.hl, true);
-  if (!step || step === 'audio') return;
+  if (!step) return;
   if (activeGuideStep === step) return;
   await restoreGuideHover();
   if (!engine.started) return;
@@ -693,6 +693,28 @@ async function previewGuideStep(item) {
       if (preHoverState) preHoverState.startedTempSource = true;
     }
   };
+
+  if (step === 'audio') {
+    // Preview feeding audio into IN + bringing up MIX / DLY / FBK
+    await ensureTempStem('drums');
+    if (activeGuideStep !== step) return;
+    highlightBoardSelector('#jack-in, #btn-source, .copper-pad[data-pad="10"], .knob-slot[data-knob="2"], .knob-slot[data-knob="4"], .knob-slot[data-knob="5"]', true);
+    const audioFrames = [
+      { mix: 0.35, dly: 0.36, fbk: 0.58 },
+      { mix: 0.62, dly: 0.36, fbk: 0.76 },
+    ];
+    let idx = 0;
+    const tick = () => {
+      const f = audioFrames[idx % audioFrames.length];
+      setKnobValue(2, f.mix, false);
+      setKnobValue(4, f.dly, false);
+      setKnobValue(5, f.fbk, false);
+      idx++;
+    };
+    tick();
+    guideDemoTimer = setInterval(tick, 1200);
+    return;
+  }
 
   if (step === 'osc') {
     // Hold OSC + AMP at clear audio-rate pitches while stepping SW A through Sine, Saw, and Stepped Random noise
@@ -846,16 +868,16 @@ document.querySelectorAll('.m-guide li[data-step]').forEach((item) => {
     const step = item.dataset.step;
     await ensureAudio();
     if (step === 'audio') {
-      const res = await engine.toggleSource('drums');
-      setSourceSelectUI(res);
-      if (res.length > 0) {
-        setKnobValue(2, 0.55, false);
-        setKnobValue(4, 0.35, false);
-        setKnobValue(5, 0.72, false);
-        showToast('IN: DRUMS + DELAY');
-      } else {
-        showToast('IN: OFF');
+      // Clicking Step 2 keeps DRUMS playing even after leaving the card
+      if (preHoverState) preHoverState.startedTempSource = false;
+      if (prevSources.length === 0) {
+        const res = await engine.toggleSource('drums');
+        setSourceSelectUI(res);
       }
+      setKnobValue(2, 0.55, false);
+      setKnobValue(4, 0.35, false);
+      setKnobValue(5, 0.72, false);
+      showToast('IN: DRUMS + DELAY');
       return;
     }
     // Clicking any other step unlocks audio if needed and starts its hover preview
