@@ -2071,8 +2071,9 @@ engine.onTelemetry = (tel) => {
         t.padPressures ? t.padPressures.has(i) : t.pad === i
       ) || heldKeyPads.has(i);
       const isTopLayer = isLiveTouch || placedPads.has(i) || midiPadPressures[i] > 0.02;
-      if (lockedPads.has(i) && !isTopLayer) {
-        eff[i] = 0; // Render purely via greyed-out .locked CSS class
+      if (!isTopLayer) {
+        // Keep low/high-voltage ghost shorts invisible (locked pads render via .locked CSS)
+        eff[i] = 0;
       } else {
         eff[i] = Math.max(tel.pressures[i] || 0, placedPads.get(i) || 0);
       }
