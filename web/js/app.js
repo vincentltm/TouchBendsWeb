@@ -2292,7 +2292,7 @@ RECIPES.forEach((rec) => {
   const item = document.createElement('button');
   item.className = 'patch-item';
   item.type = 'button';
-  item.innerHTML = `<div class="patch-item-title">${rec.name}</div><div class="patch-item-note">${rec.note}</div>`;
+  item.innerHTML = `<div class="patch-item-title">${rec.name}</div>`;
   item.addEventListener('click', () => applyBend(rec, item));
 
   const pngBtn = document.createElement('button');
