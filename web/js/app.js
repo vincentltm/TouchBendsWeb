@@ -16,26 +16,26 @@ const activeTouches = new Map();
 //    On desktop: click a pad to toggle it on/off, scroll on it to adjust pressure.
 //    On mobile: tap pads in Latch mode to toggle on/off; in Live mode use direct multi-touch.
 const placedPads = new Map();
-// 3) Held keyboard keys -> padId (physical KeyCode mapping: 34 / wer / asdf / zxc(yxc))
+// 3) Held keyboard keys -> padId (centered on G = GND: 56 / RTY / DFGHJ / VN)
 const KEY_TO_PAD = {
-  Digit3: 10, // IN
-  Digit4: 11, // OUT
-  KeyW:    0, // MIX
-  KeyE:    1, // RST
-  KeyR:    2, // CLK
-  KeyA:    3, // OSC
-  KeyS:    4, // FLT
-  KeyD:    6, // DLY
-  KeyF:    7, // VCC
-  KeyZ:    8, // AMP (Z on QWERTY, Y on QWERTZ)
-  KeyX:    5, // GND
-  KeyC:    9, // FBK
+  Digit5: 10, // IN
+  Digit6: 11, // OUT
+  KeyR:    0, // MIX
+  KeyT:    1, // RST
+  KeyY:    2, // CLK (Y on QWERTY, Z on QWERTZ)
+  KeyD:    3, // OSC
+  KeyF:    4, // FLT
+  KeyG:    5, // GND (center!)
+  KeyH:    6, // DLY
+  KeyJ:    7, // VCC
+  KeyV:    8, // AMP
+  KeyN:    9, // FBK
 };
 const PAD_KEY_LABELS = {
-  10: '3', 11: '4',
-  0: 'W',  1: 'E',  2: 'R',
-  3: 'A',  4: 'S',  6: 'D',  7: 'F',
-  8: 'Y/Z', 5: 'X', 9: 'C',
+  10: '5', 11: '6',
+  0: 'R',  1: 'T',  2: 'Y/Z',
+  3: 'D',  4: 'F',  5: 'G',  6: 'H',  7: 'J',
+  8: 'V',  9: 'N',
 };
 const heldKeyPads = new Set();
 // 4) Live Touch 2 USB MIDI controller pad pressures (03_usb_midi CC 30..41 & Poly Aftertouch)
@@ -1814,36 +1814,6 @@ window.addEventListener('resize', () => {
 
 // ---------- Keyboard Pad Emulation + Quick Modifiers ----------
 
-// Right-hand chromatic MIDI keyboard starting at G (C4..B4 + black keys above, N/M octave shift)
-const KEY_TO_MIDI_OFFSET = {
-  KeyG: 0,           // C
-  KeyY: 1,           // C#
-  KeyH: 2,           // D
-  KeyU: 3,           // D#
-  KeyJ: 4,           // E
-  KeyK: 5,           // F
-  KeyO: 6,           // F#
-  KeyL: 7,           // G
-  KeyP: 8,           // G#
-  Semicolon: 9,      // A
-  BracketLeft: 10,   // A#
-  Quote: 11,         // B
-};
-let kbdMidiOctave = 4; // C4 = MIDI 60
-let lastKbdMidiFreq = 0;
-const heldMidiStack = []; // [{ code, note }]
-
-function sendKbdMidiTop(isTrigger, isLegato) {
-  if (heldMidiStack.length === 0) {
-    engine.post({ type: 'midi', freq: lastKbdMidiFreq, gate: 0, velocity: 0, trigger: false, legato: false });
-    return;
-  }
-  const top = heldMidiStack[heldMidiStack.length - 1];
-  const freq = 440 * Math.pow(2, (top.note - 69) / 12);
-  lastKbdMidiFreq = freq;
-  engine.post({ type: 'midi', freq, gate: 0.9, velocity: 0.9, trigger: isTrigger, legato: isLegato });
-}
-
 window.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
@@ -1863,9 +1833,6 @@ window.addEventListener('keydown', (e) => {
     e.preventDefault();
     placedPads.clear();
     heldKeyPads.clear();
-    heldMidiStack.length = 0;
-    lastKbdMidiFreq = 0;
-    sendKbdMidiTop(false, false);
     pushPadsToEngine();
     showToast('CLEARED');
     return;
@@ -1886,25 +1853,6 @@ window.addEventListener('keydown', (e) => {
     const next = order[(order.indexOf(playMode) + 1) % order.length];
     setPlayModeUI(next);
     showToast(`MODE: ${next.toUpperCase()}`);
-    return;
-  }
-
-  // Right-hand chromatic MIDI keyboard (G..', Y/U/O/P/[ black keys, N/M octave)
-  if (e.code === 'KeyN' || e.code === 'KeyM') {
-    e.preventDefault();
-    kbdMidiOctave = Math.max(1, Math.min(7, kbdMidiOctave + (e.code === 'KeyM' ? 1 : -1)));
-    showToast(`OCTAVE C${kbdMidiOctave}`);
-    return;
-  }
-  if (e.code in KEY_TO_MIDI_OFFSET) {
-    e.preventDefault();
-    ensureAudio();
-    const note = (kbdMidiOctave + 1) * 12 + KEY_TO_MIDI_OFFSET[e.code];
-    const wasHeld = heldMidiStack.length > 0;
-    const idx = heldMidiStack.findIndex((x) => x.code === e.code);
-    if (idx >= 0) heldMidiStack.splice(idx, 1);
-    heldMidiStack.push({ code: e.code, note });
-    sendKbdMidiTop(true, wasHeld);
     return;
   }
 
@@ -1936,12 +1884,6 @@ window.addEventListener('keyup', (e) => {
     spaceFreezePrevMode = null;
     return;
   }
-  const midiIdx = heldMidiStack.findIndex((x) => x.code === e.code);
-  if (midiIdx >= 0) {
-    heldMidiStack.splice(midiIdx, 1);
-    sendKbdMidiTop(false, heldMidiStack.length > 0);
-    return;
-  }
   const padId = KEY_TO_PAD[e.code];
   if (padId === undefined) return;
   if (heldKeyPads.delete(padId)) {
@@ -1953,10 +1895,6 @@ window.addEventListener('blur', () => {
   if (spaceFreezePrevMode !== null) {
     setPlayModeUI(spaceFreezePrevMode);
     spaceFreezePrevMode = null;
-  }
-  if (heldMidiStack.length > 0) {
-    heldMidiStack.length = 0;
-    sendKbdMidiTop(false, false);
   }
   if (heldKeyPads.size > 0 || activeTouches.size > 0) {
     heldKeyPads.clear();
