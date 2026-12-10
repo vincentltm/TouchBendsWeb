@@ -944,13 +944,13 @@ const icDesc = document.getElementById('ic-desc');
 const icSub = document.getElementById('ic-sub');
 
 const INSPECT_MAP = {
-  'knob-0': { code: 'AMP', title: 'Preamp', desc: 'Input gain and warm overdrive.' },
-  'knob-1': { code: 'FLT', title: 'Filter', desc: 'Low-pass on the left, open in the middle, high-pass on the right.' },
-  'knob-2': { code: 'MIX', title: 'Dry / Wet', desc: 'Blends between the dry signal and the bent delay.' },
-  'knob-3': { code: 'CLK', title: 'Delay Speed', desc: 'Downclocks into crunchy lo-fi on the left, speeds up to 2× on the right.' },
-  'knob-4': { code: 'DLY', title: 'Delay Time', desc: 'Tight string comb on the left, long echoes up to 20s on the right.' },
-  'knob-5': { code: 'FBK', title: 'Feedback', desc: 'Off at noon, dual-mono on the left, ping-pong on the right.' },
-  'knob-6': { code: 'OSC', title: 'Oscillator', desc: 'Sweeps from slow clicks to audio rate. Silent until you bend it in.' },
+  'knob-0': { code: 'AMPLIFIER', title: 'Preamp', desc: 'Input gain and warm overdrive.' },
+  'knob-1': { code: 'FILTER', title: 'LP / HP Cutoff', desc: 'Low-pass on the left, open in the middle, high-pass on the right.' },
+  'knob-2': { code: 'MIXER', title: 'Dry / Wet', desc: 'Blends between the dry signal and the bent delay.' },
+  'knob-3': { code: 'CLOCK', title: 'Delay Speed', desc: 'Downclocks into crunchy lo-fi on the left, speeds up to 2× on the right.' },
+  'knob-4': { code: 'DELAY', title: 'Delay Time', desc: 'Tight string comb on the left, long echoes up to 20s on the right.' },
+  'knob-5': { code: 'FEEDBACK', title: 'Repeats', desc: 'Off at noon, dual-mono on the left, ping-pong on the right.' },
+  'knob-6': { code: 'OSC', title: 'Oscillator', desc: 'Sweeps from slow LFO to audio rate. Silent until you bend it in.' },
   'knob-7': { code: 'VCC', title: 'Voltage Rail', desc: 'Clean 9V in the middle. Down starves the battery into sag & sputter; up overvolts hot with drift and random shorts.' },
   'sw-a':   { code: 'SW A', title: 'Waveform', desc: 'Random, sawtooth, or sine for the oscillator.' },
   'sw-b':   { code: 'SW B', title: 'Play Mode', desc: 'Latch bends hands-free, play live, or freeze the delay buffer.' },
@@ -961,18 +961,18 @@ const INSPECT_MAP = {
 };
 
 const PAD_INSPECT = {
-  0:  { code: 'MIX', title: 'Dry / Wet Node', desc: 'The summing point between dry and wet.' },
-  1:  { code: 'RST', title: 'Reset Bus', desc: 'Reverses playback with CLK, or clears the delay with GND.' },
-  2:  { code: 'CLK', title: 'Delay Clock', desc: 'Controls the delay chip speed and sample rate.' },
-  3:  { code: 'OSC', title: 'Oscillator Out', desc: 'Patch this into AMP, FLT, CLK, DLY, or MIX.' },
-  4:  { code: 'FLT', title: 'Filter Cutoff', desc: 'Modulate with OSC for vocal sweeps or resonant pings.' },
+  0:  { code: 'MIXER', title: 'Dry / Wet Node', desc: 'The summing point between dry and wet.' },
+  1:  { code: 'RST', title: 'Reset Bus', desc: 'Reverses playback with CLOCK, or clears the delay with GND.' },
+  2:  { code: 'CLOCK', title: 'Delay Clock', desc: 'Controls the delay chip speed and sample rate.' },
+  3:  { code: 'OSC', title: 'Oscillator Out', desc: 'Patch this into AMPLIFIER, FILTER, CLOCK, DELAY, or MIXER.' },
+  4:  { code: 'FILTER', title: 'Filter Cutoff', desc: 'Modulate with OSC for vocal sweeps or resonant pings.' },
   5:  { code: 'GND', title: 'Ground (0V)', desc: 'Pulls other nodes down toward zero.' },
-  6:  { code: 'DLY', title: 'Delay Read Head', desc: 'Scrub, stutter, or split into a stereo cloud.' },
-  7:  { code: 'VCC', title: 'Power Rail', desc: 'Tap high voltage into AMP for wavefolding, CLK for shimmer, DLY for clouds, or GND to short the rail.' },
-  8:  { code: 'AMP', title: 'Preamp Stage', desc: 'Input gain and wavefolding overdrive.' },
-  9:  { code: 'FBK', title: 'Feedback Return', desc: 'Loops repeats back through the delay.' },
+  6:  { code: 'DELAY', title: 'Delay Read Head', desc: 'Scrub, stutter, or split into a stereo cloud.' },
+  7:  { code: 'VCC', title: 'Power Rail', desc: 'Tap high voltage into AMPLIFIER for wavefolding, CLOCK for shimmer, DELAY for clouds, or GND to short the rail.' },
+  8:  { code: 'AMPLIFIER', title: 'Preamp Stage', desc: 'Input gain and wavefolding overdrive.' },
+  9:  { code: 'FEEDBACK', title: 'Feedback Return', desc: 'Loops repeats back through the delay.' },
   10: { code: 'IN',  title: 'Live Input Tip', desc: 'Tap or rub it like touching the tip of a live cable, or bridge it to OUT.' },
-  11: { code: 'OUT', title: 'Output Probe', desc: 'Bridge to IN or AMP for no-input feedback.' },
+  11: { code: 'OUT', title: 'Output Probe', desc: 'Bridge to IN or AMPLIFIER for no-input feedback.' },
 };
 
 function hideInspectCard() {
