@@ -2095,7 +2095,7 @@ engine.onTelemetry = (tel) => {
         if (!isOff) {
           const alpha = (0.08 + p * 0.34).toFixed(2);
           shape.style.fill = `rgba(240, 199, 94, ${alpha})`;
-          shape.style.strokeWidth = i < 10 ? (3.5 + p * 1.8).toFixed(1) : (2.0 + p * 0.9).toFixed(1);
+          shape.style.strokeWidth = i < 10 ? (3.5 + p * 1.8).toFixed(1) : (1.7 + p * 0.6).toFixed(1);
         } else {
           shape.style.fill = '';
           shape.style.strokeWidth = '';
