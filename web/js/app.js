@@ -1459,7 +1459,9 @@ function setPlayModeUI(mode) {
   playMode = mode;
   // In hardware live display mode, mirror the physical switch without auto-latching web pads
   if (hwConnected) {
-    lockedPads.clear();
+    if (mode !== 'latch') {
+      lockedPads.clear();
+    }
     clearLatchCapture();
     keyLatchPending.clear();
     engine.setPlayMode(mode === 'freeze', mode === 'latch');
@@ -2507,6 +2509,17 @@ let hwAutoMuted = false;
 let hwInspectTimer = null;
 let hwSyncGraceUntil = 0;
 let hwFirmwareMinor = null;
+let hwLatchedLo = 0;
+let hwLatchedHi = 0;
+
+function applyHwLatchedMask() {
+  const mask = (hwLatchedLo & 0x3f) | ((hwLatchedHi & 0x3f) << 6);
+  lockedPads.clear();
+  for (let i = 0; i < 12; i++) {
+    if (mask & (1 << i)) lockedPads.set(i, 0.85);
+  }
+  pushPadsToEngine();
+}
 const hwLiveBar = document.getElementById('hw-live-bar');
 const hwLiveLabel = document.getElementById('hw-live-label');
 const hwSyncBtn = document.getElementById('btn-hw-sync');
@@ -2714,6 +2727,14 @@ engine.onMidiMessage = (data, portName = '') => {
 
   // Control Change (0xB0)
   if (status === 0xB0) {
+    // Hardware latched pad bitmask (CC 116 = P00..P05, CC 117 = P06..P11)
+    if (d1 === 116 || d1 === 117) {
+      seenTouch2Midi = true;
+      if (d1 === 116) hwLatchedLo = d2 & 0x3f;
+      else hwLatchedHi = d2 & 0x3f;
+      applyHwLatchedMask();
+      return true;
+    }
     // Firmware minor version (CC 118, e.g. 10 -> v0.10)
     if (d1 === 118) {
       seenTouch2Midi = true;
