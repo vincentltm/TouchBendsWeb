@@ -1,5 +1,6 @@
-import { TouchBendsAudioEngine } from './audio-engine.js?v=9';
+import { TouchBendsAudioEngine } from './audio-engine.js?v=10';
 import { PADS, RECIPES, describeBridge } from './bend-recipes.js?v=5';
+import { isWebUsbSupported, flashDaisyInternalFlash } from './dfu-flasher.js?v=1';
 
 const engine = new TouchBendsAudioEngine();
 
@@ -8,6 +9,7 @@ const knobs = [0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50];
 let oscMode = 1; // 0=Sin, 1=Saw, 2=Rnd
 let playMode = 'live'; // 'live' | 'latch' | 'freeze'
 let spaceFreezePrevMode = null;
+let hwConnected = false;
 
 // Pad pressure sources:
 // 1) Active live finger/mouse touches (pointerId -> { pad, pressure, startX, startY, lastX, lastY, ... })
@@ -1171,6 +1173,35 @@ function renderFaderEl(el, val) {
   }
 }
 
+function renderVccLedBrightness(bRaw) {
+  if (!vccLed) return;
+  const b = Math.max(0, Math.min(1, bRaw));
+  if (b < 0.02) {
+    vccLed.style.background = '#2a0907';
+    vccLed.style.boxShadow = 'none';
+  } else {
+    const ov = Math.max(0, (b - 0.55) / 0.45);
+    const r = Math.round(125 + 130 * Math.min(1, b * 1.45));
+    const g = Math.round(14 + 22 * b + 88 * ov * ov);
+    const bl = Math.round(12 + 12 * b + 58 * ov * ov);
+    vccLed.style.background = `rgb(${r}, ${g}, ${bl})`;
+    const halo1 = (3 + 11 * b).toFixed(1);
+    const halo2 = (6 + 16 * ov).toFixed(1);
+    vccLed.style.boxShadow =
+      `0 0 ${halo1}px rgba(255, 42, 28, ${(0.35 + 0.65 * b).toFixed(2)}), ` +
+      `0 0 ${halo2}px rgba(255, 68, 40, ${(0.15 + 0.55 * ov).toFixed(2)})`;
+  }
+}
+
+function renderVccLedFromKnob(vccNorm) {
+  const v = Math.max(0, Math.min(1, vccNorm));
+  // Matches firmware LED curve: 0..0.5 quadratic starve (0..0.48), 0.5..1.0 overvolt (0.48..1.0)
+  const b = v <= 0.5
+    ? Math.pow(v / 0.5, 1.8) * 0.48
+    : 0.48 + ((v - 0.5) / 0.5) * 0.52;
+  renderVccLedBrightness(b);
+}
+
 function setKnobValue(index, val) {
   const clamped = Math.max(0, Math.min(1, val));
   knobs[index] = clamped;
@@ -1181,7 +1212,11 @@ function setKnobValue(index, val) {
     if (el.classList.contains('knob-slot')) renderKnobEl(el, clamped);
     else renderFaderEl(el, clamped);
   }
+  if (index === 7 && (!engine.started || hwConnected)) {
+    renderVccLedFromKnob(clamped);
+  }
 }
+renderVccLedFromKnob(knobs[7]);
 
 // Bind Rotary Knobs
 document.querySelectorAll('.knob-slot').forEach((el) => {
@@ -1422,7 +1457,13 @@ function commitLockSnapshot(padsMap) {
 function setPlayModeUI(mode) {
   const wasLatch = (playMode === 'latch');
   playMode = mode;
-  if (mode === 'latch') {
+  // In hardware live display mode, mirror the physical switch without auto-latching web pads
+  if (hwConnected) {
+    lockedPads.clear();
+    clearLatchCapture();
+    keyLatchPending.clear();
+    engine.setPlayMode(mode === 'freeze', mode === 'latch');
+  } else if (mode === 'latch') {
     // Gather currently active pads (placed + live touches + keyboard + MIDI)
     const snapshot = new Map();
     for (const [pid, val] of placedPads.entries()) {
@@ -1595,23 +1636,35 @@ function updatePadVisuals(pressures) {
   for (let i = 0; i < 12; i++) {
     const el = getPadElement(i);
     if (!el) continue;
+    const p = pressures[i] || 0;
     const isLive = Array.from(activeTouches.values()).some((t) =>
       t.padPressures ? t.padPressures.has(i) : t.pad === i
     ) || heldKeyPads.has(i);
     const isPlaced = placedPads.has(i);
     const isLocked = lockedPads.has(i);
-    const isTopActive = isLive || isPlaced || (!latchCaptureHold && pressures[i] > 0.05);
+    const isTopActive = isLive || isPlaced || (!latchCaptureHold && p > 0.02);
     el.classList.toggle('locked', isLocked && !isTopActive);
     el.classList.toggle('active', isTopActive);
     el.classList.toggle('wired', isPlaced && !isLive);
+    const shape = el.querySelector('.pad-shape');
     if (isLocked && !isTopActive) {
-      const shape = el.querySelector('.pad-shape');
       if (shape) {
         shape.style.fill = '';
         shape.style.strokeWidth = '';
       } else {
         el.style.background = '';
       }
+    } else if (shape) {
+      if (p > 0.02) {
+        const alpha = (0.08 + p * 0.34).toFixed(2);
+        shape.style.fill = `rgba(240, 199, 94, ${alpha})`;
+        shape.style.strokeWidth = i < 10 ? (3.5 + p * 1.8).toFixed(1) : (1.7 + p * 0.6).toFixed(1);
+      } else {
+        shape.style.fill = '';
+        shape.style.strokeWidth = '';
+      }
+    } else {
+      el.style.background = p > 0.02 ? `rgba(240, 199, 94, ${(0.12 + p * 0.30).toFixed(2)})` : '';
     }
   }
 }
@@ -2044,23 +2097,8 @@ const lastRenderedP = new Float32Array(12);
 
 engine.onTelemetry = (tel) => {
   // Live Daisy Seed red User/Activity SMD LED (starve dim -> 9V warm red -> 18V overdriven hot red)
-  if (vccLed) {
-    const b = Math.max(0, Math.min(1, tel.led));
-    if (b < 0.02) {
-      vccLed.style.background = '#2a0907';
-      vccLed.style.boxShadow = 'none';
-    } else {
-      const ov = Math.max(0, (b - 0.55) / 0.45);
-      const r = Math.round(125 + 130 * Math.min(1, b * 1.45));
-      const g = Math.round(14 + 22 * b + 88 * ov * ov);
-      const bl = Math.round(12 + 12 * b + 58 * ov * ov);
-      vccLed.style.background = `rgb(${r}, ${g}, ${bl})`;
-      const halo1 = (3 + 11 * b).toFixed(1);
-      const halo2 = (6 + 16 * ov).toFixed(1);
-      vccLed.style.boxShadow =
-        `0 0 ${halo1}px rgba(255, 42, 28, ${(0.35 + 0.65 * b).toFixed(2)}), ` +
-        `0 0 ${halo2}px rgba(255, 68, 40, ${(0.15 + 0.55 * ov).toFixed(2)})`;
-    }
+  if (!hwConnected) {
+    renderVccLedBrightness(tel.led);
   }
 
   // Paint live / top-layer pads in bright gold; keep locked-only background pads greyed out via .locked CSS
@@ -2465,15 +2503,22 @@ const MIDI_NOTE_TO_PAD = {
   59: 6, 60: 7, 62: 8, 64: 9, 36: 10, 38: 11,
 };
 let seenTouch2Midi = false;
-let hwConnected = false;
 let hwAutoMuted = false;
 let hwInspectTimer = null;
+let hwSyncGraceUntil = 0;
+let hwFirmwareMinor = null;
 const hwLiveBar = document.getElementById('hw-live-bar');
 const hwLiveLabel = document.getElementById('hw-live-label');
 const hwSyncBtn = document.getElementById('btn-hw-sync');
 
+function formatHwPortName(portName) {
+  if (!portName || /daisy|touch|synthux/i.test(portName)) return 'TouchBends';
+  return portName;
+}
+
 if (hwSyncBtn) {
   hwSyncBtn.addEventListener('click', () => {
+    hwSyncGraceUntil = performance.now() + 700;
     engine.sendMidiCC(120, 127);
     showToast('SYNCED WITH HARDWARE');
   });
@@ -2482,6 +2527,7 @@ if (hwSyncBtn) {
 const KNOB_TO_SIG = { 0: 'amp', 1: 'flt', 2: 'mix', 3: 'dly', 4: 'dly', 5: 'dly', 6: 'all', 7: 'all' };
 
 function flashHardwareInspect(key, el, sigStage) {
+  if (performance.now() < hwSyncGraceUntil) return;
   if (!isInspectActive() || !el) return;
   const info = INSPECT_MAP[key];
   if (info) showInspectCardFor(el, info);
@@ -2512,22 +2558,151 @@ function checkHardwareGuideProgress() {
   if (playMode !== 'live' || (p(1) && (p(5) || p(2)))) markHwGuideDone('reverse');
 }
 
+// ---------- Firmware Update Checker + 1-Click WebUSB DFU Flasher ----------
+const fwStatusEl = document.getElementById('fw-status');
+const fwCheckBtn = document.getElementById('btn-fw-check');
+const fwFlashBtn = document.getElementById('btn-fw-flash');
+const fwProgressEl = document.getElementById('fw-progress');
+const fwProgressFillEl = document.getElementById('fw-progress-fill');
+const manualFlashAcc = document.getElementById('manual-flash-acc');
+
+let latestReleaseInfo = null;
+let fwCheckInFlight = false;
+let fwFlashInFlight = false;
+
+function setFwStatus(text, tone = '') {
+  if (!fwStatusEl) return;
+  fwStatusEl.textContent = text;
+  fwStatusEl.classList.remove('is-ok', 'is-update', 'is-err');
+  if (tone) fwStatusEl.classList.add(tone);
+}
+
+function parseMinorVersion(tag) {
+  const m = String(tag || '').match(/v?0\.(\d+)/i);
+  return m ? parseInt(m[1], 10) : null;
+}
+
+function renderFwComparison() {
+  if (!latestReleaseInfo) return;
+  const latestTag = latestReleaseInfo.tag || 'latest';
+  const latestMinor = parseMinorVersion(latestTag);
+  if (hwFirmwareMinor !== null && latestMinor !== null) {
+    if (hwFirmwareMinor >= latestMinor) {
+      setFwStatus(`Device v0.${hwFirmwareMinor} is up to date (${latestTag}).`, 'is-ok');
+    } else {
+      setFwStatus(`Update available: device v0.${hwFirmwareMinor}, latest ${latestTag}.`, 'is-update');
+    }
+  } else if (hwFirmwareMinor !== null) {
+    setFwStatus(`Device v0.${hwFirmwareMinor} connected. Latest: ${latestTag}.`, 'is-ok');
+  } else {
+    setFwStatus(`Latest firmware: ${latestTag} (ready to flash).`, 'is-ok');
+  }
+}
+
+async function checkForFirmwareUpdate(manual = false) {
+  if (fwCheckInFlight || fwFlashInFlight) return;
+  fwCheckInFlight = true;
+  if (fwCheckBtn) fwCheckBtn.disabled = true;
+  if (manual) setFwStatus('Checking GitHub releases...');
+  try {
+    const resp = await fetch('https://api.github.com/repos/vincentltm/TouchBends/releases/latest', {
+      headers: { Accept: 'application/vnd.github+json' },
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    latestReleaseInfo = {
+      tag: data.tag_name || 'latest',
+      url: data.html_url || 'https://github.com/vincentltm/TouchBends/releases',
+    };
+    renderFwComparison();
+  } catch {
+    if (manual) {
+      setFwStatus('Could not reach GitHub Releases. You can still flash the bundled build.', 'is-err');
+    }
+  } finally {
+    fwCheckInFlight = false;
+    if (fwCheckBtn) fwCheckBtn.disabled = false;
+  }
+}
+
+if (fwCheckBtn) {
+  fwCheckBtn.addEventListener('click', () => checkForFirmwareUpdate(true));
+}
+
+if (manualFlashAcc) {
+  manualFlashAcc.addEventListener('toggle', () => {
+    if (manualFlashAcc.open && !latestReleaseInfo) {
+      checkForFirmwareUpdate(false);
+    }
+  });
+}
+
+if (fwFlashBtn) {
+  if (!isWebUsbSupported()) {
+    fwFlashBtn.title = 'WebUSB requires Chrome or Edge';
+  }
+  fwFlashBtn.addEventListener('click', async () => {
+    if (fwFlashInFlight) return;
+    if (!isWebUsbSupported()) {
+      setFwStatus('Direct flashing needs Chrome or Edge. Download touchbends.bin below or use flash.daisy.audio.', 'is-err');
+      return;
+    }
+    fwFlashInFlight = true;
+    fwFlashBtn.disabled = true;
+    if (fwCheckBtn) fwCheckBtn.disabled = true;
+    if (fwProgressEl) fwProgressEl.hidden = false;
+    if (fwProgressFillEl) fwProgressFillEl.style.width = '0%';
+    setFwStatus('Downloading firmware image...');
+    try {
+      const resp = await fetch('./dist/touchbends.bin', { cache: 'no-cache' });
+      if (!resp.ok) throw new Error(`Could not load touchbends.bin (${resp.status})`);
+      const binBuf = await resp.arrayBuffer();
+      await flashDaisyInternalFlash(binBuf, ({ pct, message }) => {
+        if (fwProgressFillEl && typeof pct === 'number') {
+          fwProgressFillEl.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+        }
+        if (message) setFwStatus(message, pct >= 100 ? 'is-ok' : '');
+      });
+      showToast('TOUCHBENDS FLASHED');
+    } catch (err) {
+      const msg = err && err.name === 'NotFoundError'
+        ? 'No DFU device selected. Hold BOOT, tap RESET, release BOOT, then try again.'
+        : (err && err.message ? err.message : 'Flashing failed.');
+      setFwStatus(msg, 'is-err');
+    } finally {
+      fwFlashInFlight = false;
+      fwFlashBtn.disabled = false;
+      if (fwCheckBtn) fwCheckBtn.disabled = false;
+    }
+  });
+}
+
 engine.onHardwareState = (connected, portName) => {
   const changed = (connected !== hwConnected);
+  const displayName = formatHwPortName(portName);
   hwConnected = connected;
   if (hwLiveBar) hwLiveBar.hidden = !connected;
-  if (hwLiveLabel && portName) {
-    hwLiveLabel.textContent = `${portName} · Live manual`;
+  if (hwLiveLabel) {
+    hwLiveLabel.textContent = `${displayName} · Live manual`;
   }
   if (changed && connected) {
+    hwSyncGraceUntil = performance.now() + 900;
+    lockedPads.clear();
+    placedPads.clear();
+    clearLatchCapture();
+    renderVccLedFromKnob(knobs[7]);
     if (masterVol > 0.02) {
       hwAutoMuted = true;
       setMasterVolUI(0);
     }
-    showToast(`${(portName || 'TOUCHBENDS').toUpperCase()} CONNECTED`);
-  } else if (changed && !connected && hwAutoMuted) {
-    hwAutoMuted = false;
-    setMasterVolUI(lastNonZeroVol);
+    showToast(`${displayName.toUpperCase()} CONNECTED`);
+    if (!latestReleaseInfo) checkForFirmwareUpdate(false);
+  } else if (changed && !connected) {
+    hwFirmwareMinor = null;
+    if (hwAutoMuted) {
+      hwAutoMuted = false;
+      setMasterVolUI(lastNonZeroVol);
+    }
   }
 };
 
@@ -2539,6 +2714,13 @@ engine.onMidiMessage = (data, portName = '') => {
 
   // Control Change (0xB0)
   if (status === 0xB0) {
+    // Firmware minor version (CC 118, e.g. 10 -> v0.10)
+    if (d1 === 118) {
+      seenTouch2Midi = true;
+      hwFirmwareMinor = d2;
+      renderFwComparison();
+      return true;
+    }
     // Knobs & faders (S30..S37)
     if (d1 in MIDI_CC_TO_KNOB) {
       seenTouch2Midi = true;

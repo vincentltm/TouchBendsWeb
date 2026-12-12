@@ -467,7 +467,13 @@ export class TouchBendsAudioEngine {
         for (const output of access.outputs.values()) {
           if (output.state === 'connected' && !syncedOutputs.has(output.id)) {
             syncedOutputs.add(output.id);
-            try { output.send([0xB0, 120, 127]); } catch {}
+            const sendSync = () => {
+              if (output.state === 'connected') {
+                try { output.send([0xB0, 120, 127]); } catch {}
+              }
+            };
+            sendSync();
+            setTimeout(sendSync, 350);
           } else if (output.state !== 'connected') {
             syncedOutputs.delete(output.id);
           }

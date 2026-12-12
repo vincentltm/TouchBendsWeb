@@ -1711,6 +1711,100 @@ html, body {
   color: var(--gold);
 }
 
+/* ---------- Firmware Update & WebDFU Flasher ---------- */
+
+.fw-update-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fw-status-row {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  color: #cfcbc2;
+}
+
+.fw-status.is-ok {
+  color: #9dd48a;
+}
+
+.fw-status.is-update {
+  color: var(--gold);
+}
+
+.fw-status.is-err {
+  color: #f08a7a;
+}
+
+.fw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fw-btn {
+  appearance: none;
+  background: #1b1916;
+  border: 1px solid #3c362a;
+  color: #ece8de;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  padding: 6px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.fw-btn:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.fw-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.fw-btn-primary {
+  background: rgba(242, 204, 100, 0.14);
+  border-color: rgba(242, 204, 100, 0.55);
+  color: var(--gold);
+}
+
+.fw-btn-primary:hover:not(:disabled) {
+  background: rgba(242, 204, 100, 0.24);
+  border-color: var(--gold);
+}
+
+.fw-progress {
+  width: 100%;
+  height: 5px;
+  background: #23201b;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.fw-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: var(--gold);
+  transition: width 0.15s ease;
+}
+
+.fw-steps {
+  margin: 0;
+  font-size: 11px;
+  color: #a7a195;
+}
+
+.fw-fallback {
+  margin-top: 2px;
+  padding-top: 8px;
+}
+
 /* ---------- Delayed Hover Tooltip ---------- */
 
 .hover-tooltip {

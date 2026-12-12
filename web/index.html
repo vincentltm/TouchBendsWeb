@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <link rel="manifest" href="./manifest.json">
   <title>TOUCH BENDS</title>
-  <link rel="stylesheet" href="./styles.css?v=56">
+  <link rel="stylesheet" href="./styles.css?v=57">
 </head>
 <body>
   <div class="desk">
@@ -652,12 +652,29 @@
           </div>
         </details>
 
-        <details class="m-acc">
-          <summary class="m-acc-sum">FLASHING THE DAISY SEED</summary>
+        <details class="m-acc" id="manual-flash-acc">
+          <summary class="m-acc-sum">FLASHING &amp; UPDATES</summary>
           <div class="m-acc-body">
-            <p class="m-plain">
-              Grab <b>touchbends.bin</b> from GitHub Releases, plug the Daisy Seed into USB, hold <b>BOOT</b>, tap <b>RESET</b>, release <b>BOOT</b>, and flash at <a class="m-inline-link" href="https://flash.daisy.audio/" target="_blank" rel="noopener">flash.daisy.audio ↗</a>.
-            </p>
+            <div class="fw-update-box">
+              <div class="fw-status-row">
+                <span id="fw-status" class="fw-status">Firmware ready to check.</span>
+              </div>
+              <div class="fw-actions">
+                <button id="btn-fw-check" class="fw-btn" type="button">Check for updates</button>
+                <button id="btn-fw-flash" class="fw-btn fw-btn-primary" type="button">Flash TouchBends</button>
+              </div>
+              <div id="fw-progress" class="fw-progress" hidden>
+                <div id="fw-progress-fill" class="fw-progress-fill"></div>
+              </div>
+              <p class="m-plain fw-steps">
+                To flash: plug the Daisy Seed into USB, hold <b>BOOT</b>, tap <b>RESET</b>, release <b>BOOT</b>, then click <b>Flash TouchBends</b> (Chrome/Edge) and pick <b>DFU in FS Mode</b>.
+              </p>
+              <div class="m-actions fw-fallback">
+                <a class="m-inline-link" href="./dist/touchbends.bin" download="touchbends.bin">Download touchbends.bin</a>
+                <a class="m-inline-link" href="https://flash.daisy.audio/" target="_blank" rel="noopener">flash.daisy.audio ↗</a>
+                <a class="m-inline-link" href="https://github.com/vincentltm/TouchBends/releases" target="_blank" rel="noopener">Releases ↗</a>
+              </div>
+            </div>
           </div>
         </details>
       </div>
@@ -667,6 +684,6 @@
     <div id="hover-tooltip" class="hover-tooltip" hidden aria-hidden="true"></div>
   </div>
 
-  <script type="module" src="./js/app.js?v=55"></script>
+  <script type="module" src="./js/app.js?v=56"></script>
 </body>
 </html>
