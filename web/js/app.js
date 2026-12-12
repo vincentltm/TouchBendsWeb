@@ -1,4 +1,4 @@
-import { TouchBendsAudioEngine } from './audio-engine.js?v=8';
+import { TouchBendsAudioEngine } from './audio-engine.js?v=9';
 import { PADS, RECIPES, describeBridge } from './bend-recipes.js?v=5';
 
 const engine = new TouchBendsAudioEngine();
@@ -2138,7 +2138,16 @@ function getCurrentBendPairs() {
 }
 
 function snapshotCurrentBend(name) {
-  const activeIds = Array.from(placedPads.keys()).sort((a, b) => a - b);
+  const combined = new Map(placedPads);
+  for (const [id, s] of lockedPads.entries()) {
+    combined.set(id, Math.max(combined.get(id) || 0, s));
+  }
+  for (let i = 0; i < 12; i++) {
+    if (midiPadPressures[i] > 0.05) {
+      combined.set(i, Math.max(combined.get(i) || 0, midiPadPressures[i]));
+    }
+  }
+  const activeIds = Array.from(combined.keys()).sort((a, b) => a - b);
   const autoName = activeIds.length > 0
     ? activeIds.map((id) => PADS[id].name).join(' + ')
     : 'untitled bend';
@@ -2155,7 +2164,7 @@ function snapshotCurrentBend(name) {
     oscMode,
     playMode,
     pads: getCurrentBendPairs(),
-    points: Array.from(placedPads.entries()).map(([id, s]) => [id, +s.toFixed(2)]),
+    points: Array.from(combined.entries()).map(([id, s]) => [id, +s.toFixed(2)]),
     savedAt: new Date().toISOString().slice(0, 10),
   };
 }
@@ -2456,6 +2465,71 @@ const MIDI_NOTE_TO_PAD = {
   59: 6, 60: 7, 62: 8, 64: 9, 36: 10, 38: 11,
 };
 let seenTouch2Midi = false;
+let hwConnected = false;
+let hwAutoMuted = false;
+let hwInspectTimer = null;
+const hwLiveBar = document.getElementById('hw-live-bar');
+const hwLiveLabel = document.getElementById('hw-live-label');
+const hwSyncBtn = document.getElementById('btn-hw-sync');
+
+if (hwSyncBtn) {
+  hwSyncBtn.addEventListener('click', () => {
+    engine.sendMidiCC(120, 127);
+    showToast('SYNCED WITH HARDWARE');
+  });
+}
+
+const KNOB_TO_SIG = { 0: 'amp', 1: 'flt', 2: 'mix', 3: 'dly', 4: 'dly', 5: 'dly', 6: 'all', 7: 'all' };
+
+function flashHardwareInspect(key, el, sigStage) {
+  if (!isInspectActive() || !el) return;
+  const info = INSPECT_MAP[key];
+  if (info) showInspectCardFor(el, info);
+  if (sigStage) showSignalArrows(sigStage);
+  if (hwInspectTimer) clearTimeout(hwInspectTimer);
+  hwInspectTimer = setTimeout(() => {
+    hideInspectCard();
+    if (!activeGuideStep) clearSignalArrows();
+  }, 2000);
+}
+
+function markHwGuideDone(stepName) {
+  const li = document.querySelector(`.m-guide li[data-step="${stepName}"]`);
+  if (li && !li.classList.contains('hw-done')) {
+    li.classList.add('hw-done');
+  }
+}
+
+function checkHardwareGuideProgress() {
+  if (!hwConnected && !seenTouch2Midi) return;
+  const p = (id) => midiPadPressures[id] > 0.08;
+  if (p(3) && p(8)) markHwGuideDone('osc');
+  if (p(10) || (knobs[2] > 0.35 && knobs[4] > 0.25 && Math.abs(knobs[5] - 0.5) > 0.15)) markHwGuideDone('audio');
+  if (p(4) && (p(5) || p(7) || p(3))) markHwGuideDone('filter');
+  if (p(3) && p(2)) markHwGuideDone('chorus');
+  if ((p(2) && p(5)) || (p(2) && p(6)) || (p(2) && p(7)) || (p(6) && p(7))) markHwGuideDone('delay');
+  if (knobs[7] < 0.30 || knobs[7] > 0.72) markHwGuideDone('voltage');
+  if (playMode !== 'live' || (p(1) && (p(5) || p(2)))) markHwGuideDone('reverse');
+}
+
+engine.onHardwareState = (connected, portName) => {
+  const changed = (connected !== hwConnected);
+  hwConnected = connected;
+  if (hwLiveBar) hwLiveBar.hidden = !connected;
+  if (hwLiveLabel && portName) {
+    hwLiveLabel.textContent = `${portName} · Live manual`;
+  }
+  if (changed && connected) {
+    if (masterVol > 0.02) {
+      hwAutoMuted = true;
+      setMasterVolUI(0);
+    }
+    showToast(`${(portName || 'TOUCHBENDS').toUpperCase()} CONNECTED`);
+  } else if (changed && !connected && hwAutoMuted) {
+    hwAutoMuted = false;
+    setMasterVolUI(lastNonZeroVol);
+  }
+};
 
 engine.onMidiMessage = (data, portName = '') => {
   const status = data[0] & 0xf0;
@@ -2468,7 +2542,15 @@ engine.onMidiMessage = (data, portName = '') => {
     // Knobs & faders (S30..S37)
     if (d1 in MIDI_CC_TO_KNOB) {
       seenTouch2Midi = true;
-      setKnobValue(MIDI_CC_TO_KNOB[d1], d2 / 127);
+      const idx = MIDI_CC_TO_KNOB[d1];
+      const nextVal = d2 / 127;
+      const moved = Math.abs(nextVal - knobs[idx]) > 0.02;
+      setKnobValue(idx, nextVal);
+      if (moved) {
+        const el = document.querySelector(`[data-knob="${idx}"]`);
+        flashHardwareInspect(`knob-${idx}`, el, KNOB_TO_SIG[idx]);
+      }
+      checkHardwareGuideProgress();
       return true;
     }
     // Continuous per-pad pressure (CC 30..41 -> P00..P11)
@@ -2482,20 +2564,28 @@ engine.onMidiMessage = (data, portName = '') => {
         engine.triggerTapP10(Math.max(0.25, next));
       }
       pushPadsToEngine();
+      checkHardwareGuideProgress();
       return true;
     }
     // Switch A (CC 80: Down=0 Rnd, Center=64 Saw, Up=127 Sin)
     if (d1 === 80) {
       seenTouch2Midi = true;
       const mode = d2 < 42 ? 2 : (d2 < 96 ? 1 : 0);
-      setOscModeUI(mode);
+      if (mode !== oscMode) {
+        setOscModeUI(mode);
+        flashHardwareInspect('sw-a', document.getElementById('panel-toggle-a'));
+      }
       return true;
     }
     // Switch B (CC 81: Down=0 Latch, Center=64 Live, Up=127 Freeze)
     if (d1 === 81) {
       seenTouch2Midi = true;
       const mode = d2 < 42 ? 'latch' : (d2 < 96 ? 'live' : 'freeze');
-      setPlayModeUI(mode);
+      if (mode !== playMode) {
+        setPlayModeUI(mode);
+        flashHardwareInspect('sw-b', document.getElementById('panel-toggle-b'));
+        checkHardwareGuideProgress();
+      }
       return true;
     }
     return false;

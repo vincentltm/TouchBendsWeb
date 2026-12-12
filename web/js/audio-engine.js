@@ -455,16 +455,25 @@ export class TouchBendsAudioEngine {
       const syncedOutputs = new Set();
 
       const bindPorts = () => {
+        let hwPort = '';
         for (const input of access.inputs.values()) {
           const portName = input.name || '';
           input.onmidimessage = (ev) => this.handleMidiMessage(ev.data, portName);
+          if (input.state === 'connected' && /touchbends|touch 2|daisy|synthux/i.test(portName)) {
+            hwPort = portName;
+          }
         }
         // Request full hardware knob/fader/switch state dump (CC 120) from newly connected Touch 2
         for (const output of access.outputs.values()) {
           if (output.state === 'connected' && !syncedOutputs.has(output.id)) {
             syncedOutputs.add(output.id);
             try { output.send([0xB0, 120, 127]); } catch {}
+          } else if (output.state !== 'connected') {
+            syncedOutputs.delete(output.id);
           }
+        }
+        if (this.onHardwareState) {
+          this.onHardwareState(Boolean(hwPort), hwPort);
         }
       };
 
