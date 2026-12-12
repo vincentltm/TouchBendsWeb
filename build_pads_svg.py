@@ -153,10 +153,14 @@ ICON_SYMBOLS = [
         '<line x1="2.0" y1="9.7" x2="5.6" y2="9.7"/>'
         '<path d="M 5.6 1.9 Q 5.2 7.5 5.6 13.1 Q 11.5 10.5 17.2 7.5 Q 11.5 4.8 5.6 1.9 Z"/>'
         '<line x1="17.2" y1="7.5" x2="20.2" y2="7.5"/>', sw=1.35),
-    # FEEDBACK: clean circular loop rotated 90° left + tangent chevron
-    make_icon_symbol("ico-fbk", "0 0 16 16",
-        f'<path d="M {fbk_sx:.2f} {fbk_sy:.2f} A {fbk_r:.1f} {fbk_r:.1f} 0 1 1 {fbk_ex:.2f} {fbk_ey:.2f}"/>'
-        f'<path d="{chevron_path(fbk_ex - 0.10, fbk_ey - 0.35, -105, arm=2.1)}"/>', sw=1.35),
+    # FEEDBACK (F2): unified parallel-to-crossed rails (CCW Dual Stereo / CW Ping-Pong)
+    make_icon_symbol("ico-fbk", "0 0 22 12",
+        '<path d="M 3.6 3.6 L 9.6 3.6 C 11.8 3.6, 12.6 8.4, 14.8 8.4 L 18.4 8.4"/>'
+        '<path d="M 3.6 8.4 L 9.6 8.4 C 11.8 8.4, 12.6 3.6, 14.8 3.6 L 18.4 3.6"/>'
+        f'<path d="{chevron_path(3.4, 3.6, 180, arm=1.7)}"/>'
+        f'<path d="{chevron_path(3.4, 8.4, 180, arm=1.7)}"/>'
+        f'<path d="{chevron_path(18.6, 3.6, 0, arm=1.7)}"/>'
+        f'<path d="{chevron_path(18.6, 8.4, 0, arm=1.7)}"/>', sw=1.30),
     # GND: hand-inked ground symbol
     make_icon_symbol("ico-gnd", "0 0 16 15",
         '<path d="M 8.0 1.8 Q 8.2 4.8 8.0 7.4"/>'
@@ -427,8 +431,8 @@ PAD_POLYS = [
     # 9: FBK
     (9, "FBK",
      [(576,452), (664,474), (802,468), (988,608), (554,608)],
-     '<use href="#ico-fbk" x="716" y="514" width="58" height="56"/>',
-     '<use href="#txt-fbk" x="630" y="528" width="74" height="36"/>'),
+     '<use href="#ico-fbk" x="708" y="520" width="84" height="48"/>',
+     '<use href="#txt-fbk" x="626" y="528" width="74" height="36"/>'),
 ]
 
 pad_groups = []
