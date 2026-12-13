@@ -1,4 +1,4 @@
-import { TouchBendsAudioEngine } from './audio-engine.js?v=10';
+import { TouchBendsAudioEngine } from './audio-engine.js?v=11';
 import { PADS, RECIPES, describeBridge } from './bend-recipes.js?v=5';
 import { isWebUsbSupported, flashDaisyInternalFlash } from './dfu-flasher.js?v=1';
 
