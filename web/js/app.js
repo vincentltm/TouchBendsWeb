@@ -1,6 +1,6 @@
 import { TouchBendsAudioEngine } from './audio-engine.js?v=12';
 import { PADS, RECIPES, describeBridge } from './bend-recipes.js?v=6';
-import { isWebUsbSupported, flashDaisyInternalFlash } from './dfu-flasher.js?v=1';
+import { isWebUsbSupported, flashDaisyInternalFlash } from './dfu-flasher.js?v=2';
 
 const engine = new TouchBendsAudioEngine();
 
@@ -2670,9 +2670,10 @@ if (fwFlashBtn) {
       const resp = await fetch('./dist/touchbends.bin', { cache: 'no-cache' });
       if (!resp.ok) throw new Error(`Could not load touchbends.bin (${resp.status})`);
       const binBuf = await resp.arrayBuffer();
-      await flashDaisyInternalFlash(binBuf, ({ pct, message }) => {
-        if (fwProgressFillEl && typeof pct === 'number') {
-          fwProgressFillEl.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      await flashDaisyInternalFlash(binBuf, (message, frac) => {
+        const pct = Math.round(Math.max(0, Math.min(1, frac || 0)) * 100);
+        if (fwProgressFillEl) {
+          fwProgressFillEl.style.width = `${pct}%`;
         }
         if (message) setFwStatus(message, pct >= 100 ? 'is-ok' : '');
       });

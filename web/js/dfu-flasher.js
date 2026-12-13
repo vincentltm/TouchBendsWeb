@@ -127,12 +127,22 @@ export async function flashDaisyInternalFlash(binArrayBuffer, onProgress = () =>
     await dnload(dev, intf, 0, addrPayload(0x21, 0x08000000));
     await pollUntilIdle(dev, intf);
 
-    // 3. Stream firmware in 1024-byte blocks (wValue = 2 + blockIndex)
+    // 3. Stream firmware in 1024-byte blocks (wValue = 2 + blockIndex), padded to 32-byte H7 flash words
     const xferSize = 1024;
     const totalBlocks = Math.ceil(firmware.byteLength / xferSize);
     for (let block = 0; block < totalBlocks; block++) {
       const start = block * xferSize;
-      const chunk = firmware.subarray(start, Math.min(firmware.byteLength, start + xferSize));
+      const end = Math.min(firmware.byteLength, start + xferSize);
+      const rawLen = end - start;
+      const alignedLen = (rawLen + 31) & ~31;
+      let chunk;
+      if (alignedLen === rawLen) {
+        chunk = firmware.subarray(start, end);
+      } else {
+        chunk = new Uint8Array(alignedLen);
+        chunk.fill(0xff);
+        chunk.set(firmware.subarray(start, end), 0);
+      }
       await dnload(dev, intf, 2 + block, chunk);
       await pollUntilIdle(dev, intf);
       const pct = 0.08 + 0.88 * ((block + 1) / totalBlocks);
