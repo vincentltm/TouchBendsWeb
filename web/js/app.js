@@ -1,5 +1,5 @@
 import { TouchBendsAudioEngine } from './audio-engine.js?v=12';
-import { PADS, RECIPES, describeBridge } from './bend-recipes.js?v=5';
+import { PADS, RECIPES, describeBridge } from './bend-recipes.js?v=6';
 import { isWebUsbSupported, flashDaisyInternalFlash } from './dfu-flasher.js?v=1';
 
 const engine = new TouchBendsAudioEngine();
@@ -2712,6 +2712,11 @@ engine.onHardwareState = (connected, portName) => {
     if (!latestReleaseInfo) checkForFirmwareUpdate(false);
   } else if (changed && !connected) {
     hwFirmwareMinor = null;
+    hwLatchedLo = 0;
+    hwLatchedHi = 0;
+    midiPadPressures.fill(0);
+    lockedPads.clear();
+    pushPadsToEngine();
     if (hwAutoMuted) {
       hwAutoMuted = false;
       setMasterVolUI(lastNonZeroVol);

@@ -18,7 +18,8 @@ export const PADS = [
 export const PAIR_HINTS = {
   '3-8':  'osc -> preamp',
   '3-4':  'osc -> filter fm',
-  '3-2':  'osc -> clock fm / rungler',
+  '3-2':  'osc -> clock fm / chorus',
+  '3-1':  'osc sync / rungler lock',
   '3-6':  'osc -> delay scrub',
   '3-0':  'osc -> mix trem / ring mod',
   '2-5':  'clock brake',
