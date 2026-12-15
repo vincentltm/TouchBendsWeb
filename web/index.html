@@ -8,9 +8,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="TouchBends">
-  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
-  <link rel="apple-touch-icon" href="./assets/icon-192.png">
-  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=2">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png?v=2">
+  <link rel="manifest" href="./manifest.json?v=2">
   <title>TOUCH BENDS</title>
   <link rel="stylesheet" href="./styles.css?v=57">
 </head>
@@ -94,9 +95,9 @@
             <!-- Interactive physical RESET tactile switch on the Daisy Seed 3 -->
             <button id="btn-seed-reset" class="seed-rst-btn" type="button" data-tip="Daisy Seed RESET — reboot &amp; flush delay" aria-label="Daisy Seed Reset"></button>
           </div>
-          <img class="faceplate-svg" src="./assets/faceplate.svg?v=16" alt="TouchBends Faceplate" draggable="false">
+          <img class="faceplate-svg" src="./assets/faceplate.svg?v=17" alt="TouchBends Faceplate" draggable="false">
 
-          <!-- Glowing signal-flow trace overlay (exact copper curves from faceplate.svg v56) -->
+          <!-- Glowing signal-flow trace overlay (exact copper curves from faceplate.svg v66) -->
           <svg id="signal-arrows-svg" class="signal-arrows-svg" viewBox="0 0 998 848" fill-rule="evenodd" clip-rule="evenodd" aria-hidden="true">
             <g transform="matrix(4.166667,0,0,4.166667,0,0)">
               <!-- IN -> AMPLIFIER (upper + lower sweep around OUT break) -->
@@ -117,46 +118,44 @@
               </g>
               <!-- FILTER -> IC (WET send) -->
               <g class="sig-arrow" data-stages="flt dly all">
-                <path d="M77.572,111.702C82.323,117.316 86.243,123.642 86.889,129.496C87.752,137.322 85.6,139.829 83.333,148.401C77.848,169.137 104.919,173.467 105.274,162.669"/>
-                <path transform="matrix(0.123795,-0.992308,0.992308,0.123795,-71.186444,235.151109)" d="M92.231,167.463L94.2,166.18L92.321,164.769"/>
+                <path d="M74.545,110.824C74.545,110.824 75.993,110.962 77.489,111.984C80.514,114.051 86.22,120.104 86.889,129.496C87.449,137.35 85.832,139.894 83.333,148.401C78.89,163.525 91.66,171.711 99.385,170.322C103.787,169.531 106.045,167.165 105.991,162.936"/>
+                <path transform="matrix(-0.039702,-0.999212,0.999212,-0.039702,-56.372792,262.954138)" d="M92.231,167.463L94.2,166.18L92.321,164.769"/>
               </g>
               <!-- IC -> MIXER (WET return) -->
               <g class="sig-arrow" data-stages="dly mix all">
-                <path d="M124.864,133.343C126.364,121.943 127.992,110.659 115.535,110.877"/>
-                <path transform="matrix(1,0,0,1,1.044865,-0.013177)" d="M115.915,109.542L113.99,110.89L115.915,112.238"/>
+                <path d="M119.989,133.639C120.343,121.933 123.208,109.489 115.535,110.877"/>
+                <path transform="matrix(1,0,0,1,0.402967,-0.057309)" d="M115.915,109.542L113.99,110.89L115.915,112.238"/>
               </g>
               <!-- CLOCK -> IC -->
               <g class="sig-arrow" data-stages="dly all">
-                <path d="M143.636,125.343C141.381,129.179 134.577,126.749 134.232,133.251"/>
-                <path transform="matrix(0.78471,-0.619862,0.619862,0.78471,-55.378402,117.58872)" d="M139.526,127.61L139,129.9L141.332,129.611"/>
+                <path transform="matrix(-1,0,0,1,245.743205,-0.149718)" d="M120.993,133.523C120.866,122.07 122.908,111.074 116.048,110.877"/>
+                <path transform="matrix(0,-1,-1,0,235.554571,247.605998)" d="M115.915,109.542L113.99,110.89L115.915,112.238"/>
               </g>
               <!-- IC -> DELAY -->
               <g class="sig-arrow" data-stages="dly all">
-                <path d="M139.68,133.655C141.76,128.709 150.311,131.195 156.017,128.499C166.754,123.426 162.453,110.349 172.378,110.905"/>
+                <path d="M139.399,133.875C142.408,128.01 148.144,130.568 155.174,125.538C166.239,117.62 163.625,110.511 172.378,110.905"/>
                 <path d="M171.647,112.238L173.572,110.89L171.647,109.542"/>
               </g>
               <!-- DELAY -> FEEDBACK -->
               <g class="sig-arrow" data-stages="dly all">
-                <path transform="matrix(0.946352,0.323137,-0.323137,0.946352,128.484602,-8.622182)" d="M123.058,129.992C130.375,122.055 127.2,112.026 126.217,108.256C125.281,104.671 118.931,87.139 109.123,88.085"/>
+                <path transform="matrix(0.946352,0.323137,-0.323137,0.946352,128.484602,-8.622182)" d="M122.451,129.053C127.073,123.206 127.272,116.056 125.582,110.359C124.733,107.498 120.187,97.23 110.002,90.716"/>
                 <g transform="matrix(1,0,0,1,78.3225,199.0124)">
-                  <path transform="matrix(0.845823,-0.533464,0.533464,0.845823,-31.212734,-77.560502)" d="M115.915,109.542L113.99,110.89L115.915,112.238"/>
+                  <path transform="matrix(0.845823,-0.533464,0.533464,0.845823,-31.701001,-78.667212)" d="M115.915,109.542L113.99,110.89L115.915,112.238"/>
                 </g>
               </g>
               <!-- FEEDBACK -> IC -->
               <g class="sig-arrow" data-stages="dly all">
-                <path d="M174.424,165.944C166.831,168.619 161.208,170.147 152.334,170.57C146.334,170.17 140.685,168.683 139.448,163.435"/>
-                <path transform="matrix(0.100083,0.994979,-0.994979,0.100083,289.496642,-10.024121)" d="M158.425,165.152L156.5,166.5L158.425,167.848"/>
+                <path d="M174.871,166.233C173.345,167.037 171.276,167.903 169.761,168.479C164.58,170.448 159.524,171.174 155.011,171.29C148.909,171.447 140.201,169.869 139.525,163.449"/>
+                <path transform="matrix(0.022383,0.999749,-0.999749,0.022383,302.53924,2.173196)" d="M158.425,165.152L156.5,166.5L158.425,167.848"/>
               </g>
               <!-- MIXER -> OUT -->
               <g class="sig-arrow" data-stages="mix out all">
                 <path d="M91.443,99.221C77.648,78.788 68.834,70.52 36.314,70.52"/>
                 <path d="M37.318,69.202L35.393,70.55L37.318,71.898"/>
               </g>
-              <!-- IC pins 4+5 -> GND -->
+              <!-- IC pin 4 -> GND -->
               <g class="sig-arrow" data-stages="dly all">
-                <path transform="matrix(1,0,0,1,-0.003742,0.98963)" d="M119.95,161.046C119.978,163.742 121.71,163.4 122.31,164.8"/>
-                <path transform="matrix(1,0,0,1,-0.003742,0.98963)" d="M124.67,161.169C124.713,163.978 122.91,163.4 122.31,164.8"/>
-                <path d="M122.313,165.624L122.285,167.265"/>
+                <path transform="matrix(1,-0.000164,-0.000164,0.931699,0.026717,11.13252)" d="M119.95,162.703L119.962,167.721"/>
               </g>
             </g>
           </svg>
